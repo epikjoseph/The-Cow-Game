@@ -575,7 +575,7 @@ function thock(up){
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;downOn=true;thock();pressB=b;b.classList.remove('out');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')});
 /* background music: files live in the music/ folder next to this page */
 const TRACKS=[{src:'music/next-to-you.mp3',name:'Øneheart - next to you'}];
-let musOn=true,musVol=.5,mus=null,musI=0;
+let musOn=true,musVol=.3,mus=null,musI=0;
 try{musOn=localStorage.getItem('cowMus')!=='0';const v=parseFloat(localStorage.getItem('cowVol'));if(v>=0&&v<=1)musVol=v}catch(e){}
 function musSave(){try{localStorage.setItem('cowMus',musOn?'1':'0');localStorage.setItem('cowVol',String(musVol))}catch(e){}}
 function musVolume(){if(mus)mus.volume=musOn?Math.min(1,musVol*.5*(pullBusy?.35:1)):0}
