@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>The Cow Game v3.4</title>
+<title>The Cow Game</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700&display=swap">
 <style>
@@ -161,6 +161,39 @@ textarea{width:100%;box-sizing:border-box;height:90px;background:var(--bg);color
 @keyframes s-wing{50%{transform:rotate(-16deg)}}
 @keyframes s-glitch{33%{transform:translate(5px,0)}66%{transform:translate(-4px,2px)}}
 @media (prefers-reduced-motion:reduce){.spr,.spr *{animation:none!important}}
+/* cow info card */
+.cow[data-cow]{cursor:pointer;transition:transform .12s,border-color .12s}
+.cow[data-cow]:hover{transform:translateY(-3px);border-color:var(--accent)}
+.cow[data-cow]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.cow[data-cow]::after{content:"ⓘ Tap for info";font-size:11px;color:var(--mute);order:9}
+#info{position:fixed;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(5,8,14,.72)}
+#info[hidden]{display:none}
+body.noscroll{overflow:hidden}
+.ic{--c:#fff;position:relative;width:100%;max-width:380px;max-height:100%;overflow:auto;overscroll-behavior:contain;background:#0d1017;color:#fff;border:3px solid var(--c);border-radius:18px;box-shadow:0 0 34px var(--c);animation:routin .3s cubic-bezier(.2,1.4,.4,1)}
+.ic.still{animation:none}
+.ic header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:10px 10px 10px 48px;background:#1b202b}
+.ic header h2{flex:1;margin:0;text-align:center;font:700 22px var(--disp);text-transform:uppercase}
+.ic .x{width:34px;height:34px;padding:0;flex:none;background:#2c3342;color:#fff;border-color:#000}
+.iart{position:relative;height:210px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 42%,#fff 0,var(--c) 58%,#222a36 135%)}
+.iart svg{width:240px;height:190px;max-width:90%;overflow:visible}
+.iart span{position:absolute;bottom:8px;padding:2px 12px;border-radius:99px;background:rgba(0,0,0,.72);font:700 13px var(--disp)}
+.iart .lv{left:8px}.iart .st{right:8px;color:#ffd84a;letter-spacing:1px}
+.idesc{margin:0;padding:12px 16px;text-align:center;font-style:italic;color:#e6e9f2;border-bottom:3px solid var(--c)}
+.ic summary{cursor:pointer;padding:9px 16px;background:#1b202b;text-align:center;font:700 16px var(--disp);list-style:none;border-top:1px solid #000}
+.ic summary::-webkit-details-marker{display:none}
+.ic summary::after{content:" ▾"}.ic details[open] summary::after{content:" ▴"}
+.ibody{padding:8px 16px 12px}
+.irow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid #232a37;font-variant-numeric:tabular-nums}
+.irow:last-child{border:0}.irow>b:first-child{font-family:var(--disp)}.irow>span{text-align:right}
+.irow small{color:#9aa5b8}.up{color:#7be08a;font-weight:700}
+.ibar{height:8px;margin:4px 0 8px;border-radius:9px;background:#2c3342;overflow:hidden}.ibar i{display:block;height:100%;background:var(--c)}
+.igrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.igrid div{background:#1b202b;border-radius:10px;padding:5px;text-align:center}.igrid b{display:block;font-size:16px}
+.iact{position:sticky;bottom:0;display:flex;gap:8px;padding:10px 12px 12px;background:#1b202b}
+.iact button{flex:1;white-space:normal;border-color:#000}.iact button:disabled{opacity:.45}
+.iact small{display:block;font-weight:400}
+@media (min-width:760px){.ic{max-width:720px}.icols{display:grid;grid-template-columns:1fr 1fr;align-items:start}.iart{height:280px}.iart svg{width:300px;height:240px}}
+@media (prefers-reduced-motion:reduce){.ic{animation:none}.cow[data-cow]{transition:none}}
 </style>
 <main>
 <h1>The Cow Game</h1>
@@ -195,6 +228,7 @@ textarea{width:100%;box-sizing:border-box;height:90px;background:var(--bg);color
 <path class="sp" style="animation-delay:.8s" d="M12 74l1.6 4.2 4.2 1.6-4.2 1.6L12 86l-1.6-4.6L6 79.8l4.4-1.6z" fill="#fff6b8"/>
 <path class="sp" style="animation-delay:.25s" d="M50 4l1.5 3.8 3.8 1.5-3.8 1.5L50 14.6l-1.5-3.8-3.8-1.5 3.8-1.5z" fill="#fff"/>
 </svg></button>
+<div id="info" hidden></div>
 <div id="alarm" role="alert" hidden></div>
 <div id="toast" role="status" hidden></div>
 <script>
@@ -204,6 +238,8 @@ const ODDS=[60,25,10,4,.9,.1],BODDS=[60.5,25,10,4,.45,.05],EPIC=[0,0,0,80,18,2];
 const LIST=['Red,Blue,Green,Pink,Black,White,Yellow,Orange,Purple,Brown,Grey,Grass,Stone,Leaf,Wood,Paper,Sand,Wool,Rubber,Plastic,Egg','Pancake,Coffee,Cloud,Snow,Iron,Copper,Glass,Bronze,Metal,Fire,Water,Earth,Air,Bone,Hot','Milk,Crystal,Star,Moon,Comet,Pixel,Silver,Ice,Dark,Cyber,Neon,Titan,Monster,Knight,Laser,Silly','Gold,Sun,Shadow,Ghost,Platinum,Lava,Poison,Lightning,Vampire,Cursed,Demon,Nightmare,Astral,Wrestlemania,Royale Rumble,Champion,Wizard,Fat','Diamond,Galaxy,Ruby,Emerald,Sapphire,Angel,Void,Glitched,Radiant,Sovereign','Fallen,Chaos,Celestial,Immortal,Elemental'];
 const COWS=[];LIST.forEach((l,r)=>l.split(',').forEach(n=>COWS.push({id:n.toLowerCase().replace(/ /g,'-'),r,name:n+' cow'})));
 const BY=Object.fromEntries(COWS.map(c=>[c.id,c]));
+/* cow descriptions shown on the info card */
+const DESC={"red":"Cow that is red.","blue":"True blue.","green":"Photosynthesizes. Do NOT mistake it for the grass cow.","pink":"Produces strawberry milk, or at least it claims to","black":"Absorbs 99% of visible light and 100% of your unattended snacks.","white":"Impossible to spot in a blizzard, which she uses to commit minor pasture crimes.","yellow":"Radiates the energy of a highlighter and the focus of a goldfish.","orange":"Contains zero actual citrus.","purple":"Historically reserved for royalty.","brown":"The default factory setting.","grey":"Looks like she hasn't finished rendering yet.","grass":"Camouflaged just well enough to trip you in an open field.","stone":"Zero maintenance, infinite patience, and the structural integrity of a driveway.","leaf":"Rustles ominously.","wood":"Super woody.","paper":"Folds easily under pressure and can fly when folded correctly.","sand":"Gets everywhere, never truly leaves, and hates being turned into a castle.","wool":"Suspiciously fluffy. Sheeps are filing a formal copyright infringement lawsuit.","rubber":"Bounces right back from emotional trauma and minor fence collisions.","plastic":"Not biodegradable, entirely hollow, and somehow still manages to eat half your hay.","egg":"Nobody knows if she came before or after the chicken.","pancake":"Flatter than the others and suspiciously absorbent around maple trees.","coffee":"Cannot sleep.","cloud":"Do not leave her unattended near strong gusts.","snow":"Melts slightly in July.","iron":"Produces iron, what else?.","copper":"Who let this cow even exist?","glass":"Handle with extreme care. Poo on display at all times.","bronze":"Always finishes 3rd in races and acts like she meant to do that.","metal":"Makes a loud clanging sound every time she trips over her own hooves.","fire":"Smells like a good well done steak.","water":"Has contacts to Posiedon.","earth":"Just a hill with legs.","air":"Mostly helium or oxygen.","bone":"All calcium, zero organs, and rattles like a wind chime in a breeze.","hot":"Infinte energy?","milk":"This cow produces milk. Might be the only normal one here.","crystal":"Diamond cow from temu.","star":"Burns with the fury of a thousand suns, just on a much smaller, lazier scale.","moon":"Only active at night and somehow controls the local tide of the water trough.","comet":"Passes by once every seventy-six years to knock over a single fence post.","pixel":"Low resolution, high attitude. Needs a moment to buffer before mooing.","silver":"Tired of being 2nd place all his life.","ice":"Iced out and ice cold. Toughest cow?","dark":"Edgy and mysterious.","cyber":"Runs on Windows XP.","neon":"Glows bright enough to read a book by, making stealth grazing completely impossible.","titan":"Requires an entire zip code to turn around and eats hay by the shipping container.","monster":"Looks terrifying from a distance, mostly just wants to aggressively snuggle.","knight":"Sworn to defend the realm, though his armor makes it impossible to lie down.","laser":"Capable of vaporizing a barn door if you are five minutes late.","silly":"Two brain cells fighting for third place, and neither one is winning.","gold":"Aw Au.","sun":"Staring directly at her is bad for your retinas and worse for your self-esteem.","shadow":"Follows you around silently. Does it have a shad..?","ghost":"Walks straight through solid walls just to stand in the exact spot you were walking.","platinum":"Far too expensive to actually keep in a normal barn, yet here we are.","lava":"Refueses to turn into magma.","poison":"Gives off a faint purple smoke that smells vaguely like poo.","lightning":"If you got attacked once you don't have to worry about a second time. Right?","vampire":"Doesn't like garlic.","cursed":"You will feel mild discomfort if you forget to refill the water trough.","demon":"Summoned from the depths of the underworld, mostly just wants chin scratches.","nightmare":"Fueling the worst dreams of local farmers since the dawn of agriculture.","astral":"Wants to be an astronaut one day.","wrestlemania":"Ready to drop an elbow from the top turnbuckle of the hayloft at any moment.","royale-rumble":"Refuses to leave the pasture unless thirty other cows are thrown over the fence first.","champion":"Undefeated in local county fairs and insufferable about it all year round.","wizard":"Casts fireballs when startled.","fat":"Absolute unit. Takes up two parking spaces and zero responsibility.","diamond":"Practically indestructible, though she still refuses to walk over a shallow puddle.","galaxy":"Contains billions of tiny stars, none of which help her find the open gate.","ruby":"Brilliantly red. 1% Red-40.","emerald":"Will only trade her milk for twenty emeralds and a dubious enchanted book.","sapphire":"Deeply serene, vaguely aquatic, and immune to getting the blues.","angel":"Legends say she created the legends.","void":"Stare into it long enough and eventually you'll fall in.","glitched":"Missing textures, broken physics, and occasionally clips halfway through the ground.","radiant":"Blinds anyone within fifty feet who dares to approach without a bucket of oats.","sovereign":"Rules the herd with an iron hoof and demands tribute in the form of apples.","fallen":"\"Sometimes you become a stranger to the person you used to be.\"","chaos":"\"The world lost its mind long before I decided to join it.\"","celestial":"\"I have touched the edges of creation, and still, I wonder what lies beyond.\"","immortal":"\"I will outlive you, your grandchildren, and probably the sun itself. Is that a reward or a curse?\"","elemental":"\"Often we tend to forget to ask: Do I control all the elements, or do I let them control me?\""};
 const names=[];['Shack','Enclosure','Shed','Corral','Stable','Red Barn','Farmstead','Dairyland','Cow Village','Moo Tower','Cow City','Cow Country','Cow Planet','Moon Pasture','Solar Ranch','Galactic Ranch'].forEach(n=>['Small','Medium','Large'].forEach(s=>names.push(s+' '+n)));names.splice(20,1,'Large Farmstead');names.push('Cow Universe','Barn Multiverse');
 const CAP=[3,4,5,6,7,8,9,10,11,13,14,16,18,19,21,23,24,26,28,30,32,34,36,38,40,42,44,46,49,51,53,55,58,60,62,65,67,69,72,74,77,79,82,84,87,89,92,95,97,100];
 const PRICE=[0,500,810,1300,2100,3400,5500,8900,14e3,23e3,37e3,61e3,98e3,16e4,26e4,41e4,67e4,1.1e6,1.7e6,2.8e6,4.5e6,7.3e6,12e6,19e6,31e6,50e6,81e6,13e7,21e7,34e7,55e7,89e7,1.4e9,2.3e9,3.7e9,6.1e9,9.8e9,16e9,26e9,41e9,67e9,11e10,17e10,28e10,45e10,73e10,1.2e12,1.9e12,3.1e12,5e12];
@@ -284,7 +320,7 @@ function beltTick(){
   belt.push({key:++beltNo,id:c.id,m,price:Math.min(500,Math.round(BELT[c.r]*MUT[m][2])),until:now+STAY[c.r]*1000});nextCow=now+7000;changed=true}
  return changed;
 }
-const beltHTML=()=>belt.length?belt.map(b=>{const k=BY[b.id];return `<div class="cow">${art(k)}<h3>${k.name}</h3><span class="r r${k.r}">${R[k.r]}</span>${b.m?`<b>${MUT[b.m][0]} ×${MUT[b.m][1]} poo</b>`:''}<small>${S.cows[b.id]?'You own this one':'New to your herd'}</small><small>Leaves in <span data-until="${b.until}">${Math.max(0,Math.ceil((b.until-Date.now())/1000))}</span>s</small>${btn('buy','Buy: '+b.price+' money',b.key,'go',S.money<b.price)}</div>`}).join(''):'<p class="mute">The next cow is on its way.</p>';
+const beltHTML=()=>belt.length?belt.map(b=>{const k=BY[b.id];return `<div class="cow" ${tap(b.id,b.m)}>${art(k)}<h3>${k.name}</h3><span class="r r${k.r}">${R[k.r]}</span>${b.m?`<b>${MUT[b.m][0]} ×${MUT[b.m][1]} poo</b>`:''}<small>${S.cows[b.id]?'You own this one':'New to your herd'}</small><small>Leaves in <span data-until="${b.until}">${Math.max(0,Math.ceil((b.until-Date.now())/1000))}</span>s</small>${btn('buy','Buy: '+b.price+' money',b.key,'go',S.money<b.price)}</div>`}).join(''):'<p class="mute">The next cow is on its way.</p>';
 function buy(key){const i=belt.findIndex(b=>b.key==key),b=belt[i];if(!b||S.money<b.price||b.until<Date.now())return;S.money-=b.price;belt.splice(i,1);lastPulls=[];give(BY[b.id]);const c=S.cows[b.id];c.mut=Math.max(c.mut||0,b.m);toast(BY[b.id].name+': '+lastPulls[0].note);lastPulls=[]}
 /* rival raids only happen while someone is actively playing */
 let attack=null,nextAttack=Date.now()+(360+Math.random()*360)*1000,lastInput=Date.now();
@@ -494,7 +530,7 @@ const btn=(act,label,arg='',cls='',off=false)=>`<button data-act="${act}" data-a
 const sellVal=id=>Math.round(.75*Math.min(500,BELT[BY[id].r]*MUT[S.cows[id].mut||0][2]));
 function sellCow(id){if(!S.cows[id]||Object.keys(S.cows).length<2)return;const v=sellVal(id),n=BY[id].name;delete S.cows[id];S.barn=S.barn.filter(x=>x!==id);if(S.guard===id)S.guard='';if(picked===id)picked='';S.money+=v;toast('Sold '+n+' for '+v+' money.')}
 function card(id,mode){const c=S.cows[id],k=BY[id],inB=S.barn.includes(id);
- let h=`<div class="cow">${art(k)}<h3>${k.name}</h3><span class="r r${k.r}">${R[k.r]}</span>${c.mut?`<b>${MUT[c.mut][0]}</b>`:''}${S.guard===id?'<b>On guard</b>':''}<small>Level ${c.lv} · ${c.star}★ · Stamina ${c.st}/3</small><small>${inB?fmt(rate1(id))+' poo/s':'Resting in pasture'}</small>`;
+ let h=`<div class="cow" ${tap(id)}>${art(k)}<h3>${k.name}</h3><span class="r r${k.r}">${R[k.r]}</span>${c.mut?`<b>${MUT[c.mut][0]}</b>`:''}${S.guard===id?'<b>On guard</b>':''}<small>Level ${c.lv} · ${c.star}★ · Stamina ${c.st}/3</small><small>${inB?fmt(rate1(id))+' poo/s':'Resting in pasture'}</small>`;
  if(mode==='raid')h+=btn('pick',picked===id?'Chosen raider':'Choose',id,picked===id?'go':'',c.st<1);
  else h+=btn('up','Upgrade<span class="bc">'+fmtS(upCost(id))+' poo</span>',id,'go',S.poo<upCost(id))+btn('up10','Upgrade x10<span class="bc">'+fmtS(upCost10(id))+' poo</span>',id,'go',S.poo<upCost10(id))+btn('move',inB?'Send to pasture':'Move into barn',id,'',!inB&&S.barn.length>=CAP[S.tier])+(inB?btn('guard',S.guard===id?'Stop guarding':'Make guard',id):'')+(Object.keys(S.cows).length<2?'':sellId===id?`<div class="row"><b>Sell for ${sellVal(id)} money?</b>`+btn('sell2','Yes, sell',id,'go')+btn('cancel','Cancel')+'</div>':btn('sell','Sell<span class="bc">'+sellVal(id)+' money</span>',id));
  return h+'</div>'}
@@ -513,7 +549,7 @@ function render(){
   const ready=S.daily<day(Date.now());
   h+=`<div class="panel"><div class="row">${S.free?btn('pull',S.free+' free pulls','start','go'):''}${btn('pull',ready?'Daily pull (free)':'Daily pull used, back at midnight','daily','go',!ready)}${btn('pull','Normal pull: 50 money','normal','go',S.money<50)}${btn('pull','Epic pull ('+S.epic+')','epic','go',!S.epic)}</div>
   <p class="mute">Daily and normal: ${R.map((n,i)=>n+' '+ODDS[i]+'%').join(', ')}.</p><p class="mute">Epic: Epic 80%, Legendary 18%, Mythic 2%. Earned only from milestones.</p></div>`;
-  if(lastPulls.length)h+=`<h2>You pulled</h2><div class="grid">${lastPulls.map(p=>`<div class="cow hop">${art(p.c)}<h3>${p.c.name}</h3><span class="r r${p.c.r}">${R[p.c.r]}</span><small>${p.note}</small></div>`).join('')}</div>`;
+  if(lastPulls.length)h+=`<h2>You pulled</h2><div class="grid">${lastPulls.map(p=>`<div class="cow hop" ${tap(p.c.id)}>${art(p.c)}<h3>${p.c.name}</h3><span class="r r${p.c.r}">${R[p.c.r]}</span><small>${p.note}</small></div>`).join('')}</div>`;
   h+=`<p class="mute">Cows collected: ${owned.length}.</p>`;
  }
  if(tab==='Conveyor'){
@@ -522,7 +558,7 @@ function render(){
  if(tab==='Raids'){
   rivals();if(!S.cows[picked]||!S.barn.includes(picked)||S.cows[picked].st<1)picked='';
   const can=picked&&fightsLeft()>0,left=Math.ceil((S.lockUntil-Date.now())/6e4),wait=Math.ceil((S.lockReady-Date.now())/6e4);
-  const target=(id,arg)=>{const k=BY[id];return `<div class="cow">${art(k)}<h3>${k.name}</h3><span class="r r${k.r}">${R[k.r]}</span>${btn('raid',picked?`Raid (${Math.round(odds(BY[picked].r,k.r)*100)}% win)`:'Choose a raider first',arg,'go',!can)}</div>`};
+  const target=(id,arg)=>{const k=BY[id];return `<div class="cow" ${tap(id)}>${art(k)}<h3>${k.name}</h3><span class="r r${k.r}">${R[k.r]}</span>${btn('raid',picked?`Raid (${Math.round(odds(BY[picked].r,k.r)*100)}% win)`:'Choose a raider first',arg,'go',!can)}</div>`};
   h+=`<div class="panel"><b>${fightsLeft()} of 10 raids left today.</b><p class="mute">Win and you take the cow plus 10 money. Lose and your raider loses 1 stamina. Each missing stamina cuts its poo by 25%, and stamina returns every 2 hours.</p>${fightMsg?`<p role="status"><b>${fightMsg}</b></p>`:''}<div class="row">${btn('lock',left>0?`Barn locked, ${left} min left`:wait>0?`Lock ready in ${wait} min`:'Lock barn for 5 minutes','','',wait>0)}</div><p class="mute">Rivals can take your cows while you play. Make a strong cow your guard on the Barn tab.</p></div>
   <h2>1. Choose your raider</h2>${S.barn.length?'<div class="grid">'+S.barn.map(id=>card(id,'raid')).join('')+'</div>':'<p class="mute">Only cows in the barn can raid.</p>'}<h2>2. Pick a target</h2>`;
   if(S.taken.length)h+=`<h3>Your stolen cows</h3><div class="grid">${S.taken.map((t,i)=>target(t.id,'t:'+i)).join('')}</div>`;
@@ -545,6 +581,7 @@ function render(){
  ['out','in'].forEach((i,x)=>{if(keep[x]&&$('#'+i))$('#'+i).value=keep[x]});
  $('#nav').innerHTML=['Barn','Conveyor','Pulls','Raids','Farm'].map(t=>`<button data-tab="${t}" aria-pressed="${t===tab}">${t}</button>`).join('');
  top_();
+ infoDraw();
 }
 function top_(){$('#vPoo').textContent=fmt(Math.floor(S.poo));$('#vRate').textContent='+'+fmt(rate())+'/s';$('#vMoney').textContent=S.money;$('#vEpic').textContent=S.epic;$('#vBell').textContent=S.bells}
 /* enable buttons as resources grow, without rebuilding the page */
@@ -575,7 +612,7 @@ function thock(up){
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;downOn=true;thock();pressB=b;b.classList.remove('out');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')});
 /* background music: files live in the music/ folder next to this page */
 const TRACKS=[{src:'music/next-to-you.mp3',name:'Øneheart - next to you'}];
-let musOn=true,musVol=.3,mus=null,musI=0;
+let musOn=true,musVol=.5,mus=null,musI=0;
 try{musOn=localStorage.getItem('cowMus')!=='0';const v=parseFloat(localStorage.getItem('cowVol'));if(v>=0&&v<=1)musVol=v}catch(e){}
 function musSave(){try{localStorage.setItem('cowMus',musOn?'1':'0');localStorage.setItem('cowVol',String(musVol))}catch(e){}}
 function musVolume(){if(mus)mus.volume=musOn?Math.min(1,musVol*.5*(pullBusy?.35:1)):0}
@@ -670,6 +707,58 @@ document.addEventListener('click',e=>{
  if(a==='imp2'){confirmWhat='';attack=null;showAttack();try{S=load(atob($('#in').value.trim()));S.last=Math.min(S.last,Date.now());lastPulls=[];tick();toast('Save imported');$('#in').value=''}catch(err){toast('That code is not a valid save. Copy the whole code and try again.')}}
  milestones();save();render();
 });
+/* cow info card: click any cow to open it */
+const tap=(id,m=0)=>`data-cow="${id}" data-mut="${m}" tabindex="0" aria-label="${BY[id].name}, show info"`;
+let info=null,infoShut={},infoFrom=null;
+const irow=(label,val)=>`<div class="irow"><b>${label}</b><span>${val}</span></div>`;
+const isec=(key,title,body)=>`<details data-sec="${key}"${infoShut[key]?'':' open'}><summary>${title}</summary><div class="ibody">${body}</div></details>`;
+const pct=n=>Math.round(n*100)+'%';
+/* poo per second for any level, using the same formula as the barn */
+const rateAt=(r,lv,st_,stam_,mut)=>BASE[r]*lv*2**Math.floor(lv/25)*(1+.5*st_)*(1-.25*(3-stam_))*(1+.02*S.bells)*MUT[mut][1];
+function infoHTML(id){
+ const k=BY[id],r=k.r,c=S.cows[id],mut=c?c.mut||0:info.m,lv=c?c.lv:1,stars=c?c.star:0,stm=c?c.st:3,inB=S.barn.includes(id);
+ const now=rateAt(r,lv,stars,stm,mut),next=rateAt(r,lv+1,stars,stm,mut),goal=(Math.floor(lv/25)+1)*25;
+ const where=!c?(S.taken.some(t=>t.id===id)?'Stolen by a rival':'Not in your herd'):S.guard===id?'In the barn, on guard':inB?'In the barn':'Resting in pasture';
+ const about=irow('Rarity',`<span class="r r${r}">${R[r]}</span>`)
+  +irow('Status',where)+irow('Variant',mut?MUT[mut][0]:'Normal')+irow('Cows of this rarity',`${COWS.filter(x=>x.r===r&&S.cows[x.id]).length} / ${COWS.filter(x=>x.r===r).length} owned`);
+ const prod=irow(c?(inB?'Poo per second':'Poo per second in barn'):'Poo per second at Lv 1',fmt(now))
+  +(c?irow('Next level',`${fmt(next)} <span class="up">+${fmt(next-now)}</span>`):'')
+  +irow('Per hour',fmt(now*3600))+irow('Base for '+R[r],fmt(BASE[r]))
+  +(c?irow('Stamina',`${'●'.repeat(stm)}${'○'.repeat(3-stm)} ${stm}/3`+(stm<3?`<br><small>+1 in ${Math.max(1,Math.ceil((REGEN-c.acc)/6e4))} min</small>`:'')):'');
+ const boost=irow('Level','×'+fmt(lv*2**Math.floor(lv/25)))+irow('Stars','×'+(1+.5*stars))+irow('Variant','×'+MUT[mut][1])+irow('Golden Cowbells','×'+(1+.02*S.bells).toFixed(2))+irow('Stamina','×'+(1-.25*(3-stm)));
+ const grow=c?`<div class="irow"><b>Level ${lv}</b><span><small>Production doubles at Lv ${goal}</small></span></div><div class="ibar"><i style="width:${(lv%25)*4}%"></i></div>`
+  +irow('Stars',`${stars} / 10`+(stars<10?'<br><small>Get a duplicate to add one</small>':''))+irow('Upgrade cost',fmtS(upCost(id))+' poo')+irow('Upgrade x10 cost',fmtS(upCost10(id))+' poo')+irow('Sell value',sellVal(id)+' money')
+  :irow('Upgrade cost at Lv 1',fmtS(COST[r])+' poo')+irow('Max stars','10');
+ const grid=f=>`<div class="igrid">${R.map((n,i)=>`<div><small class="r r${i}">${n}</small><b>${pct(f(i))}</b></div>`).join('')}</div>`;
+ const fight=`<p style="margin:0 0 6px;text-align:center">Raid win chance vs.</p>${grid(i=>odds(r,i))}<p style="margin:10px 0 6px;text-align:center">Defense win chance vs.</p>${grid(i=>defOdds(r,i))}`;
+ return `<div class="ic" role="dialog" aria-modal="true" aria-label="${k.name} info" style="--c:${RC[r]}"><header><h2>${k.name}</h2><button class="x" data-close aria-label="Close">✕</button></header>
+ <div class="icols"><div><div class="iart">${art(k)}<span class="lv">${c?'LV '+lv:'NOT OWNED'}</span>${c?`<span class="st" aria-label="${stars} of 10 stars">${'★'.repeat(stars)}${'☆'.repeat(10-stars)}</span>`:''}</div>
+ <p class="idesc">${DESC[id]||'No description yet.'}</p>${isec('about','Information',about)}</div>
+ <div>${isec('prod','Production',prod)}${isec('grow','Level and value',grow)}${isec('boost','Multipliers',boost)}${isec('fight','Combat',fight)}</div></div>
+ ${c?`<div class="iact">${btn('up','Upgrade<small>'+fmtS(upCost(id))+' poo</small>',id,'go',S.poo<upCost(id))}${btn('up10','Upgrade x10<small>'+fmtS(upCost10(id))+' poo</small>',id,'go',S.poo<upCost10(id))}</div>`:''}</div>`;
+}
+function infoDraw(){
+ if(!info)return;const box=$('#info'),old=box.querySelector('.ic'),y=old?old.scrollTop:0;
+ box.innerHTML=infoHTML(info.id);const el=box.firstElementChild;if(old){el.classList.add('still');el.scrollTop=y}
+}
+function infoOpen(from){
+ info={id:from.dataset.cow,m:+from.dataset.mut||0};infoFrom=bkeyCow(from);$('#info').innerHTML='';infoDraw();$('#info').hidden=false;document.body.classList.add('noscroll');$('#info .x').focus({preventScroll:true});
+}
+const bkeyCow=el=>`#view [data-cow="${el.dataset.cow}"]`;
+function infoClose(){
+ if(!info)return;info=null;$('#info').hidden=true;$('#info').innerHTML='';document.body.classList.remove('noscroll');$(infoFrom)?.focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-close]')||e.target.id==='info'){infoClose();return}
+ if(e.target.closest('button'))return;
+ const c=e.target.closest('#view [data-cow]');if(c)infoOpen(c);
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){infoClose();return}
+ if((e.key==='Enter'||e.key===' ')&&!e.repeat&&e.target.matches('#view [data-cow]')){e.preventDefault();infoOpen(e.target)}
+});
+/* remember which sections the player folded away */
+document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.sec;if(k&&e.target.isConnected)infoShut[k]=!e.target.open},true);
 let pieT;
 function schedulePie(){setTimeout(()=>{if(!document.hidden&&!pullBusy&&rate()>0){const p=$('#pie');p.style.left=(10+Math.random()*80)+'%';p.style.top=(12+Math.random()*76)+'%';p.hidden=false;pieT=setTimeout(()=>$('#pie').hidden=true,20000)}schedulePie()},(180+Math.random()*300)*1000)}
 $('#pie').onclick=()=>{const n=rate()*120;earn(n);$('#pie').hidden=true;clearTimeout(pieT);toast('+'+fmt(n)+' poo');save();refresh()};
