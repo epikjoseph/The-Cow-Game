@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>The Cow Game</title>
+<title>The Cow Game v3.5</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700&display=swap">
 <style>
@@ -355,7 +355,7 @@ const bellsNow=()=>Math.floor(10*Math.sqrt(S.run/1e9));
 const best=()=>Object.keys(S.cows).sort((a,b)=>BY[b].r-BY[a].r||rate1(b)-rate1(a));
 /* a cow that enters the barn slots into place (best first) instead of going to the back */
 const sortBarn=()=>{const o=best();S.barn.sort((a,b)=>o.indexOf(a)-o.indexOf(b))};
-function mooving(){const n=bellsNow();keepSel=keepSel.filter(id=>S.cows[id]).slice(0,2);if(n<1||!keepSel.length)return;S.bells+=n;S.resets++;S.poo=0;S.run=0;S.tier=0;for(const id of Object.keys(S.cows))if(!keepSel.includes(id))delete S.cows[id];for(const c of Object.values(S.cows))c.lv=1;if(!S.cows[S.guard])S.guard='';keepSel=[];S.barn=best().slice(0,CAP[0]);toast('The Great Moo-ving earned '+n+' Golden Cowbells.')}
+function mooving(){const n=bellsNow();keepSel=keepSel.filter(id=>S.cows[id]).slice(0,3);if(n<1||!keepSel.length)return;S.bells+=n;S.resets++;S.poo=0;S.run=0;S.tier=0;for(const id of Object.keys(S.cows))if(!keepSel.includes(id))delete S.cows[id];for(const c of Object.values(S.cows))c.lv=1;if(!S.cows[S.guard])S.guard='';keepSel=[];S.barn=best().slice(0,CAP[0]);toast('The Great Moo-ving earned '+n+' Golden Cowbells.')}
 /* animated one-of-a-kind sprites */
 const P=(d,f,c='',x='')=>`<path d="${d}" fill="${f}"${c?` class="${c}"`:''} ${x}/>`;
 const L=(d,col,w,c='',x='')=>`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${c?` class="${c}"`:''} ${x}/>`;
