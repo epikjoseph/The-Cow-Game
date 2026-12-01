@@ -250,7 +250,7 @@ function milestones(){
 function roll(odds){let x=Math.random()*100,r=0;for(;r<5;r++){x-=odds[r];if(x<0)break}while(!odds[r])r--;const pool=COWS.filter(c=>c.r===r);return pool[Math.floor(Math.random()*pool.length)]}
 function give(c){
  let o=S.cows[c.id],note;
- if(!o){S.cows[c.id]={lv:1,star:0,st:3,acc:0};if(S.barn.length<CAP[S.tier]){S.barn.push(c.id);note='New, moved into the barn'}else note='New, waiting in the pasture'}
+ if(!o){S.cows[c.id]={lv:1,star:0,st:3,acc:0};if(S.barn.length<CAP[S.tier]){S.barn.push(c.id);sortBarn();note='New, moved into the barn'}else note='New, waiting in the pasture'}
  else if(o.star<10){o.star++;note='Duplicate, now '+o.star+' stars'}
  else{S.money+=REFUND[c.r];note='Max stars, refunded '+REFUND[c.r]+' money'}
  lastPulls.push({c,note});
@@ -272,7 +272,7 @@ function raid(arg){
  const d=day(Date.now());if(S.fday!==d){S.fday=d;S.fights=0}S.fights++;
  if(Math.random()<odds(BY[picked].r,BY[target].r)){
   S.money+=10;
-  if(back){const t=S.taken.splice(slot,1)[0],o=S.cows[t.id];if(!o){S.cows[t.id]=t.data;if(S.barn.length<CAP[S.tier])S.barn.push(t.id)}else{o.star=Math.min(10,o.star+t.data.star+1);o.lv=Math.max(o.lv,t.data.lv);o.mut=Math.max(o.mut||0,t.data.mut||0)}fightMsg='You won back '+BY[target].name+'! +10 money.'}
+  if(back){const t=S.taken.splice(slot,1)[0],o=S.cows[t.id];if(!o){S.cows[t.id]=t.data;if(S.barn.length<CAP[S.tier]){S.barn.push(t.id);sortBarn()}}else{o.star=Math.min(10,o.star+t.data.star+1);o.lv=Math.max(o.lv,t.data.lv);o.mut=Math.max(o.mut||0,t.data.mut||0)}fightMsg='You won back '+BY[target].name+'! +10 money.'}
   else{rivals()[f][slot]=null;lastPulls=[];give(BY[target]);fightMsg='You stole '+BY[target].name+'! '+lastPulls[0].note+'. +10 money.';lastPulls=[]}
  }else{me.st--;fightMsg=BY[picked].name+' was chased off and lost 1 stamina.'}
 }
@@ -317,6 +317,8 @@ function attackTick(){
 }
 const bellsNow=()=>Math.floor(10*Math.sqrt(S.run/1e9));
 const best=()=>Object.keys(S.cows).sort((a,b)=>BY[b].r-BY[a].r||rate1(b)-rate1(a));
+/* a cow that enters the barn slots into place (best first) instead of going to the back */
+const sortBarn=()=>{const o=best();S.barn.sort((a,b)=>o.indexOf(a)-o.indexOf(b))};
 function mooving(){const n=bellsNow();keepSel=keepSel.filter(id=>S.cows[id]).slice(0,2);if(n<1||!keepSel.length)return;S.bells+=n;S.resets++;S.poo=0;S.run=0;S.tier=0;for(const id of Object.keys(S.cows))if(!keepSel.includes(id))delete S.cows[id];for(const c of Object.values(S.cows))c.lv=1;if(!S.cows[S.guard])S.guard='';keepSel=[];S.barn=best().slice(0,CAP[0]);toast('The Great Moo-ving earned '+n+' Golden Cowbells.')}
 /* animated one-of-a-kind sprites */
 const P=(d,f,c='',x='')=>`<path d="${d}" fill="${f}"${c?` class="${c}"`:''} ${x}/>`;
@@ -576,7 +578,7 @@ const TRACKS=[{src:'music/next-to-you.mp3',name:'Øneheart - next to you'}];
 let musOn=true,musVol=.5,mus=null,musI=0;
 try{musOn=localStorage.getItem('cowMus')!=='0';const v=parseFloat(localStorage.getItem('cowVol'));if(v>=0&&v<=1)musVol=v}catch(e){}
 function musSave(){try{localStorage.setItem('cowMus',musOn?'1':'0');localStorage.setItem('cowVol',String(musVol))}catch(e){}}
-function musVolume(){if(mus)mus.volume=musOn?Math.min(1,musVol*(pullBusy?.35:1)):0}
+function musVolume(){if(mus)mus.volume=musOn?Math.min(1,musVol*.5*(pullBusy?.35:1)):0}
 function musInit(){if(mus)return;mus=new Audio();mus.preload='auto';mus.loop=TRACKS.length<2;mus.src=TRACKS[0].src;mus.onended=()=>{musI=(musI+1)%TRACKS.length;mus.src=TRACKS[musI].src;musPlay()}}
 function musPlay(){if(!musOn||document.hidden)return;musInit();musVolume();const p=mus.play();if(p&&p.catch)p.catch(()=>{})}
 document.addEventListener('pointerdown',musPlay,{once:true});
@@ -645,7 +647,7 @@ document.addEventListener('click',e=>{
  if(a==='up'&&S.poo>=upCost(x)){S.poo-=upCost(x);S.cows[x].lv++}
  if(a==='up10'&&S.poo>=upCost10(x)){S.poo-=upCost10(x);S.cows[x].lv+=10}
  if(a==='barn'&&S.tier<49&&S.poo>=PRICE[S.tier+1]){S.poo-=PRICE[++S.tier]}
- if(a==='move'){const i=S.barn.indexOf(x);if(i>=0)S.barn.splice(i,1);else if(S.barn.length<CAP[S.tier])S.barn.push(x)}
+ if(a==='move'){const i=S.barn.indexOf(x);if(i>=0)S.barn.splice(i,1);else if(S.barn.length<CAP[S.tier]){S.barn.push(x);sortBarn()}}
  if(a==='best')S.barn=best().slice(0,CAP[S.tier]);
  if(a==='pull'){pull(x);tab='Pulls';if(lastPulls.length)playReel(x,lastPulls.slice())}
  if(a==='raid')raid(x);
