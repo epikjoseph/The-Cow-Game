@@ -1,0 +1,82 @@
+const btn=(act,label,arg='',cls='',off=false)=>`<button data-act="${act}" data-arg="${arg}" class="${cls}"${off?' disabled':''}>${label}</button>`;
+const sellVal=id=>Math.round(.75*Math.min(500,BELT[BY[id].r]*MUT[S.cows[id].mut||0][2]));
+function sellCow(id){if(!S.cows[id]||Object.keys(S.cows).length<2)return;const v=sellVal(id),n=BY[id].name;delete S.cows[id];S.barn=S.barn.filter(x=>x!==id);if(S.guard===id)S.guard='';if(picked===id)picked='';S.money+=v;toast('Sold '+n+' for '+v+' money.')}
+function card(id,mode){const c=S.cows[id],k=BY[id],inB=S.barn.includes(id);
+ let h=`<div class="cow" ${tap(id)}>${art(k)}<h3>${k.name}</h3><span class="r r${k.r}">${R[k.r]}</span>${c.mut?`<b>${MUT[c.mut][0]}</b>`:''}${S.guard===id?'<b>On guard</b>':''}<small>Level ${c.lv} · ${c.star}★ · Stamina ${c.st}/3</small><small>${inB?fmt(rate1(id))+' poo/s':'Resting in pasture'}</small>`;
+ if(mode==='raid')h+=btn('pick',picked===id?'Chosen raider':'Choose',id,picked===id?'go':'',c.st<1);
+ else h+=btn('up','Upgrade<span class="bc">'+fmtS(upCost(id))+' poo</span>',id,'go',S.poo<upCost(id))+btn('up10','Upgrade x10<span class="bc">'+fmtS(upCost10(id))+' poo</span>',id,'go',S.poo<upCost10(id))+btn('move',inB?'Send to pasture':'Move into barn',id,'',!inB&&S.barn.length>=CAP[S.tier])+(inB?btn('guard',S.guard===id?'Stop guarding':'Make guard',id):'')+(Object.keys(S.cows).length<2?'':sellId===id?`<div class="row"><b>Sell for ${sellVal(id)} money?</b>`+btn('sell2','Yes, sell',id,'go')+btn('cancel','Cancel')+'</div>':btn('sell','Sell<span class="bc">'+sellVal(id)+' money</span>',id));
+ return h+'</div>'}
+const resetIn=()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Toronto',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'}).formatToParts(Date.now()),g=k=>+p.find(x=>x.type===k).value,l=86400-(g('hour')*3600+g('minute')*60+g('second'));return Math.floor(l/3600)+'h '+String(Math.floor(l%3600/60)).padStart(2,'0')+'m'};
+const pstat=p=>{const c=S.cows[p.c.id];if(!c)return'';if(/^Max/.test(p.note))return'+'+REFUND[p.c.r]+' money';const d=p.nw?rate1(p.c.id):rate1(p.c.id)/(1+c.star);return'+'+fmt(d)+' poo/s'+(S.barn.includes(p.c.id)?'':' once in the barn')};
+function pullUi(){document.querySelectorAll('[data-reset]').forEach(e=>e.textContent=resetIn());document.querySelectorAll('[data-cur]').forEach(e=>{const k=e.dataset.cur,v=k==='money'?S.money:k==='epic'?S.epic:S.bells;e.querySelector('b').textContent=v;e.classList.toggle('ready',(k==='money'&&v>=50)||(k==='epic'&&v>=1))});document.querySelectorAll('[data-afford]').forEach(e=>{const n=Math.floor(S.money/50);e.textContent=n+(n===1?' pull':' pulls')})}
+function render(){
+ const v=$('#view'),owned=best();let h='';
+ if(tab==='Barn'){
+  const last=S.tier===49;
+  h+=`<div class="panel"><div class="row"><div class="grow"><h2 style="margin:0">${names[S.tier]}</h2><p class="mute">${S.barn.length}/${CAP[S.tier]} cows</p></div>${last?'<b>Biggest barn reached</b>':btn('barn',`Build ${names[S.tier+1]} (${CAP[S.tier+1]} cows): ${fmt(PRICE[S.tier+1])} poo`,'','go',S.poo<PRICE[S.tier+1])}</div>
+  <div class="row" style="margin-top:10px"><button id="scoop" data-act="scoop">Scoop poo</button>${btn('best','Fill barn with rarest cows')}</div></div>`;
+  if(S.free)h+=`<div class="panel row"><span class="grow">You have ${S.free} free pulls waiting.</span>${btn('pull','Open '+S.free+' free pulls','start','go')}</div>`;
+  const pas=owned.filter(id=>!S.barn.includes(id));
+  h+=`<h2>In the barn</h2>${S.barn.length?'<div class="grid">'+S.barn.map(id=>card(id)).join('')+'</div>':'<p class="mute">No cows here yet. Pull some, then move them in.</p>'}`;
+  if(pas.length)h+=`<h2>Pasture (${pas.length})</h2><div class="grid">${pas.map(id=>card(id)).join('')}</div>`;
+ }
+ if(tab==='Pulls'){
+  const ready=S.daily<day(Date.now()),nextMs=milestones().find(([k])=>!S.done[k]),aff=Math.floor(S.money/50),epicOn=S.epic>0;
+  const pill=(cur,label,val,tip)=>`<span class="pcur${(cur==='money'&&val>=50)||(cur==='epic'&&val>=1)?' ready':''}" data-cur="${cur}" title="${tip}"><small>${label}</small><b>${val}</b></span>`;
+  const bars=arr=>arr.map((v,i)=>i>=4?`<div class="rb"><span class="r r${i}">${R[i]}</span><div class="pbar"></div><b>???</b></div>`:v?`<div class="rb"><span class="r r${i}">${R[i]}</span><div class="pbar"><i style="width:${Math.max(2,v)}%;background:${RC[i]}"></i></div><b>${v}%</b></div>`:'').join('');
+  const pm=pmult(),pcl=S.pclaim,prior=PTRACK.slice(0,3).every(k=>pcl[k]);
+  const prow=(n,txt,btns)=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><b style="min-width:70px">${n} pulls</b><span class="grow">${txt}</span>${pcl[n]?'<span class="ptag">Claimed</span>':S.pulls>=n?btns:`<small class="mute">${S.pulls}/${n}</small>`}</div>`;
+  const track=`<div class="panel"><div class="row"><h3 class="grow" style="margin:0">Pull rewards${S.ploop?` <span class="ptag purple">Loop ${S.ploop+1}</span>`:''}</h3><b>${Math.min(S.pulls,100)} / 100 pulls</b></div><div class="pbar big"><i style="width:${Math.min(100,S.pulls)}%"></i></div><p class="mute">Every cow you pull counts. After the 100 pull reward the track starts over with bigger rewards.</p>
+  ${prow(10,`+${250*pm} money <i>or</i> +${10*pm} Golden Cowbells`,btn('pclaim','+'+250*pm+' money','10:m','go')+btn('pclaim','+'+10*pm+' cowbells','10:b','go'))}
+  ${prow(25,'Guaranteed Rare+ cow',btn('pclaim','Claim','25','go'))}
+  ${prow(50,`+${pm} free Epic pull${pm>1?'s':''}`,btn('pclaim','Claim','50','go'))}
+  ${prow(100,'Guaranteed Legendary+ cow, then the track loops',btn('pclaim',prior?'Claim':'Claim 10, 25 and 50 first','100','go',!prior))}</div>`;
+  h+=`<div class="phead"><div><h2>Pasture Pulls</h2><p class="mute">Summon new cows to boost your Poo output, raids, and collection.</p></div><div class="pcurs">${pill('money','Money',S.money,'A Normal pull costs 50 money')}${pill('epic','Epic pulls',S.epic,'Earned from milestones. Each one is a free Epic pull')}${pill('bell','Golden Cowbells',S.bells,'Each Golden Cowbell adds +2% poo. You earn them with the Great Moo-ving.')}</div></div>`;
+  if(S.free)h+=`<div class="panel row"><span class="grow">You have ${S.free} free pulls waiting.</span>${btn('pull','Open '+S.free+' free pulls','start','go')}</div>`;
+  h+=`<div class="pcards">
+  <div class="pcard daily ${ready?'on':'off'}"><div class="pin"><svg class="pic" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M38 10l-4 4M14 34l-4 4" stroke="#e0a100" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="24" r="10" fill="#ffc933" stroke="#e0a100" stroke-width="2"/></svg><h3>Daily pull</h3>${ready?`<span class="ptag">1× free today</span><p class="mute">Your free pull is ready.</p><div class="pbtns">${btn('pull','Claim free daily pull','daily','go')}</div>`:`<span class="ptag grey">Used today</span><p class="mute">Resets at midnight · <b data-reset>${resetIn()}</b></p><p class="mute">Meanwhile, a Normal pull is 50 money.</p><div class="pbtns">${btn('pull','Daily pull used','daily','',1)}</div>`}</div></div>
+  <div class="pcard normal"><div class="pin"><svg class="pic" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#ffc933" stroke="#b87400" stroke-width="3"/><circle cx="24" cy="24" r="13" fill="none" stroke="#b87400" stroke-width="2"/><text x="24" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#7a4b22">50</text></svg><h3>Normal pull</h3><span class="ptag grey">50 money each</span><p class="mute">Can afford: <b data-afford>${aff} ${aff===1?'pull':'pulls'}</b></p><div class="pbtns">${btn('pull','Pull ×1 (50 money)','normal','go',S.money<50)}${btn('pull','Pull ×10 (500 money)','normal10','go',S.money<500)}</div></div></div>
+  <div class="pcard epic${epicOn?' on':''}"><div class="pin"><svg class="pic" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l15 9-15 29L9 14z" fill="#b25cff" stroke="#6b2fb0" stroke-width="3" stroke-linejoin="round"/><path d="M9 14h30M17 14l7 29 7-29" fill="none" stroke="#6b2fb0" stroke-width="2"/></svg><h3>Epic pull</h3><div class="pbig">${S.epic}</div>${epicOn?`<span class="ptag purple">Ready</span><div class="pbtns">${btn('pull','Epic pull ('+S.epic+' left)','epic','go')}</div>`:`<span class="ptag grey">Locked</span><p class="mute">Earned from milestones.${nextMs?' Next: '+nextMs[1]+'.':''}</p><div class="pbtns"><button data-tab="Farm">See milestones on Farm</button></div>`}</div></div>
+  </div>`;
+  h+=track;
+  h+=`<div class="panel"><h3 style="margin:0 0 6px">Drop rates</h3><div class="pdrop"><div><b>Daily and Normal pulls</b>${bars(ODDS)}</div><div><b>Epic pulls</b>${bars(EPIC)}</div></div></div>`;
+  h+=`<div class="panel"><div class="row"><b class="grow">Cows collected: ${owned.length} / ${COWS.length}</b><small class="mute">${Math.round(owned.length/COWS.length*100)}%</small></div><div class="pbar big"><i style="width:${owned.length/COWS.length*100}%"></i></div></div>`;
+ }
+ if(tab==='Conveyor'){
+  h+=`<div class="panel"><b>Cows walk across the screen. Buy one before it walks off. Click a cow to see its info.</b><p class="mute">Gold, Diamond and Rainbow cows make more poo.</p></div><div class="row" style="margin-top:12px"><h2 class="grow" style="margin:0">${beltView==='belt'?'On the conveyor belt':'Out in the field'}</h2>${btn('bview','Scene: '+(beltView==='belt'?'Conveyor belt':'Green field'))}<b>Money ${S.money}</b></div><div id="belt" class="scn ${beltView}"><div class="gl g0"></div><div class="gl g1"></div><div id="bc" class="wbc">${beltHTML()}</div></div>`;
+  h+=hwayHTML();
+ }
+ if(tab==='Raids'){
+  rivals();if(!S.cows[picked]||!S.barn.includes(picked)||S.cows[picked].st<1)picked='';
+  const can=picked&&fightsLeft()>0,left=Math.ceil((S.lockUntil-Date.now())/6e4),wait=Math.ceil((S.lockReady-Date.now())/6e4);
+  const target=(id,arg)=>{const k=BY[id];return `<div class="cow" ${tap(id)}>${art(k)}<h3>${k.name}</h3><span class="r r${k.r}">${R[k.r]}</span>${btn('raid',picked?`Raid (${Math.round(odds(BY[picked].r,k.r)*100)}% win)`:'Choose a raider first',arg,'go',!can)}</div>`};
+  h+=`<div class="panel"><b>${fightsLeft()} of 10 raids left today.</b><p class="mute">Win and you take the cow plus 10 money. Lose and your raider loses 1 stamina. Each missing stamina cuts its poo by 25%, and stamina returns every 2 hours.</p>${fightMsg?`<p role="status"><b>${fightMsg}</b></p>`:''}<div class="row">${btn('lock',left>0?`Barn locked, ${left} min left`:wait>0?`Lock ready in ${wait} min`:'Lock barn for 5 minutes','','',wait>0)}</div><p class="mute">Rivals can take your cows while you play. Make a strong cow your guard on the Barn tab.</p></div>
+  <h2>1. Choose your raider</h2>${S.barn.length?'<div class="grid">'+S.barn.map(id=>card(id,'raid')).join('')+'</div>':'<p class="mute">Only cows in the barn can raid.</p>'}<h2>2. Pick a target</h2>`;
+  if(S.taken.length)h+=`<h3>Your stolen cows</h3><div class="grid">${S.taken.map((t,i)=>target(t.id,'t:'+i)).join('')}</div>`;
+  h+=rivals().map((f,i)=>`<h3 style="margin:14px 0 8px">${FARMS[i]}</h3>${f.some(x=>x)?'<div class="grid">'+f.map((id,j)=>id?target(id,i+':'+j):'').join('')+'</div>':'<p class="mute">Cleared out. New cows arrive tomorrow.</p>'}`).join('');
+ }
+ if(tab==='Settings'){
+  h+=`<div class="panel"><h3>Music and sound</h3><div class="row">${btn('mus','Music: '+(musOn?'on':'off'))}${btn('snd','Click sound: '+(sndOn?'on':'off'))}</div><p class="mute"><label>Music volume <input id="musvol" type="range" min="0" max="100" value="${Math.round(musVol*100)}" style="vertical-align:middle;width:150px;accent-color:var(--accent)"></label></p><p class="mute">♪ ${TRACKS[musI].name}</p></div>
+  <div class="panel"><h3>Save backup</h3><p class="mute">The game saves on this device by itself. Export a code now and then and keep it somewhere safe.</p>
+  <div class="row">${btn('export','Export save')}${btn('copy','Copy code')}</div>
+  <p><textarea id="out" readonly placeholder="Your save code appears here" aria-label="Exported save code"></textarea></p>
+  <p><textarea id="in" placeholder="Paste a save code here" aria-label="Save code to import"></textarea></p>
+  ${confirmWhat==='imp'?'<div class="row"><b>Replace your current game?</b>'+btn('imp2','Yes, replace','','go')+btn('cancel','Cancel')+'</div>':btn('imp','Import save')}</div>`;
+ }
+ if(tab==='Farm'){
+  const n=bellsNow();
+  h+=`<div class="panel"><h3>The Great Moo-ving</h3><p class="mute">Resets poo, cow levels and barn tier. You keep your money, every Legendary and Mythic cow, and up to 2 other cows of your choice (with their stars). All remaining cows leave the farm. Each Golden Cowbell adds 2% production.</p><p>Moving now earns <b>${n}</b> cowbells.</p>${confirmWhat==='moo'?'<p><b>Legendary and Mythic cows stay automatically. Choose up to 2 more to keep ('+keepSel.length+'/2)</b></p><div class="row">'+best().filter(id=>BY[id].r<4).map(id=>`<button data-act=\"keep\" data-arg=\"${id}\" aria-pressed=\"${keepSel.includes(id)}\">${BY[id].name} · ${R[BY[id].r]} · ${S.cows[id].star}★</button>`).join('')+'</div><div class=\"row\" style=\"margin-top:10px\"><b>Reset this run?</b>'+btn('moo2','Yes, move','','go')+btn('cancel','Cancel')+'</div>':btn('moo','Start the Great Moo-ving','','go',n<1)}</div>
+  <div class="panel"><h3>Epic pull milestones</h3>${milestones().filter(([k],i,all)=>S.done[k]||all.findIndex(([j])=>j[0]===k[0]&&!S.done[j])===i).map(([k,l])=>`<p class="mute">${S.done[k]?'✓ Done':'○'} ${l}</p>`).join('')}</div>
+`;
+ }
+ if(!storageOK)h='<div class="panel"><b>This browser is blocking saves.</b> Export your save before closing.</div>'+h;
+ const keep=['out','in'].map(i=>$('#'+i)?.value);
+ v.innerHTML=h;
+ ['out','in'].forEach((i,x)=>{if(keep[x]&&$('#'+i))$('#'+i).value=keep[x]});
+ $('#nav').innerHTML=['Barn','Conveyor','Pulls','Raids','Farm','Settings'].map(t=>`<button data-tab="${t}" aria-pressed="${t===tab}">${t}</button>`).join('');
+ top_();
+ infoDraw();
+}
+function top_(){$('#vPoo').textContent=fmt(Math.floor(S.poo));$('#vRate').textContent='+'+fmt(rate())+'/s';$('#vMoney').textContent=S.money;$('#vBell').textContent=S.bells}
+/* enable buttons as resources grow, without rebuilding the page */
+function refresh(){top_();pullUi();document.querySelectorAll('[data-act]').forEach(b=>{const a=b.dataset.act,x=b.dataset.arg;if(a==='up')b.disabled=S.poo<upCost(x);if(a==='up10')b.disabled=S.poo<upCost10(x);if(a==='barn')b.disabled=S.poo<PRICE[S.tier+1];if(a==='cloud')b.disabled=S.poo<CLOUDP;if(a==='pull'&&x==='normal')b.disabled=S.money<50;if(a==='pull'&&x==='normal10')b.disabled=S.money<500;if(a==='buy'){const o=belt.find(k=>k.key==x);b.disabled=!o||S.money<o.price}if(a==='moo')b.disabled=bellsNow()<1})}

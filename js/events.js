@@ -1,0 +1,36 @@
+let lastScoop=0;
+document.addEventListener('keydown',e=>{if(e.repeat&&(e.key==='Enter'||e.key===' '))e.preventDefault()});
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.tab){tab=t.dataset.tab;confirmWhat='';sellId='';render();return}
+ const a=t.dataset.act,x=t.dataset.arg;if(!a)return;tick();
+ if(a==='scoop'){const n=performance.now();if(n-lastScoop<120)return;lastScoop=n;earn(Math.max(1,rate()*.05));save();refresh();return}
+ if(a==='up'&&S.poo>=upCost(x)){S.poo-=upCost(x);S.cows[x].lv++}
+ if(a==='up10'&&S.poo>=upCost10(x)){S.poo-=upCost10(x);S.cows[x].lv+=10}
+ if(a==='barn'&&S.tier<49&&S.poo>=PRICE[S.tier+1]){S.poo-=PRICE[++S.tier]}
+ if(a==='move'){const i=S.barn.indexOf(x);if(i>=0)S.barn.splice(i,1);else if(S.barn.length<CAP[S.tier]){S.barn.push(x);sortBarn()}}
+ if(a==='best')S.barn=best().slice(0,CAP[S.tier]);
+ if(a==='pull'){pull(x);tab='Pulls';if(lastPulls.length)playReel(x,lastPulls.slice())}
+ if(a==='pclaim'){const g=pclaim(x);if(g)playReel(g,lastPulls.slice())}
+ if(a==='raid')raid(x);
+ if(a==='pick')picked=x;
+ if(a==='guard')S.guard=S.guard===x?'':x;
+ if(a==='buy')buy(x);
+ if(a==='def')resolve(x);
+ if(a==='lock')lockBarn();
+ if(a==='moo'||a==='imp'){confirmWhat=a;keepSel=[]}
+ if(a==='cancel'){confirmWhat='';sellId=''}
+ if(a==='sell')sellId=x;
+ if(a==='sell2'){sellCow(x);sellId=''}
+ if(a==='keep'){const i=keepSel.indexOf(x);if(i>=0)keepSel.splice(i,1);else if(keepSel.length<2)keepSel.push(x)}
+ if(a==='cloud'&&!S.cloud&&S.poo>=CLOUDP){S.poo-=CLOUDP;S.cloud=1;nextHw=0;toast('The Cloud Highway is open!')}
+ if(a==='bview'){beltView=beltView==='belt'?'field':'belt';try{localStorage.setItem('cowBeltView',beltView)}catch(e){}}
+ if(a==='mus'){musOn=!musOn;musSave();if(musOn)musPlay();else if(mus)mus.pause()}
+ if(a==='snd'){sndOn=!sndOn;try{localStorage.setItem('cowSnd',sndOn?'1':'0')}catch(e){}}
+ if(a==='moo2'){mooving();confirmWhat=''}
+ if(a==='wipe2'){S=fresh();attack=null;showAttack();belt=[];picked='';lastPulls=[];fightMsg='';confirmWhat='';tab='Barn'}
+ if(a==='export'){save();$('#out').value=btoa(JSON.stringify(S));return}
+ if(a==='copy'){const o=$('#out');if(!o.value)o.value=btoa(JSON.stringify(S));const fail=()=>{o.select();toast('Press and hold or Ctrl+C to copy the selected code.')};navigator.clipboard?navigator.clipboard.writeText(o.value).then(()=>toast('Save code copied'),fail):fail();return}
+ if(a==='imp2'){confirmWhat='';attack=null;showAttack();try{S=load(atob($('#in').value.trim()));S.last=Math.min(S.last,Date.now());lastPulls=[];tick();toast('Save imported');$('#in').value=''}catch(err){toast('That code is not a valid save. Copy the whole code and try again.')}}
+ milestones();save();render();
+});
