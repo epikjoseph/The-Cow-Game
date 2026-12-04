@@ -2,7 +2,13 @@
 const PHASE=6e5;            /* 10 minutes of sun, then 10 minutes of moon */
 const POO_WAIT=15000;       /* how long before the same cow can poo again */
 const POO_BARN=10,POO_PASTURE=2; /* a poo is worth this many seconds of that cow's production */
+const POO_FLOOR=2,POO_MIN=10;  /* no poo is worth less than this many seconds of the whole farm, or this much poo */
+const JACKPOT_CHANCE=.05,JACKPOT_SECONDS=60; /* golden poo: this many seconds of the whole farm */
 const MAX_WALKERS=40,MAX_POOS=30;
+function pooValue(id,gold){
+ const normal=Math.max(POO_MIN,rate()*POO_FLOOR,rate1(id)*(S.barn.includes(id)?POO_BARN:POO_PASTURE));
+ return gold?Math.max(normal,rate()*JACKPOT_SECONDS):normal;
+}
 const walkers=new Map(),pooReady={};
 let paneOpen=innerWidth>700,farmShift=0; /* farmShift (ms) lets you preview another time of day from the console */
 
@@ -56,7 +62,7 @@ function skyTick(){
  f.style.setProperty('--dark',dark.toFixed(3));
 }
 
-function field(){const l=paneOpen&&innerWidth>700?350:10;return{l,r:Math.max(l+10,innerWidth-100),t:innerHeight*.62,b:innerHeight-100}}
+function field(){const l=paneOpen&&innerWidth>700?350:10;return{l,r:Math.max(l+10,innerWidth-135),t:innerHeight*.6,b:innerHeight-130}}
 function place(w,x,y,secs){
  const el=w.el,depth=Math.max(0,Math.min(1,(y-innerHeight*.62)/(innerHeight*.35)));
  el.style.transitionDuration=secs+'s';el.style.translate=`${x}px ${y}px`;el.style.zIndex=Math.round(y);
@@ -85,11 +91,11 @@ function makePoo(id){
  if($('#drops').querySelectorAll('.poo').length>=MAX_POOS){floatText(box.left,box.top,'Collect some poo!');return}
  pooReady[id]=now+POO_WAIT;
  w.el.classList.remove('squat');void w.el.offsetWidth;w.el.classList.add('squat');
- const p=document.createElement('button');p.type='button';p.className='poo';p.setAttribute('aria-label','Collect poo from '+BY[id].name);
+ const p=document.createElement('button');p.type='button';const gold=Math.random()<JACKPOT_CHANCE;p.className=gold?'poo gold':'poo';p.setAttribute('aria-label','Collect poo from '+BY[id].name);
  p.innerHTML='<svg viewBox="0 0 40 36" aria-hidden="true"><g fill="#8a5a2b" stroke="#4d2f12" stroke-width="2"><ellipse cx="20" cy="28" rx="17" ry="7"/><ellipse cx="20" cy="20" rx="12" ry="6"/><path d="M13 15q0-6 8-6-2-4 1-7 8 6 5 13-7 4-14 0z"/></g><circle cx="15" cy="20" r="2" fill="#c08a52"/></svg>';
  p.style.left=Math.max(4,Math.min(innerWidth-48,box.left+(w.el.classList.contains('flip')?box.width-20:-14)))+'px';
  p.style.top=Math.min(innerHeight-50,box.bottom-34)+'px';
- p.onclick=()=>{if(!S.cows[id]){p.remove();return}tick();const n=Math.max(1,rate1(id)*(S.barn.includes(id)?POO_BARN:POO_PASTURE));earn(n);floatText(parseFloat(p.style.left),parseFloat(p.style.top),'+'+fmt(n)+' poo');p.remove();save();refresh()};
+ p.onclick=()=>{if(!S.cows[id]){p.remove();return}tick();const n=pooValue(id,gold);earn(n);floatText(parseFloat(p.style.left),parseFloat(p.style.top),(gold?'GOLDEN! +':'+')+fmt(n)+' poo');p.remove();save();refresh()};
  $('#drops').append(p);
 }
 

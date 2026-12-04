@@ -12,7 +12,7 @@ function shopHTML(owned){
  let h=`<div class="shead"><div class="shtop"><b>${names[S.tier]}</b><small>${S.barn.length}/${CAP[S.tier]} cows</small></div>
  <div class="amts"><span>Upgrade</span>${[1,10,100].map(n=>`<button data-act="amt" data-arg="${n}" aria-pressed="${upAmt===n}">×${n}</button>`).join('')}</div></div>`;
  h+=last?'<p class="mute">Biggest barn reached.</p>':`<div class="urow barnrow"><button class="ubuy" data-act="barn" data-arg=""${S.poo<PRICE[S.tier+1]?' disabled':''}><span class="uart"><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M3 18L12 6l12-4 12 4 9 12z" fill="#6e2a22"/><path d="M7 18h34v24H7z" fill="#c4433a"/><path d="M16 42V26h16v16M16 26l16 16M32 26L16 42" stroke="#fff" stroke-width="2" fill="none"/></svg></span><span class="utext"><span class="uname">${names[S.tier+1]}</span><span class="ucost">${POO_ICON}${fmtS(PRICE[S.tier+1])}</span></span><span class="ulv"><small>Room</small>${CAP[S.tier+1]}</span></button></div>`;
- h+=`<div class="stools"><button id="scoop" data-act="scoop">Scoop poo</button>${btn('best','Fill with rarest')}</div>`;
+ h+=`<div class="stools">${btn('best','Fill with rarest')}</div>`;
  if(S.free)h+=`<div class="stools">${btn('pull','Open '+S.free+' free pulls','start','go')}</div>`;
  h+=`<h4>In the barn</h4>${S.barn.length?S.barn.map(cowRow).join(''):'<p class="mute">No cows here yet. Pull some, then move them in.</p>'}`;
  if(pas.length)h+=`<h4>Pasture (${pas.length})</h4>${pas.map(cowRow).join('')}`;
