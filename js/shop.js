@@ -1,6 +1,6 @@
 /* the compact barn side pane: one row per cow, tap to upgrade, hover for details */
 let upAmt=1,tipId=null;
-const upCostN=(id,n)=>{let t=0;for(let i=0;i<n;i++)t+=Math.ceil(COST[BY[id].r]*1.15**(S.cows[id].lv-1+i));return t};
+const upCostN=(id,n)=>{let t=0;for(let i=0;i<n;i++)t+=Math.ceil(COST[BY[id].r]*growth(id)**(S.cows[id].lv-1+i));return t};
 const POO_ICON='<svg class="pi" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 14q-3-1-1-4 0-3 3-3 0-3 3-3-1-2 1-3 4 2 3 6 3 0 2 3 3 3 0 4z" fill="#a86b32" stroke="#4d2f12"/></svg>';
 
 function cowRow(id){
@@ -22,7 +22,7 @@ function shopHTML(owned){
 function manageHTML(id){
  if(tab!=='Barn')return'';
  const inB=S.barn.includes(id);
- return btn('move',inB?'Send to pasture':'Move into barn',id,'',!inB&&S.barn.length>=CAP[S.tier])+(inB?btn('guard',S.guard===id?'Stop guarding':'Make guard',id):'')+(Object.keys(S.cows).length<2?'':sellId===id?btn('sell2','Yes, sell for '+sellVal(id),id,'go')+btn('cancel','Cancel'):btn('sell','Sell: '+sellVal(id)+' money',id));
+ return btn('move',inB?'Send to pasture':'Move into barn',id,'',!inB&&S.barn.length>=CAP[S.tier])+(inB?btn('guard',S.guard===id?'Stop guarding':'Make guard',id):'')+(Object.keys(S.cows).length<2?'':sellId===id?btn('sell2','Yes, sell for '+sellVal(id),id,'go')+btn('cancel','Cancel'):btn('sell','Sell: '+sellVal(id)+' berries',id));
 }
 
 /* hover panel */
@@ -31,11 +31,11 @@ function tipDraw(){
  const row=tipId&&tab==='Barn'&&!info&&paneOpen&&$(`#view [data-tip="${tipId}"]`);
  t.hidden=!row||!S.cows[tipId];if(t.hidden)return;
  const id=tipId,c=S.cows[id],k=BY[id],inB=S.barn.includes(id),now=rate1(id);
- const next=rateAt(k.r,c.lv+upAmt,c.star,c.st,c.mut||0),cost=upCostN(id,upAmt);
+ const next=rateAt(k.r,c.lv+upAmt,c.star,c.st),cost=upCostN(id,upAmt);
  t.style.setProperty('--c',RC[k.r]);
  t.innerHTML=`<div class="thead"><span class="uart">${art(k)}</span><div class="grow"><b>${k.name}</b><span class="r r${k.r}">${R[k.r]}</span></div><span class="ucost${S.poo<cost?' no':''}">${POO_ICON}${fmtS(cost)}</span></div>
  <p class="tdesc">“${DESC[id]||'No description yet.'}”</p>
- <ul><li>Level <b>${c.lv}</b> · ${c.star}★ · Stamina ${c.st}/3${c.mut?' · '+MUT[c.mut][0]:''}</li><li>${inB?'Makes':'Resting. In the barn it makes'} <b>${fmt(now)}</b> poo/s</li><li>Upgrade ×${upAmt}: <b class="gain">+${fmt(next-now)}</b> poo/s</li>${S.guard===id?'<li><b>On guard</b></li>':''}</ul>`;
+ <ul><li>Level <b>${c.lv}</b> · ${c.star}★ · Stamina ${c.st}/3${(c.fx||[]).length?' · '+fxNames(c.fx):''}</li><li>${inB?'Makes':'Resting. In the barn it makes'} <b>${fmt(now)}</b> poo/s</li><li>Upgrade ×${upAmt}: <b class="gain">+${fmt(next-now)}</b> poo/s</li>${S.guard===id?'<li><b>On guard</b></li>':''}</ul>`;
  const a=row.getBoundingClientRect(),p=$('#view').getBoundingClientRect();
  const side=p.right+10+t.offsetWidth<=innerWidth;
  t.style.left=(side?p.right+10:Math.max(8,innerWidth-t.offsetWidth-8))+'px';

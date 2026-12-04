@@ -216,7 +216,7 @@ body.noscroll{overflow:hidden}
 .wt{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:4px;padding:3px 4px;font-size:12px;text-align:center;background:var(--card);color:var(--fg);border:2px solid var(--c);border-radius:10px;font-variant-numeric:tabular-nums}
 .wt b{font-size:12.5px;line-height:1.1}.wt em{font-style:normal;font-weight:700;font-size:11px}.wr{display:flex;gap:5px;align-items:center;justify-content:center}.wt .r{font-size:11px;padding:0 7px}.wt small{color:var(--mute)}
 .wt button{padding:2px 9px;font-size:12px;border-width:2px;box-shadow:0 2px 0 var(--ink)}
-.wc.mu1 .wa{filter:drop-shadow(0 0 6px gold)}.wc.mu2 .wa{filter:drop-shadow(0 0 7px #7be8ff)}.wc.mu3 .wa{animation:wbob .5s ease-in-out infinite alternate,hue 2s linear infinite}
+.wc[data-fx~=midas] .wa{filter:drop-shadow(0 0 6px #ffd23f)}.wc[data-fx~=noneuc] .wa{filter:drop-shadow(0 0 7px #7be8ff)}.wc[data-fx~=crashout] .wa{filter:drop-shadow(0 0 7px #ff6b6b)}
 .wc:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.wa,.scn.belt .gl{animation:none!important}}
 /* Cloud Highway art: a sunlit road bridge above the clouds, drawn in layers */

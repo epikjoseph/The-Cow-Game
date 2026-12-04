@@ -110,7 +110,7 @@ function farmSync(){
  document.documentElement.style.setProperty('--hdr',$('header.bar').getBoundingClientRect().bottom+'px');
  const ids=[...S.barn,...best().filter(id=>!S.barn.includes(id))].slice(0,MAX_WALKERS);
  for(const [id,w] of walkers)if(!ids.includes(id)){clearTimeout(w.timer);w.el.remove();walkers.delete(id)}
- ids.forEach(id=>{if(!walkers.has(id))addWalker(id);const w=walkers.get(id);w.el.dataset.mut=S.cows[id].mut||0;w.el.classList.toggle('resting',!S.barn.includes(id))});
+ ids.forEach(id=>{if(!walkers.has(id))addWalker(id);const w=walkers.get(id);w.el.dataset.fx=(S.cows[id].fx||[]).join(',');w.el.classList.toggle('resting',!S.barn.includes(id))});
  skyTick();
 }
 setInterval(skyTick,1000);

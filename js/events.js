@@ -19,6 +19,7 @@ document.addEventListener('click',e=>{
  if(a==='guard')S.guard=S.guard===x?'':x;
  if(a==='buy')buy(x);
  if(a==='def')resolve(x);
+ if(a==='crash')crashTake(x==='1');
  if(a==='lock')lockBarn();
  if(a==='moo'||a==='imp'){confirmWhat=a;keepSel=[]}
  if(a==='cancel'){confirmWhat='';sellId=''}
