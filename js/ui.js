@@ -76,6 +76,7 @@ function render(){
  $('#nav').innerHTML=['Barn','Conveyor','Pulls','Raids','Farm','Settings'].map(t=>`<button data-tab="${t}" aria-pressed="${t===tab}">${t}</button>`).join('');
  top_();
  infoDraw();
+ farmSync();
 }
 function top_(){$('#vPoo').textContent=fmt(Math.floor(S.poo));$('#vRate').textContent='+'+fmt(rate())+'/s';$('#vMoney').textContent=S.money;$('#vBell').textContent=S.bells}
 /* enable buttons as resources grow, without rebuilding the page */
