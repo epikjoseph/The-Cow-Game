@@ -26,14 +26,15 @@ function infoHTML(id){
  <div class="icols"><div><div class="iart">${art(k)}<span class="lv">${c?'LV '+lv:'NOT OWNED'}</span>${c?`<span class="st" aria-label="${stars} of 10 stars">${'★'.repeat(stars)}${'☆'.repeat(10-stars)}</span>`:''}</div>
  <p class="idesc">${DESC[id]||'No description yet.'}</p>${isec('about','Information',about)}</div>
  <div>${isec('prod','Production',prod)}${isec('grow','Level and value',grow)}${isec('boost','Multipliers',boost)}${isec('fight','Combat',fight)}</div></div>
- ${c?`<div class="iact">${btn('up','Upgrade<small>'+fmtS(upCost(id))+' poo</small>',id,'go',S.poo<upCost(id))}${btn('up10','Upgrade x10<small>'+fmtS(upCost10(id))+' poo</small>',id,'go',S.poo<upCost10(id))}</div>`:''}</div>`;
+ ${c?`<div class="iact">${btn('up','Upgrade<small>'+fmtS(upCost(id))+' poo</small>',id,'go',S.poo<upCost(id))}${btn('up10','Upgrade x10<small>'+fmtS(upCost10(id))+' poo</small>',id,'go',S.poo<upCost10(id))}${manageHTML(id)}</div>`:''}</div>`;
 }
 function infoDraw(){
+ if(info&&info.owned&&!S.cows[info.id])return infoClose();
  if(!info)return;const box=$('#info'),old=box.querySelector('.ic'),y=old?old.scrollTop:0;
  box.innerHTML=infoHTML(info.id);const el=box.firstElementChild;if(old){el.classList.add('still');el.scrollTop=y}
 }
 function infoOpen(from){
- info={id:from.dataset.cow,m:+from.dataset.mut||0};infoFrom=bkeyCow(from);$('#info').innerHTML='';infoDraw();$('#info').hidden=false;document.body.classList.add('noscroll');$('#info .x').focus({preventScroll:true});
+ info={id:from.dataset.cow,m:+from.dataset.mut||0,owned:!!S.cows[from.dataset.cow]};infoFrom=bkeyCow(from);$('#info').innerHTML='';infoDraw();$('#info').hidden=false;document.body.classList.add('noscroll');$('#info .x').focus({preventScroll:true});
 }
 const bkeyCow=el=>`#view [data-cow="${el.dataset.cow}"]`;
 function infoClose(){

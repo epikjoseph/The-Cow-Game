@@ -8,6 +8,8 @@ document.addEventListener('click',e=>{
  if(a==='up'&&S.poo>=upCost(x)){S.poo-=upCost(x);S.cows[x].lv++}
  if(a==='up10'&&S.poo>=upCost10(x)){S.poo-=upCost10(x);S.cows[x].lv+=10}
  if(a==='barn'&&S.tier<49&&S.poo>=PRICE[S.tier+1]){S.poo-=PRICE[++S.tier]}
+ if(a==='upn'&&S.poo>=upCostN(x,upAmt)){S.poo-=upCostN(x,upAmt);S.cows[x].lv+=upAmt}
+ if(a==='amt')upAmt=+x;
  if(a==='move'){const i=S.barn.indexOf(x);if(i>=0)S.barn.splice(i,1);else if(S.barn.length<CAP[S.tier]){S.barn.push(x);sortBarn()}}
  if(a==='best')S.barn=best().slice(0,CAP[S.tier]);
  if(a==='pull'){pull(x);tab='Pulls';if(lastPulls.length)playReel(x,lastPulls.slice())}

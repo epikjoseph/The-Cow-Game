@@ -40,8 +40,9 @@
 
 /* walking cows and their poo */
 #herd{inset:0;pointer-events:none;filter:brightness(calc(1 - var(--dark)*.3));z-index:1}
-#farm .walker{position:absolute;left:0;top:0;width:90px;padding:0;border:0;border-radius:12px;background:none;box-shadow:none;pointer-events:auto;transition-property:transform;transition-timing-function:linear;color:#fff;touch-action:manipulation}
-#farm .walker:active{box-shadow:none}
+#farm .walker{position:absolute;left:0;top:0;width:90px;padding:0;border:0;border-radius:12px;background:none;box-shadow:none;pointer-events:auto;transition-property:translate;transition-timing-function:linear;color:#fff;touch-action:manipulation}
+#farm .walker:active{box-shadow:none;transform:none}
+#farm .walker.pulse,#farm .walker.out,#farm .poo.pulse,#farm .poo.out{animation:none}
 .walker .body{display:block;scale:var(--s,1)}
 .walker.flip .body{scale:calc(var(--s,1)*-1) var(--s,1)}
 .walker .body svg{display:block;width:90px;height:72px;overflow:visible;filter:drop-shadow(0 5px 3px rgba(0,0,0,.25))}

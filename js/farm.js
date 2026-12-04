@@ -59,7 +59,7 @@ function skyTick(){
 function field(){const l=paneOpen&&innerWidth>700?350:10;return{l,r:Math.max(l+10,innerWidth-100),t:innerHeight*.62,b:innerHeight-100}}
 function place(w,x,y,secs){
  const el=w.el,depth=Math.max(0,Math.min(1,(y-innerHeight*.62)/(innerHeight*.35)));
- el.style.transitionDuration=secs+'s';el.style.transform=`translate(${x}px,${y}px)`;el.style.zIndex=Math.round(y);
+ el.style.transitionDuration=secs+'s';el.style.translate=`${x}px ${y}px`;el.style.zIndex=Math.round(y);
  el.style.setProperty('--s',(.75+depth*.4).toFixed(2));w.x=x;
 }
 function wander(w){

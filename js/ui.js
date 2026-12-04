@@ -11,15 +11,7 @@ const pstat=p=>{const c=S.cows[p.c.id];if(!c)return'';if(/^Max/.test(p.note))ret
 function pullUi(){document.querySelectorAll('[data-reset]').forEach(e=>e.textContent=resetIn());document.querySelectorAll('[data-cur]').forEach(e=>{const k=e.dataset.cur,v=k==='money'?S.money:k==='epic'?S.epic:S.bells;e.querySelector('b').textContent=v;e.classList.toggle('ready',(k==='money'&&v>=50)||(k==='epic'&&v>=1))});document.querySelectorAll('[data-afford]').forEach(e=>{const n=Math.floor(S.money/50);e.textContent=n+(n===1?' pull':' pulls')})}
 function render(){
  const v=$('#view'),owned=best();let h='';
- if(tab==='Barn'){
-  const last=S.tier===49;
-  h+=`<div class="panel"><div class="row"><div class="grow"><h2 style="margin:0">${names[S.tier]}</h2><p class="mute">${S.barn.length}/${CAP[S.tier]} cows</p></div>${last?'<b>Biggest barn reached</b>':btn('barn',`Build ${names[S.tier+1]} (${CAP[S.tier+1]} cows): ${fmt(PRICE[S.tier+1])} poo`,'','go',S.poo<PRICE[S.tier+1])}</div>
-  <div class="row" style="margin-top:10px"><button id="scoop" data-act="scoop">Scoop poo</button>${btn('best','Fill barn with rarest cows')}</div></div>`;
-  if(S.free)h+=`<div class="panel row"><span class="grow">You have ${S.free} free pulls waiting.</span>${btn('pull','Open '+S.free+' free pulls','start','go')}</div>`;
-  const pas=owned.filter(id=>!S.barn.includes(id));
-  h+=`<h2>In the barn</h2>${S.barn.length?'<div class="grid">'+S.barn.map(id=>card(id)).join('')+'</div>':'<p class="mute">No cows here yet. Pull some, then move them in.</p>'}`;
-  if(pas.length)h+=`<h2>Pasture (${pas.length})</h2><div class="grid">${pas.map(id=>card(id)).join('')}</div>`;
- }
+ if(tab==='Barn')h+=shopHTML(owned);
  if(tab==='Pulls'){
   const ready=S.daily<day(Date.now()),nextMs=milestones().find(([k])=>!S.done[k]),aff=Math.floor(S.money/50),epicOn=S.epic>0;
   const pill=(cur,label,val,tip)=>`<span class="pcur${(cur==='money'&&val>=50)||(cur==='epic'&&val>=1)?' ready':''}" data-cur="${cur}" title="${tip}"><small>${label}</small><b>${val}</b></span>`;
@@ -77,7 +69,8 @@ function render(){
  top_();
  infoDraw();
  farmSync();
+ tipDraw();
 }
 function top_(){$('#vPoo').textContent=fmt(Math.floor(S.poo));$('#vRate').textContent='+'+fmt(rate())+'/s';$('#vMoney').textContent=S.money;$('#vBell').textContent=S.bells}
 /* enable buttons as resources grow, without rebuilding the page */
-function refresh(){top_();pullUi();document.querySelectorAll('[data-act]').forEach(b=>{const a=b.dataset.act,x=b.dataset.arg;if(a==='up')b.disabled=S.poo<upCost(x);if(a==='up10')b.disabled=S.poo<upCost10(x);if(a==='barn')b.disabled=S.poo<PRICE[S.tier+1];if(a==='cloud')b.disabled=S.poo<CLOUDP;if(a==='pull'&&x==='normal')b.disabled=S.money<50;if(a==='pull'&&x==='normal10')b.disabled=S.money<500;if(a==='buy'){const o=belt.find(k=>k.key==x);b.disabled=!o||S.money<o.price}if(a==='moo')b.disabled=bellsNow()<1})}
+function refresh(){top_();pullUi();tipDraw();document.querySelectorAll('[data-act]').forEach(b=>{const a=b.dataset.act,x=b.dataset.arg;if(a==='up')b.disabled=S.poo<upCost(x);if(a==='up10')b.disabled=S.poo<upCost10(x);if(a==='upn')b.disabled=S.poo<upCostN(x,upAmt);if(a==='barn')b.disabled=S.poo<PRICE[S.tier+1];if(a==='cloud')b.disabled=S.poo<CLOUDP;if(a==='pull'&&x==='normal')b.disabled=S.money<50;if(a==='pull'&&x==='normal10')b.disabled=S.money<500;if(a==='buy'){const o=belt.find(k=>k.key==x);b.disabled=!o||S.money<o.price}if(a==='moo')b.disabled=bellsNow()<1})}
