@@ -14,7 +14,7 @@ const FAM=[
 ];
 const ACH=[];
 FAM.forEach(f=>f.steps.forEach((goal,i)=>{const tier=i+1,of=f.steps.length;
- ACH.push({id:f.k+tier,tier,of,goal,fam:f,pal:Math.ceil(tier*6/of),icon:f.icon,name:f.bracket?`${f.name} [${tierTitle(tier)}]`:f.name,desc:f.desc(goal),val:f.val,test:()=>f.val()>=goal})}));
+ ACH.push({id:f.k+tier,tier,of,goal,fam:f,pal:Math.ceil(tier*6/of),icon:f.icon,name:f.bracket?`${f.name} ${tierTitle(tier)}`:f.name,desc:f.desc(goal),val:f.val,test:()=>f.val()>=goal})}));
 ACH.push({id:'secret',secret:1,icon:'balloon',name:'Up, up and away',desc:'Click the hot air balloon.',test:()=>!!S.balloon});
 
 /* 12x12 pixel glyphs. a/b = the tier material (dark/light), the rest are fixed colours */
