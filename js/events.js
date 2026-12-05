@@ -2,7 +2,7 @@ let lastScoop=0;
 document.addEventListener('keydown',e=>{if(e.repeat&&(e.key==='Enter'||e.key===' '))e.preventDefault()});
 document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
- if(t.dataset.tab){tab=t.dataset.tab;confirmWhat='';sellId='';render();return}
+ if(t.dataset.tab){if(tab==='Farm'&&t.dataset.tab!=='Farm')S.achNew=[];tab=t.dataset.tab;confirmWhat='';sellId='';render();return}
  const a=t.dataset.act,x=t.dataset.arg;if(!a)return;tick();
  if(a==='scoop'){const n=performance.now();if(n-lastScoop<120)return;lastScoop=n;earn(Math.max(1,rate()*.05));save();refresh();return}
  if(a==='up'&&S.poo>=upCost(x)){S.poo-=upCost(x);S.cows[x].lv++}
@@ -20,6 +20,7 @@ document.addEventListener('click',e=>{
  if(a==='buy')buy(x);
  if(a==='def')resolve(x);
  if(a==='crash')crashTake(x==='1');
+ if(a==='balloon')S.balloon=1;
  if(a==='lock')lockBarn();
  if(a==='moo'||a==='imp'){confirmWhat=a;keepSel=[]}
  if(a==='cancel'){confirmWhat='';sellId=''}
@@ -35,5 +36,5 @@ document.addEventListener('click',e=>{
  if(a==='export'){save();$('#out').value=btoa(JSON.stringify(S));return}
  if(a==='copy'){const o=$('#out');if(!o.value)o.value=btoa(JSON.stringify(S));const fail=()=>{o.select();toast('Press and hold or Ctrl+C to copy the selected code.')};navigator.clipboard?navigator.clipboard.writeText(o.value).then(()=>toast('Save code copied'),fail):fail();return}
  if(a==='imp2'){confirmWhat='';attack=null;showAttack();try{S=load(atob($('#in').value.trim()));S.last=Math.min(S.last,Date.now());lastPulls=[];tick();toast('Save imported');$('#in').value=''}catch(err){toast('That code is not a valid save. Copy the whole code and try again.')}}
- milestones();save();render();
+ achCheck();save();render();
 });

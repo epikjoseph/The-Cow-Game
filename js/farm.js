@@ -26,7 +26,7 @@ function farmBuild(){
  <div class="stars">${many(70,()=>`<i ${at(rnd(0,100),rnd(0,52),`animation-delay:-${rnd(0,3)}s`)}></i>`)}</div>
  <div id="orb"></div>
  ${many(5,i=>`<div class="puff" style="top:${14+i*7}%;--s:${rnd(.6,1.3)};animation-duration:${rnd(70,140)}s;animation-delay:-${rnd(0,140)}s"></div>`)}
- <div class="balloon"><svg viewBox="0 0 60 90"><path d="M30 2C8 2 2 22 6 34c4 14 18 22 20 30h8c2-8 16-16 20-30C58 22 52 2 30 2z" fill="#ff6b6b"/><path d="M30 2c-12 8-14 42-4 62h8c10-20 8-54-4-62z" fill="#ffd93d"/><path d="M26 64l1 14M34 64l-1 14" stroke="#5a3b22"/><rect x="23" y="76" width="14" height="11" rx="2" fill="#a9713f"/></svg></div>
+ <button type="button" class="balloon" data-act="balloon" aria-label="Hot air balloon"><svg viewBox="0 0 60 90"><path d="M30 2C8 2 2 22 6 34c4 14 18 22 20 30h8c2-8 16-16 20-30C58 22 52 2 30 2z" fill="#ff6b6b"/><path d="M30 2c-12 8-14 42-4 62h8c10-20 8-54-4-62z" fill="#ffd93d"/><path d="M26 64l1 14M34 64l-1 14" stroke="#5a3b22"/><rect x="23" y="76" width="14" height="11" rx="2" fill="#a9713f"/></svg></button>
  ${many(3,i=>`<div class="bird" style="top:${20+i*4}%;animation-delay:-${i*1.3+4}s"><svg viewBox="0 0 24 10"><path d="M1 8Q7 0 12 7Q17 0 23 8" fill="none" stroke="#26324a" stroke-width="2" stroke-linecap="round"/></svg></div>`)}
  <div class="land">
   <div class="hill h1"></div><div class="hill h2"></div><div class="hill h3"></div><div class="ground"></div>

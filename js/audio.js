@@ -21,7 +21,7 @@ function thock(up){
  const ng=AC.createGain();ng.gain.value=(up?.12:.3)*vol;n.connect(bp).connect(ng).connect(mix);n.start(t);
  }catch(e){}
 }
-document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;downOn=true;thock();pressB=b;b.classList.remove('out');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled||b.classList.contains('balloon'))return;downOn=true;thock();pressB=b;b.classList.remove('out');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')});
 /* background music: files live in the music/ folder next to this page */
 const TRACKS=[{src:'music/next-to-you.mp3',name:'Øneheart - next to you'}];
 let musOn=true,musVol=.5,mus=null,musI=0;

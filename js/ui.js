@@ -13,7 +13,7 @@ function render(){
  const v=$('#view'),owned=best();let h='';
  if(tab==='Barn')h+=shopHTML(owned);
  if(tab==='Pulls'){
-  const ready=S.daily<day(Date.now()),nextMs=milestones().find(([k])=>!S.done[k]),aff=Math.floor(S.money/50),epicOn=S.epic>0;
+  const ready=S.daily<day(Date.now()),nextMs=ACH.find(a=>!a.secret&&!S.ach[a.id]),aff=Math.floor(S.money/50),epicOn=S.epic>0;
   const pill=(cur,label,val,tip)=>`<span class="pcur${(cur==='money'&&val>=50)||(cur==='epic'&&val>=1)?' ready':''}" data-cur="${cur}" title="${tip}"><small>${label}</small><b>${val}</b></span>`;
   const bars=arr=>arr.map((v,i)=>i>=4?`<div class="rb"><span class="r r${i}">${R[i]}</span><div class="pbar"></div><b>???</b></div>`:v?`<div class="rb"><span class="r r${i}">${R[i]}</span><div class="pbar"><i style="width:${Math.max(2,v)}%;background:${RC[i]}"></i></div><b>${v}%</b></div>`:'').join('');
   const pm=pmult(),pcl=S.pclaim,prior=PTRACK.slice(0,3).every(k=>pcl[k]);
@@ -23,12 +23,12 @@ function render(){
   ${prow(25,'Guaranteed Rare+ cow',btn('pclaim','Claim','25','go'))}
   ${prow(50,`+${pm} free Epic pull${pm>1?'s':''}`,btn('pclaim','Claim','50','go'))}
   ${prow(100,'Guaranteed Legendary+ cow, then the track loops',btn('pclaim',prior?'Claim':'Claim 10, 25 and 50 first','100','go',!prior))}</div>`;
-  h+=`<div class="phead"><div><h2>Pasture Pulls</h2><p class="mute">Summon new cows to boost your Poo output, raids, and collection.</p></div><div class="pcurs">${pill('money','Berries',S.money,'A Normal pull costs 50 berries')}${pill('epic','Epic pulls',S.epic,'Earned from milestones. Each one is a free Epic pull')}${pill('bell','Golden Cowbells',S.bells,'Each Golden Cowbell adds +2% poo. You earn them with the Great Moo-ving.')}</div></div>`;
+  h+=`<div class="phead"><div><h2>Pasture Pulls</h2><p class="mute">Summon new cows to boost your Poo output, raids, and collection.</p></div><div class="pcurs">${pill('money','Berries',S.money,'A Normal pull costs 50 berries')}${pill('epic','Epic pulls',S.epic,'Earned from achievements. Each one is a free Epic pull')}${pill('bell','Golden Cowbells',S.bells,'Each Golden Cowbell adds +2% poo. You earn them with the Great Moo-ving.')}</div></div>`;
   if(S.free)h+=`<div class="panel row"><span class="grow">You have ${S.free} free pulls waiting.</span>${btn('pull','Open '+S.free+' free pulls','start','go')}</div>`;
   h+=`<div class="pcards">
   <div class="pcard daily ${ready?'on':'off'}"><div class="pin"><svg class="pic" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M38 10l-4 4M14 34l-4 4" stroke="#e0a100" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="24" r="10" fill="#ffc933" stroke="#e0a100" stroke-width="2"/></svg><h3>Daily pull</h3>${ready?`<span class="ptag">1× free today</span><p class="mute">Your free pull is ready.</p><div class="pbtns">${btn('pull','Claim free daily pull','daily','go')}</div>`:`<span class="ptag grey">Used today</span><p class="mute">Resets at midnight · <b data-reset>${resetIn()}</b></p><p class="mute">Meanwhile, a Normal pull is 50 berries.</p><div class="pbtns">${btn('pull','Daily pull used','daily','',1)}</div>`}</div></div>
   <div class="pcard normal"><div class="pin"><svg class="pic" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#ffc933" stroke="#b87400" stroke-width="3"/><circle cx="24" cy="24" r="13" fill="none" stroke="#b87400" stroke-width="2"/><text x="24" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#7a4b22">50</text></svg><h3>Normal pull</h3><span class="ptag grey">50 berries each</span><p class="mute">Can afford: <b data-afford>${aff} ${aff===1?'pull':'pulls'}</b></p><div class="pbtns">${btn('pull','Pull ×1 (50 berries)','normal','go',S.money<50)}${btn('pull','Pull ×10 (500 berries)','normal10','go',S.money<500)}</div></div></div>
-  <div class="pcard epic${epicOn?' on':''}"><div class="pin"><svg class="pic" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l15 9-15 29L9 14z" fill="#b25cff" stroke="#6b2fb0" stroke-width="3" stroke-linejoin="round"/><path d="M9 14h30M17 14l7 29 7-29" fill="none" stroke="#6b2fb0" stroke-width="2"/></svg><h3>Epic pull</h3><div class="pbig">${S.epic}</div>${epicOn?`<span class="ptag purple">Ready</span><div class="pbtns">${btn('pull','Epic pull ('+S.epic+' left)','epic','go')}</div>`:`<span class="ptag grey">Locked</span><p class="mute">Earned from milestones.${nextMs?' Next: '+nextMs[1]+'.':''}</p><div class="pbtns"><button data-tab="Farm">See milestones on Farm</button></div>`}</div></div>
+  <div class="pcard epic${epicOn?' on':''}"><div class="pin"><svg class="pic" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l15 9-15 29L9 14z" fill="#b25cff" stroke="#6b2fb0" stroke-width="3" stroke-linejoin="round"/><path d="M9 14h30M17 14l7 29 7-29" fill="none" stroke="#6b2fb0" stroke-width="2"/></svg><h3>Epic pull</h3><div class="pbig">${S.epic}</div>${epicOn?`<span class="ptag purple">Ready</span><div class="pbtns">${btn('pull','Epic pull ('+S.epic+' left)','epic','go')}</div>`:`<span class="ptag grey">Locked</span><p class="mute">Earned from achievements.${nextMs?' Next: '+nextMs.desc:''}</p><div class="pbtns"><button data-tab="Farm">See achievements on Farm</button></div>`}</div></div>
   </div>`;
   h+=track;
   h+=`<div class="panel"><h3 style="margin:0 0 6px">Drop rates</h3><p class="mute">Any pull has an ${Math.round(FXCHANCE*100)}% chance to carry an effect: Midas, Non-Euclidian or Crashout. On a duplicate, the effect is added to the cow you already own.</p><div class="pdrop"><div><b>Daily and Normal pulls</b>${bars(ODDS)}</div><div><b>Epic pulls</b>${bars(EPIC)}</div></div></div>`;
@@ -58,19 +58,19 @@ function render(){
  if(tab==='Farm'){
   const n=bellsNow();
   h+=`<div class="panel"><h3>The Great Moo-ving</h3><p class="mute">Resets poo, cow levels and barn tier. You keep your berries, every Legendary and Mythic cow, and up to 2 other cows of your choice (with their stars). All remaining cows leave the farm. Each Golden Cowbell adds 2% production.</p><p>Moving now earns <b>${n}</b> cowbells.</p>${confirmWhat==='moo'?'<p><b>Legendary and Mythic cows stay automatically. Choose up to 2 more to keep ('+keepSel.length+'/2)</b></p><div class="row">'+best().filter(id=>BY[id].r<4).map(id=>`<button data-act=\"keep\" data-arg=\"${id}\" aria-pressed=\"${keepSel.includes(id)}\">${BY[id].name} · ${R[BY[id].r]} · ${S.cows[id].star}★</button>`).join('')+'</div><div class=\"row\" style=\"margin-top:10px\"><b>Reset this run?</b>'+btn('moo2','Yes, move','','go')+btn('cancel','Cancel')+'</div>':btn('moo','Start the Great Moo-ving','','go',n<1)}</div>
-  <div class="panel"><h3>Epic pull milestones</h3>${milestones().filter(([k],i,all)=>S.done[k]||all.findIndex(([j])=>j[0]===k[0]&&!S.done[j])===i).map(([k,l])=>`<p class="mute">${S.done[k]?'✓ Done':'○'} ${l}</p>`).join('')}</div>
+  ${achPanelHTML()}
 `;
  }
  if(!storageOK)h='<div class="panel"><b>This browser is blocking saves.</b> Export your save before closing.</div>'+h;
  const keep=['out','in'].map(i=>$('#'+i)?.value);
  v.innerHTML=h;
  ['out','in'].forEach((i,x)=>{if(keep[x]&&$('#'+i))$('#'+i).value=keep[x]});
- $('#nav').innerHTML=['Barn','Conveyor','Pulls','Raids','Farm','Settings'].map(t=>`<button data-tab="${t}" aria-pressed="${t===tab}">${t}</button>`).join('');
+ $('#nav').innerHTML=['Barn','Conveyor','Pulls','Raids','Farm','Settings'].map(t=>`<button data-tab="${t}" aria-pressed="${t===tab}">${t}${t==='Farm'&&tab!=='Farm'&&S.achNew.length?'<i class="ndot"></i>':''}</button>`).join('');
  top_();
  infoDraw();
  farmSync();
- tipDraw();
+ tipDraw();achTipDraw();
 }
 function top_(){$('#vPoo').textContent=fmt(Math.floor(S.poo));$('#vRate').textContent='+'+fmt(rate())+'/s';$('#vMoney').textContent=S.money;$('#vBrate').textContent=midasRate()>0?'+'+fmt(midasRate()*60)+'/min':'';$('#vBell').textContent=S.bells}
 /* enable buttons as resources grow, without rebuilding the page */
-function refresh(){top_();pullUi();tipDraw();document.querySelectorAll('[data-act]').forEach(b=>{const a=b.dataset.act,x=b.dataset.arg;if(a==='up')b.disabled=S.poo<upCost(x);if(a==='up10')b.disabled=S.poo<upCost10(x);if(a==='upn')b.disabled=S.poo<upCostN(x,upAmt);if(a==='barn')b.disabled=S.poo<PRICE[S.tier+1];if(a==='cloud')b.disabled=S.poo<CLOUDP;if(a==='pull'&&x==='normal')b.disabled=S.money<50;if(a==='pull'&&x==='normal10')b.disabled=S.money<500;if(a==='buy'){const o=belt.find(k=>k.key==x);b.disabled=!o||S.money<o.price}if(a==='moo')b.disabled=bellsNow()<1})}
+function refresh(){top_();pullUi();tipDraw();achTipDraw();document.querySelectorAll('[data-act]').forEach(b=>{const a=b.dataset.act,x=b.dataset.arg;if(a==='up')b.disabled=S.poo<upCost(x);if(a==='up10')b.disabled=S.poo<upCost10(x);if(a==='upn')b.disabled=S.poo<upCostN(x,upAmt);if(a==='barn')b.disabled=S.poo<PRICE[S.tier+1];if(a==='cloud')b.disabled=S.poo<CLOUDP;if(a==='pull'&&x==='normal')b.disabled=S.money<50;if(a==='pull'&&x==='normal10')b.disabled=S.money<500;if(a==='buy'){const o=belt.find(k=>k.key==x);b.disabled=!o||S.money<o.price}if(a==='moo')b.disabled=bellsNow()<1})}

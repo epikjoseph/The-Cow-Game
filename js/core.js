@@ -1,5 +1,5 @@
 const day=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto'}).format(t);
-const fresh=()=>({v:1,poo:0,run:0,money:0,moneyAcc:0,tier:0,cloud:0,cows:{},barn:[],free:5,epic:0,pulls:0,pclaim:{},ploop:0,daily:'',fday:'',fights:0,bells:0,resets:0,done:{},rivals:null,taken:[],guard:'',lockUntil:0,lockReady:0,last:Date.now()});
+const fresh=()=>({v:1,poo:0,run:0,money:0,moneyAcc:0,tier:0,cloud:0,cows:{},barn:[],free:5,epic:0,pulls:0,pclaim:{},ploop:0,daily:'',fday:'',fights:0,bells:0,resets:0,streak:0,lastLogin:'',days:0,ach:{},achNew:[],balloon:0,rivals:null,taken:[],guard:'',lockUntil:0,lockReady:0,last:Date.now()});
 let pullBusy=false,sellId='',keepSel=[],S=fresh(),picked='',tab='Barn',storageOK=true,lastPulls=[],fightMsg='',confirmWhat='';
 const $=s=>document.querySelector(s);
 function fmt(n){
@@ -31,13 +31,6 @@ function tick(){
 function load(text){const d=JSON.parse(text);if(!d||d.v!==1||typeof d.poo!=='number'||typeof d.cows!=='object'||!Array.isArray(d.barn))throw 0;const s=Object.assign(fresh(),d);const move={};for(const id of Object.keys(s.cows)){const m=/^(\d)-(\d+)$/.exec(id);if(!m)continue;const c=COWS.filter(k=>k.r===+m[1])[m[2]-1];if(c){s.cows[c.id]=s.cows[id];move[id]=c.id}else s.free++;delete s.cows[id]}s.barn=s.barn.map(id=>move[id]||id);s.barn=s.barn.filter(id=>BY[id]&&s.cows[id]).slice(0,CAP[s.tier]);for(const id in s.cows)if(!BY[id])delete s.cows[id];s.moneyAcc=0;for(const c of Object.values(s.cows)){delete c.mut;if(!Array.isArray(c.fx))c.fx=[]}for(const t of s.taken||[]){if(t.data){delete t.data.mut;if(!Array.isArray(t.data.fx))t.data.fx=[]}}return s}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true}catch(e){storageOK=false}}
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3500)}
-function milestones(){
- const list=[];[10,16,22,28,34,40,50].forEach(t=>list.push(['t'+t,'Grow your barn to '+names[t-1],S.tier+1>=t]));
- [1,5,10].forEach(n=>list.push(['m'+n,'Great Moo-ving number '+n,S.resets>=n]));
- [10,25,50].forEach(n=>list.push(['c'+n,'Own '+n+' different cows',Object.keys(S.cows).length>=n]));
- for(const [k,label,ok] of list)if(ok&&!S.done[k]){S.done[k]=1;S.epic++;toast('Milestone: '+label+'. You earned an epic pull.')}
- return list;
-}
 function roll(odds){let x=Math.random()*100,r=0;for(;r<5;r++){x-=odds[r];if(x<0)break}while(!odds[r])r--;const pool=COWS.filter(c=>c.r===r);return pool[Math.floor(Math.random()*pool.length)]}
 function give(c,fx=[]){
  let o=S.cows[c.id],note,added=[];

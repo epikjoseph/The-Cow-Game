@@ -78,7 +78,7 @@ function resolve(who){
 function lockBarn(){const now=Date.now();if(now<S.lockReady)return;S.lockUntil=now+5*6e4;S.lockReady=now+20*6e4;attack=null;showAttack();toast('Barn locked for 5 minutes.')}
 function attackTick(){
  const now=Date.now(),away=document.hidden||now-lastInput>12e4;
- if(attack){if(away){attack=null;showAttack()}else if(now>=attack.until){resolve(defender());milestones();render()}else $('#count').textContent=Math.ceil((attack.until-now)/1000);return}
+ if(attack){if(away){attack=null;showAttack()}else if(now>=attack.until){resolve(defender());achCheck();render()}else $('#count').textContent=Math.ceil((attack.until-now)/1000);return}
  if(now>=nextAttack&&!away&&now>=S.lockUntil&&!pullBusy){startAttack();nextAttack=now+(360+Math.random()*360)*1000}
 }
 const bellsNow=()=>Math.floor(10*Math.sqrt(S.run/1e9));
