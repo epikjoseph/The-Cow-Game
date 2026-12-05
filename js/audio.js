@@ -21,7 +21,7 @@ function thock(up){
  const ng=AC.createGain();ng.gain.value=(up?.12:.3)*vol;n.connect(bp).connect(ng).connect(mix);n.start(t);
  }catch(e){}
 }
-document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled||b.classList.contains('balloon'))return;downOn=true;thock();pressB=b;b.classList.remove('out');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled||b.classList.contains('balloon'))return;if(!quiet(b))downOn=true,thock();pressB=b;b.classList.remove('out');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')});
 /* background music: files live in the music/ folder next to this page */
 const TRACKS=[{src:'music/next-to-you.mp3',name:'Øneheart - next to you'}];
 let musOn=true,musVol=.5,mus=null,musI=0;
@@ -33,6 +33,9 @@ function musPlay(){if(!musOn||document.hidden)return;musInit();musVolume();const
 document.addEventListener('pointerdown',musPlay,{once:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mus)mus.pause()}else if(musOn)musPlay()});
 document.addEventListener('input',e=>{if(e.target.id==='musvol'){musVol=e.target.value/100;musSave();musVolume();if(musOn&&mus&&mus.paused)musPlay()}});
+/* buttons that make their own sound instead of the click */
+const QUIET_ACT=['barn','up','up10','upn','buy','sell2','moo2'];
+const quiet=b=>b.classList.contains('walker')||b.classList.contains('poo')||QUIET_ACT.includes(b.dataset.act);
 let pressB=null;
 const bkey=b=>b.dataset.act?'a|'+b.dataset.act+'|'+b.dataset.arg:b.dataset.tab?'t|'+b.dataset.tab:'i|'+b.id;
 function release(){if(!pressB)return;const b0=pressB,k=bkey(b0);pressB=null;
