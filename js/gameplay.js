@@ -21,7 +21,7 @@ function raid(arg){
  const back=f==='t',target=back?(S.taken[slot]||{}).id:rivals()[f][slot];if(!target)return;
  const d=day(Date.now());if(S.fday!==d){S.fday=d;S.fights=0}S.fights++;
  if(Math.random()<odds(BY[picked].r,BY[target].r)){
-  S.money+=10;
+  S.money+=10;sfx('victory');
   if(back){const t=S.taken.splice(slot,1)[0],o=S.cows[t.id];if(!o){S.cows[t.id]=t.data;if(S.barn.length<CAP[S.tier]){S.barn.push(t.id);sortBarn()}}else{o.star=Math.min(10,o.star+t.data.star+1);o.lv=Math.max(o.lv,t.data.lv);o.fx=[...new Set([...(o.fx||[]),...(t.data.fx||[])])]}fightMsg='You won back '+BY[target].name+'! +10 berries.'}
   else{rivals()[f][slot]=null;lastPulls=[];give(BY[target]);fightMsg='You stole '+BY[target].name+'! '+lastPulls[0].note+'. +10 berries.';lastPulls=[]}
  }else{me.st--;fightMsg=BY[picked].name+' was chased off and lost 1 stamina.'}
@@ -40,7 +40,7 @@ const beltHTML=hw=>{const now=Date.now();return belt.filter(b=>!!b.hw===!!hw).ma
  return `<div class="wc l${b.hw?0:b.key%2}${b.fx.length?' fx':''}" ${tap(b.id,b.fx)} style="--c:${RC[k.r]};animation-duration:${walk}ms;animation-delay:-${Math.max(0,stay-left)}ms"><div class="wa">${art(k)}</div><div class="wt"><b>${S.cows[b.id]?'✓ ':''}${k.name}</b><div class="wr"><span class="r r${k.r}">${R[k.r]}</span>${b.fx.length?`<em>${fxNames(b.fx)}</em>`:''}</div><div class="wr">${btn('buy','Buy: '+b.price,b.key,'go',S.money<b.price)}<small>${hw&&k.r>=4?'Zoom!':`<span data-until="${b.until-off}">${Math.max(0,Math.ceil((left-off)/1000))}</span>s`}</small></div></div></div>`}).join('')};
 const hwayHTML=()=>S.cloud?`<div class="row" style="margin-top:16px"><h2 class="grow" style="margin:0">Cloud Highway<span class="hwtag">FAST</span></h2></div><p class="mute">Cows zoom across the clouds in a few seconds. Legendary cows streak past in 1 to 5 seconds and Mythic cows in as little as 0.2 to 2.5 seconds, so be quick! Odds are the same as the normal conveyor.</p><div class="scn cloud"><div class="cl cf"></div><div class="cl sun"></div><div class="cl cm"></div><div class="cl cb"></div><div class="cl cp"></div><div class="cl cx"></div><div class="cl cx2"></div><div class="cl cr"></div><div class="cl cs"></div><div class="cl cd"></div><div id="hc" class="wbc">${beltHTML(1)}</div></div>`
  :`<div class="panel"><h3>Cloud Highway</h3><p class="mute">Build a second conveyor in the sky. Cows zoom across fluffy clouds in just a few seconds. Legendary cows streak by in 1 to 5 seconds and Mythic cows in 0.2 to 2.5, so you need quick fingers. A one-time purchase that you keep through the Great Moo-ving.</p>${btn('cloud','Build the Cloud Highway: '+fmt(CLOUDP)+' poo','','go',S.poo<CLOUDP)}</div>`;
-function buy(key){const i=belt.findIndex(b=>b.key==key),b=belt[i];if(!b||S.money<b.price||b.until<Date.now())return;S.money-=b.price;belt.splice(i,1);lastPulls=[];give(BY[b.id],b.fx);toast(BY[b.id].name+': '+lastPulls[0].note);lastPulls=[]}
+function buy(key){const i=belt.findIndex(b=>b.key==key),b=belt[i];if(!b||S.money<b.price||b.until<Date.now())return;S.money-=b.price;sfx('cash');belt.splice(i,1);lastPulls=[];give(BY[b.id],b.fx);toast(BY[b.id].name+': '+lastPulls[0].note);lastPulls=[]}
 /* rival raids only happen while someone is actively playing */
 let attack=null,nextAttack=Date.now()+(360+Math.random()*360)*1000,lastInput=Date.now();
 function startAttack(){
@@ -69,7 +69,7 @@ function loseCow(id){const f=attack.farm;S.taken.push({id,farm:f,data:S.cows[id]
 function resolve(who){
  if(!attack)return;if(attack.crash){attack=null;showAttack();return}const t=attack.target;
  if(S.cows[t]&&S.barn.includes(t)){
-  if(who&&Math.random()<defOdds(BY[who].r,attack.by)){fightMsg=BY[who].name+' chased the raiders away.';if(hasFx(who,'crashout')){offerCrash(who);return}}
+  if(who&&Math.random()<defOdds(BY[who].r,attack.by)){fightMsg=BY[who].name+' chased the raiders away.';sfx('victory');if(hasFx(who,'crashout')){offerCrash(who);return}}
   else{if(who&&who!==t)S.cows[who].st=Math.max(0,S.cows[who].st-1);loseCow(t)}
   toast(fightMsg);
  }

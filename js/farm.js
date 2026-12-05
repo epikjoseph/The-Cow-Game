@@ -79,7 +79,7 @@ function addWalker(id){
  const el=document.createElement('button');el.type='button';el.className='walker';
  el.setAttribute('aria-label',BY[id].name+', tap to make poo');
  el.innerHTML=`<span class="body">${art(BY[id])}</span><span class="tag">${BY[id].name}</span>`;
- el.onclick=()=>makePoo(id);$('#herd').append(el);
+ el.onclick=()=>{moo();makePoo(id)};$('#herd').append(el);
  const w={el},a=field();walkers.set(id,w);place(w,rnd(a.l,a.r),rnd(a.t,Math.max(a.t,a.b)),0);
  w.timer=setTimeout(()=>wander(w),rnd(200,3000));
 }
@@ -89,13 +89,13 @@ function makePoo(id){
  const box=w.el.getBoundingClientRect(),now=Date.now(),wait=(pooReady[id]||0)-now;
  if(wait>0){floatText(box.left+20,box.top,Math.ceil(wait/1000)+'s');return}
  if($('#drops').querySelectorAll('.poo').length>=MAX_POOS){floatText(box.left,box.top,'Collect some poo!');return}
- pooReady[id]=now+POO_WAIT;
+ pooReady[id]=now+POO_WAIT;plop();
  w.el.classList.remove('squat');void w.el.offsetWidth;w.el.classList.add('squat');
  const p=document.createElement('button');p.type='button';const gold=Math.random()<JACKPOT_CHANCE;p.className=gold?'poo gold':'poo';p.setAttribute('aria-label','Collect poo from '+BY[id].name);
  p.innerHTML='<svg viewBox="0 0 40 36" aria-hidden="true"><g fill="#8a5a2b" stroke="#4d2f12" stroke-width="2"><ellipse cx="20" cy="28" rx="17" ry="7"/><ellipse cx="20" cy="20" rx="12" ry="6"/><path d="M13 15q0-6 8-6-2-4 1-7 8 6 5 13-7 4-14 0z"/></g><circle cx="15" cy="20" r="2" fill="#c08a52"/></svg>';
  p.style.left=Math.max(4,Math.min(innerWidth-48,box.left+(w.el.classList.contains('flip')?box.width-20:-14)))+'px';
  p.style.top=Math.min(innerHeight-50,box.bottom-34)+'px';
- p.onclick=()=>{if(!S.cows[id]){p.remove();return}tick();const n=pooValue(id,gold);earn(n);floatText(parseFloat(p.style.left),parseFloat(p.style.top),(gold?'GOLDEN! +':'+')+fmt(n)+' poo');p.remove();save();refresh()};
+ p.onclick=()=>{if(!S.cows[id]){p.remove();return}plop();tick();const n=pooValue(id,gold);earn(n);floatText(parseFloat(p.style.left),parseFloat(p.style.top),(gold?'GOLDEN! +':'+')+fmt(n)+' poo');p.remove();save();refresh()};
  $('#drops').append(p);
 }
 

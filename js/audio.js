@@ -27,7 +27,7 @@ const TRACKS=[{src:'music/next-to-you.mp3',name:'Øneheart - next to you'}];
 let musOn=true,musVol=.5,mus=null,musI=0;
 try{musOn=localStorage.getItem('cowMus')!=='0';const v=parseFloat(localStorage.getItem('cowVol'));if(v>=0&&v<=1)musVol=v}catch(e){}
 function musSave(){try{localStorage.setItem('cowMus',musOn?'1':'0');localStorage.setItem('cowVol',String(musVol))}catch(e){}}
-function musVolume(){if(mus)mus.volume=musOn?Math.min(1,musVol*.5*(pullBusy?.35:1)):0}
+function musVolume(){if(mus)mus.volume=musOn?Math.min(1,musVol*.5*(pullBusy?.35:1)):0;if(typeof ambVolume==='function')ambVolume()}
 function musInit(){if(mus)return;mus=new Audio();mus.preload='auto';mus.loop=TRACKS.length<2;mus.src=TRACKS[0].src;mus.onended=()=>{musI=(musI+1)%TRACKS.length;mus.src=TRACKS[musI].src;musPlay()}}
 function musPlay(){if(!musOn||document.hidden)return;musInit();musVolume();const p=mus.play();if(p&&p.catch)p.catch(()=>{})}
 document.addEventListener('pointerdown',musPlay,{once:true});

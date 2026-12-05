@@ -7,7 +7,7 @@ function playReel(kind,pulls){
  if(!pulls.length||pullBusy)return;
  const epic=kind==='epic',rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const best=pulls.reduce((a,b)=>b.c.r>a.c.r?b:a),win=best.c;
- pullBusy=true;musVolume();
+ pullBusy=true;musVolume();const psnd=rm?null:sfx(epic?'pullEpic':'pull');
  const vw=innerWidth,W=Math.round(Math.min(168,Math.max(112,vw*.34))),N=epic?84:58,WI=N-6;
  const items=[];for(let i=0;i<N;i++)items.push(i===WI?win:(epic&&Math.random()<.6?roll(EPIC):roll(ODDS)));
  const col=RC[win.r],o=document.createElement('div');o.id='reel';o.className=epic?'epic':'';o.setAttribute('role','dialog');o.setAttribute('aria-label','Pull animation');
@@ -26,9 +26,9 @@ function playReel(kind,pulls){
  const loop=()=>{if(done)return;const m=new DOMMatrix(getComputedStyle(strip).transform),idx=Math.floor((vw/2-m.m41)/W);
   if(idx!==last&&idx>=0&&idx<N){if(els[last])els[last].classList.remove('on');last=idx;els[idx].classList.add('on');const n=performance.now();if(n-lastT>45){lastT=n;ping(epic?900:700,.045,.04,'triangle')}}
   requestAnimationFrame(loop)};
- const close=()=>{done=true;tmo.forEach(clearTimeout);o.remove();pullBusy=false;musVolume();reelClose=reelSkip=null;document.removeEventListener('keydown',key)};
+ const close=()=>{done=true;sfxStop(psnd,120);tmo.forEach(clearTimeout);o.remove();pullBusy=false;musVolume();reelClose=reelSkip=null;document.removeEventListener('keydown',key)};
  const finish=()=>{
-  if(done)return;done=true;o.querySelector('.rskip').hidden=true;
+  if(done)return;done=true;sfxStop(psnd,120);sfx(win.r>=3?'juicy':'lessJuicy');o.querySelector('.rskip').hidden=true;
   els.forEach(e=>e.classList.remove('on'));els[WI].classList.add('win');
   o.classList.add('reveal');if(epic&&!rm)o.classList.add('shake');
   const t=o.querySelector('.rtitle');t.textContent=R[win.r].toUpperCase()+'!';t.style.color=col;

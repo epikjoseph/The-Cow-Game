@@ -1,6 +1,6 @@
 const btn=(act,label,arg='',cls='',off=false)=>`<button data-act="${act}" data-arg="${arg}" class="${cls}"${off?' disabled':''}>${label}</button>`;
 const sellVal=id=>Math.round(.75*BELT[BY[id].r]*(1+FXBUMP*(S.cows[id].fx||[]).length));
-function sellCow(id){if(!S.cows[id]||Object.keys(S.cows).length<2)return;const v=sellVal(id),n=BY[id].name;delete S.cows[id];S.barn=S.barn.filter(x=>x!==id);if(S.guard===id)S.guard='';if(picked===id)picked='';S.money+=v;toast('Sold '+n+' for '+v+' berries.')}
+function sellCow(id){if(!S.cows[id]||Object.keys(S.cows).length<2)return;const v=sellVal(id),n=BY[id].name;delete S.cows[id];S.barn=S.barn.filter(x=>x!==id);if(S.guard===id)S.guard='';if(picked===id)picked='';S.money+=v;sfx('coins');toast('Sold '+n+' for '+v+' berries.')}
 function card(id,mode){const c=S.cows[id],k=BY[id],inB=S.barn.includes(id);
  let h=`<div class="cow" ${tap(id)}>${art(k)}<h3>${k.name}</h3><span class="r r${k.r}">${R[k.r]}</span>${(c.fx||[]).map(k=>`<b>${FX[k].name}</b>`).join('')}${S.guard===id?'<b>On guard</b>':''}<small>Level ${c.lv} · ${c.star}★ · Stamina ${c.st}/3</small><small>${inB?fmt(rate1(id))+' poo/s':'Resting in pasture'}</small>`;
  if(mode==='raid')h+=btn('pick',picked===id?'Chosen raider':'Choose',id,picked===id?'go':'',c.st<1);
@@ -48,7 +48,7 @@ function render(){
   h+=rivals().map((f,i)=>`<h3 style="margin:14px 0 8px">${FARMS[i]}</h3>${f.some(x=>x)?'<div class="grid">'+f.map((id,j)=>id?target(id,i+':'+j):'').join('')+'</div>':'<p class="mute">Cleared out. New cows arrive tomorrow.</p>'}`).join('');
  }
  if(tab==='Settings'){
-  h+=`<div class="panel"><h3>Music and sound</h3><div class="row">${btn('mus','Music: '+(musOn?'on':'off'))}${btn('snd','Click sound: '+(sndOn?'on':'off'))}</div><p class="mute"><label>Music volume <input id="musvol" type="range" min="0" max="100" value="${Math.round(musVol*100)}" style="vertical-align:middle;width:150px;accent-color:var(--accent)"></label></p><p class="mute">♪ ${TRACKS[musI].name}</p></div>
+  h+=`<div class="panel"><h3>Music and sound</h3><div class="row">${btn('mus','Music: '+(musOn?'on':'off'))}${btn('amb','Ambience: '+(ambOn?'on':'off'))}${btn('snd','Sound effects: '+(sndOn?'on':'off'))}</div><p class="mute"><label>Music volume <input id="musvol" type="range" min="0" max="100" value="${Math.round(musVol*100)}" style="vertical-align:middle;width:150px;accent-color:var(--accent)"></label></p><p class="mute"><label>Ambience volume <input id="ambvol" type="range" min="0" max="100" value="${Math.round(ambVol*100)}" style="vertical-align:middle;width:150px;accent-color:var(--accent)"></label></p><p class="mute">♪ ${TRACKS[musI].name}</p></div>
   <div class="panel"><h3>Save backup</h3><p class="mute">The game saves on this device by itself. Export a code now and then and keep it somewhere safe.</p>
   <div class="row">${btn('export','Export save')}${btn('copy','Copy code')}</div>
   <p><textarea id="out" readonly placeholder="Your save code appears here" aria-label="Exported save code"></textarea></p>

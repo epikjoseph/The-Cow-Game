@@ -5,10 +5,10 @@ document.addEventListener('click',e=>{
  if(t.dataset.tab){if(tab==='Farm'&&t.dataset.tab!=='Farm')S.achNew=[];tab=t.dataset.tab;confirmWhat='';sellId='';render();return}
  const a=t.dataset.act,x=t.dataset.arg;if(!a)return;tick();
  if(a==='scoop'){const n=performance.now();if(n-lastScoop<120)return;lastScoop=n;earn(Math.max(1,rate()*.05));save();refresh();return}
- if(a==='up'&&S.poo>=upCost(x)){S.poo-=upCost(x);S.cows[x].lv++}
- if(a==='up10'&&S.poo>=upCost10(x)){S.poo-=upCost10(x);S.cows[x].lv+=10}
- if(a==='barn'&&S.tier<49&&S.poo>=PRICE[S.tier+1]){S.poo-=PRICE[++S.tier]}
- if(a==='upn'&&S.poo>=upCostN(x,upAmt)){S.poo-=upCostN(x,upAmt);S.cows[x].lv+=upAmt}
+ if(a==='up'&&S.poo>=upCost(x)){S.poo-=upCost(x);S.cows[x].lv++;sfx('shine',{solo:1})}
+ if(a==='up10'&&S.poo>=upCost10(x)){S.poo-=upCost10(x);S.cows[x].lv+=10;sfx('shine',{solo:1})}
+ if(a==='barn'&&S.tier<49&&S.poo>=PRICE[S.tier+1]){S.poo-=PRICE[++S.tier];sfx('hammer',{solo:1})}
+ if(a==='upn'&&S.poo>=upCostN(x,upAmt)){S.poo-=upCostN(x,upAmt);S.cows[x].lv+=upAmt;sfx('shine',{solo:1})}
  if(a==='amt')upAmt=+x;
  if(a==='move'){const i=S.barn.indexOf(x);if(i>=0)S.barn.splice(i,1);else if(S.barn.length<CAP[S.tier]){S.barn.push(x);sortBarn()}}
  if(a==='best')S.barn=best().slice(0,CAP[S.tier]);
@@ -30,8 +30,9 @@ document.addEventListener('click',e=>{
  if(a==='cloud'&&!S.cloud&&S.poo>=CLOUDP){S.poo-=CLOUDP;S.cloud=1;nextHw=0;toast('The Cloud Highway is open!')}
  if(a==='bview'){beltView=beltView==='belt'?'field':'belt';try{localStorage.setItem('cowBeltView',beltView)}catch(e){}}
  if(a==='mus'){musOn=!musOn;musSave();if(musOn)musPlay();else if(mus)mus.pause()}
+ if(a==='amb'){ambOn=!ambOn;try{localStorage.setItem('cowAmb',ambOn?'1':'0')}catch(e){}ambSync()}
  if(a==='snd'){sndOn=!sndOn;try{localStorage.setItem('cowSnd',sndOn?'1':'0')}catch(e){}}
- if(a==='moo2'){mooving();confirmWhat=''}
+ if(a==='moo2'){if(bellsNow()>=1){blackHole(()=>{mooving();confirmWhat='';achCheck();save();render()});return}mooving();confirmWhat=''}
  if(a==='wipe2'){S=fresh();attack=null;showAttack();belt=[];picked='';lastPulls=[];fightMsg='';confirmWhat='';tab='Barn'}
  if(a==='export'){save();$('#out').value=btoa(JSON.stringify(S));return}
  if(a==='copy'){const o=$('#out');if(!o.value)o.value=btoa(JSON.stringify(S));const fail=()=>{o.select();toast('Press and hold or Ctrl+C to copy the selected code.')};navigator.clipboard?navigator.clipboard.writeText(o.value).then(()=>toast('Save code copied'),fail):fail();return}
