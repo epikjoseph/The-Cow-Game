@@ -70,6 +70,7 @@ function place(w,x,y,secs){
 }
 function wander(w){
  if(!w.el.isConnected)return;
+ if(tab!=='Barn'){w.timer=setTimeout(()=>wander(w),1000);return} /* farm is display:none off the Barn tab, so its cows can't be measured */
  const a=field(),now=w.el.getBoundingClientRect(),x=Math.max(a.l,Math.min(a.r,now.left+rnd(-220,220))),y=rnd(a.t,Math.max(a.t,a.b));
  const secs=Math.max(2,Math.hypot(x-now.left,y-now.top)/35);
  w.el.classList.toggle('flip',x<now.left);w.el.classList.add('walking');place(w,x,y,secs);
@@ -100,16 +101,19 @@ function makePoo(id){
 }
 
 /* called after every render: show the farm on the Barn tab and match the herd to the cows you own */
+let farmWas=false;
 function farmSync(){
  if(!$('#farm'))farmBuild();
  const on=tab==='Barn';
  $('#farm').hidden=!on;$('#paneBtn').hidden=!on;
  document.body.classList.toggle('farming',on);document.body.classList.toggle('paneshut',!paneOpen);
  $('#paneBtn').textContent=paneOpen?'Hide cows':'Show cows';
- if(!on)return;
+ if(!on){farmWas=false;return}
  document.documentElement.style.setProperty('--hdr',$('header.bar').getBoundingClientRect().bottom+'px');
  const ids=[...S.barn,...best().filter(id=>!S.barn.includes(id))].slice(0,MAX_WALKERS);
  for(const [id,w] of walkers)if(!ids.includes(id)){clearTimeout(w.timer);w.el.remove();walkers.delete(id)}
+ if(!farmWas){const a=field();for(const w of walkers.values()){clearTimeout(w.timer);w.el.classList.remove('walking');place(w,rnd(a.l,a.r),rnd(a.t,Math.max(a.t,a.b)),0);w.timer=setTimeout(()=>wander(w),rnd(500,3000))}}
+ farmWas=true;
  ids.forEach(id=>{if(!walkers.has(id))addWalker(id);const w=walkers.get(id);w.el.dataset.fx=(S.cows[id].fx||[]).join(',');w.el.classList.toggle('resting',!S.barn.includes(id))});
  skyTick();
 }
