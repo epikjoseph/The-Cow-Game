@@ -32,7 +32,7 @@ const AMBVOL=()=>ambVol*.7;
 const isNight=()=>((Date.now()+farmShift)%(PHASE*2))>=PHASE;
 function ambVolume(){if(amb&&!ambFade)amb.volume=ambOn?AMBVOL()*(pullBusy?.35:1):0}
 function ambSync(){
- if(!ambOn||!ambGo||document.hidden){if(amb)amb.pause();return}
+ if(!ambOn||!ambGo||document.hidden||tab!=='Barn'){if(amb)amb.pause();return}
  const k=isNight()?'night':'day';
  if(!amb){amb=new Audio();amb.loop=true}
  if(ambKind!==k){ambKind=k;amb.src=k==='night'?'sounds/night_ambience.mp3':'sounds/day_ambience.mp3';amb.volume=0;const t0=performance.now();clearInterval(ambFade);ambFade=setInterval(()=>{const f=Math.min(1,(performance.now()-t0)/2000);amb.volume=AMBVOL()*f*(pullBusy?.35:1);if(f>=1){clearInterval(ambFade);ambFade=0;ambVolume()}},60)}
