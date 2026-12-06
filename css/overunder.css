@@ -1,0 +1,51 @@
+/* Over/Under 7: banner + table. Shares the popup frame with Coin Flip Streak (charity.css). */
+.cban.felt{--edge:#5dff9a;--glow:#3fe08a88;--bgd:radial-gradient(circle at 50% 28%,#c9ffd9 0,#2fc46e 30%,#0c6a3e 64%,#04251a 100%)}
+.cban.felt .cart{width:96px}
+
+#oum{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(3,10,8,.82)}#oum[hidden]{display:none}
+.oubox{background:radial-gradient(circle at 50% 16%,#1f9a62 0,#0d5238 42%,#041a12 100%);box-shadow:0 0 0 3px #000,0 0 40px #ffc933aa,0 0 90px #3fe08a55}
+.oubox.bad{border-color:#ff6a5a;box-shadow:0 0 0 3px #000,0 0 40px #ff6a5a88}
+.oubox.flash{animation:cfflash .6s}
+.oubox.shake{animation:oushake .45s}@keyframes oushake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.oubox .cfbal{color:#c9ffe0}.oubox .cfl{color:#c9ffe0}
+
+/* felt table with two dice */
+.oustage{position:relative;width:100%;height:170px;display:flex;align-items:center;justify-content:center;gap:34px;perspective:760px;filter:drop-shadow(0 12px 12px rgba(0,0,0,.5))}
+.oustage::before{content:"";position:absolute;left:4%;right:4%;bottom:6px;height:54px;border-radius:50%;border:4px solid #c98606;background:radial-gradient(ellipse at 50% 40%,#25a864,#0a4a30 70%);box-shadow:inset 0 0 0 3px #ffe680aa,inset 0 6px 18px #0009,0 6px 0 #5a3400;z-index:-1}
+.oustage.up{animation:ouhop 1.7s cubic-bezier(.3,.7,.5,1)}@keyframes ouhop{0%{transform:translateY(0)}35%{transform:translateY(-82px) scale(1.2)}60%{transform:translateY(0) scale(1)}72%{transform:translateY(-16px)}100%{transform:translateY(0)}}
+.odie{--d:70px;position:relative;width:var(--d);height:var(--d);transform-style:preserve-3d;transform:rotateX(-22deg) rotateY(26deg)}
+.odie.d1{transform:rotateX(-22deg) rotateY(-24deg)}
+.ocube{position:absolute;inset:0;transform-style:preserve-3d}
+.of{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:9px;box-sizing:border-box;border-radius:12px;border:2px solid #d8cdb4;background:radial-gradient(circle at 32% 26%,#fffef6,#f3ead2 60%,#d9ccaa);backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:inset 0 0 12px #8a6a2a66}
+.of i{place-self:center;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6a4a30,#2b1b0e);box-shadow:inset 0 -2px 2px #000a}
+.of:nth-child(1) i{width:22px;height:22px;background:radial-gradient(circle at 35% 30%,#ff8a7a,#d12a1c);box-shadow:inset 0 -3px 3px #6a0a0a99}
+.of:nth-child(1){transform:translateZ(calc(var(--d)/2))}
+.of:nth-child(2){transform:rotateY(90deg) translateZ(calc(var(--d)/2))}
+.of:nth-child(3){transform:rotateX(90deg) translateZ(calc(var(--d)/2))}
+.of:nth-child(4){transform:rotateX(-90deg) translateZ(calc(var(--d)/2))}
+.of:nth-child(5){transform:rotateY(-90deg) translateZ(calc(var(--d)/2))}
+.of:nth-child(6){transform:rotateY(180deg) translateZ(calc(var(--d)/2))}
+
+/* total chip */
+.outot{display:flex;align-items:baseline;justify-content:center;gap:10px;padding:4px 22px;border-radius:99px;border:3px solid #ffd24a;background:linear-gradient(#ffc93333,#ffc9331a);box-shadow:0 0 18px #ffc93355}
+.outot span{font:700 13px var(--body);text-transform:uppercase;letter-spacing:1px;color:#e6ffee}
+.outot b{font:700 32px/1.1 var(--disp);color:#ffe680;text-shadow:0 0 14px #ffc933,0 2px 0 #000}
+.outot i{font:700 13px var(--disp);font-style:normal;letter-spacing:1px;color:#9dff9a}
+.outot.seven{animation:oupop .7s cubic-bezier(.2,1.6,.4,1);box-shadow:0 0 30px #ffe680,0 0 60px #ffc933}
+.outot.seven i{color:#ffe680}
+@keyframes oupop{from{transform:scale(.5)}}
+
+/* side buttons */
+.oubs{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:8px}
+.oub{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px 7px;border-radius:14px;border-color:#000;color:#fff;white-space:normal;line-height:1.15}
+.oub em{font-style:normal;font-size:20px}
+.oub b{font:700 15px var(--disp)}
+.oub span{font:700 22px var(--disp);color:#ffe680;text-shadow:0 2px 0 #0008}
+.oub small{font-size:11px;opacity:.9}
+.oub .pay{text-decoration:none;font:700 11px var(--body);margin-top:3px;padding:1px 8px;border-radius:99px;background:#0006;min-height:15px}
+.oub.u{background:linear-gradient(#4aa8ff,#1f5fc0)}
+.oub.o{background:linear-gradient(#ff7a6a,#c4302a)}
+.oub.s{background:linear-gradient(#ffd24a,#d98a10);color:#3a2000;animation:cfpulse 1.6s ease-in-out infinite}.oub.s span{color:#7a2a00;text-shadow:none}.oub.s .pay{color:#fff}
+.oub:disabled{opacity:.5;animation:none;cursor:default}
+.ouhint{margin:0;text-align:center;font-size:13px;color:#c9ffe0}
+@media (prefers-reduced-motion:reduce){.oustage.up,.outot.seven,.oub.s,.oubox.shake{animation:none}}
