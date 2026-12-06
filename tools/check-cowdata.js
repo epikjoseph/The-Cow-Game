@@ -4,8 +4,8 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const src = ['data.js', 'cowdata.js'].map(f => fs.readFileSync(path.join(root, 'js', f), 'utf8')).join('\n;\n');
-const G = vm.runInNewContext(src + `\n;({COWS,BY,R,ROLE,ELEMENTS,TRIBES,ABILITY,PASSIVE,CDATA,combatStats})`);
-const { COWS, BY, R, ROLE, ELEMENTS, TRIBES, ABILITY, PASSIVE, CDATA, combatStats } = G;
+const G = vm.runInNewContext(src + `\n;({COWS,BY,R,ROLE,ELEMENTS,FACTIONS,ABILITY,PASSIVE,CDATA,combatStats})`);
+const { COWS, BY, R, ROLE, ELEMENTS, FACTIONS, ABILITY, PASSIVE, CDATA, combatStats } = G;
 
 const fails = [], warns = [];
 const fail = m => fails.push(m), warn = m => warns.push(m);
@@ -15,23 +15,23 @@ const inc = (o, k) => o[k] = (o[k] || 0) + 1;
 for (const c of COWS) if (!CDATA[c.id]) fail(`no CDATA entry for cow "${c.id}"`);
 for (const id of Object.keys(CDATA)) if (!BY[id]) fail(`CDATA has "${id}", which is not a real cow`);
 
-const byRole = {}, byEl = {}, byTribe = {}, byAb = {};
+const byRole = {}, byEl = {}, byFaction = {}, byAb = {};
 for (const c of COWS) {
   const d = CDATA[c.id]; if (!d) continue;
   /* 2. every reference exists in its library */
   if (!ROLE[d.role]) fail(`${c.id}: unknown role "${d.role}"`);
   if (!ELEMENTS.includes(d.el)) fail(`${c.id}: unknown element "${d.el}"`);
   if (!ABILITY[d.ab]) fail(`${c.id}: unknown ability "${d.ab}"`);
-  if (!Array.isArray(d.tribe)) fail(`${c.id}: tribe must be an array`);
-  for (const t of d.tribe || []) if (!TRIBES.includes(t)) fail(`${c.id}: unknown tribe "${t}"`);
+  if (!Array.isArray(d.faction)) fail(`${c.id}: faction must be an array`);
+  for (const t of d.faction || []) if (!FACTIONS.includes(t)) fail(`${c.id}: unknown faction "${t}"`);
   if (d.passive && !PASSIVE[d.passive]) fail(`${c.id}: unknown passive "${d.passive}"`);
   /* 3. passives only from Legendary up */
   if (c.r >= 4 && !d.passive) fail(`${c.id} (${R[c.r]}) has no passive`);
   if (c.r < 4 && d.passive) fail(`${c.id} (${R[c.r]}) must not have a passive`);
-  /* 6. at most 2 tribes */
-  if ((d.tribe || []).length > 2) fail(`${c.id}: more than 2 tribes`);
+  /* 6. at most 2 factions */
+  if ((d.faction || []).length > 2) fail(`${c.id}: more than 2 factions`);
   inc(byRole, d.role); inc(byEl, d.el); inc(byAb, d.ab);
-  for (const t of d.tribe || []) inc(byTribe, t);
+  for (const t of d.faction || []) inc(byFaction, t);
 }
 for (const k of Object.keys(PASSIVE)) if (!CDATA[k] || CDATA[k].passive !== k) fail(`passive "${k}" is not used by the cow of the same id`);
 /* 4. no orphan abilities */
@@ -59,7 +59,7 @@ same('fallen', 1, 0, { hp: 470, atk: 126, spd: 48 });
 /* warnings */
 for (const r of Object.keys(ROLE)) if ((byRole[r] || 0) < 5) warn(`role "${r}" has only ${byRole[r] || 0} cows (under 5)`);
 for (const e of ELEMENTS) if ((byEl[e] || 0) < 3) warn(`element "${e}" has only ${byEl[e] || 0} cows (under 3)`);
-for (const t of TRIBES) if ((byTribe[t] || 0) < 4) warn(`tribe "${t}" has only ${byTribe[t] || 0} cows (under 4)`);
+for (const t of FACTIONS) if ((byFaction[t] || 0) < 4) warn(`faction "${t}" has only ${byFaction[t] || 0} cows (under 4)`);
 for (const a of Object.keys(byAb)) if (byAb[a] > 5) warn(`ability "${a}" is used by ${byAb[a]} cows (over 5)`);
 
 /* report */
@@ -72,7 +72,7 @@ console.log(`Cows: ${COWS.length} total, ${pullable} pullable, ${COWS.length - p
 console.log('By rarity: ' + R.map((n, i) => `${n} ${COWS.filter(c => c.r === i).length}`).join(', '));
 table('By role', byRole, Object.keys(ROLE));
 table('By element', byEl, ELEMENTS);
-table('By tribe (a cow can have 2)', byTribe, TRIBES);
+table('By faction (a cow can have 2)', byFaction, FACTIONS);
 console.log(`\nAbilities: ${Object.keys(ABILITY).length} in library, ${Object.keys(byAb).length} in use, ${Object.values(byAb).filter(n => n === 1).length} used by exactly one cow, ${Object.values(byAb).filter(n => n > 1).length} shared`);
 table('Ability use (shared only)', Object.fromEntries(Object.entries(byAb).filter(([, n]) => n > 1)));
 const f = n => n % 1 ? n.toFixed(1) : String(n);

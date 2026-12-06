@@ -20,16 +20,16 @@ function infoHTML(id){
  const grow=c?`<div class="irow"><b>Level ${lv}</b><span><small>Production doubles at Lv ${goal}</small></span></div><div class="ibar"><i style="width:${(lv%25)*4}%"></i></div>`
   +irow('Stars',`${stars} / 10`+(stars<10?'<br><small>Get a duplicate to add one</small>':''))+irow('Upgrade cost',fmtS(upCost(id))+' poo')+irow('Upgrade x10 cost',fmtS(upCost10(id))+' poo')+irow('Sell value',sellVal(id)+' berries')
   :irow('Upgrade cost at Lv 1',fmtS(COST[r])+' poo')+irow('Max stars','10');
- /* read-only combat identity (milestone 0): role, element, ability, passive, tribes and stats at this cow's level */
+ /* read-only combat identity (milestone 0): role, element, ability, passive, factions and stats at this cow's level */
  const cd=cdata(id),role=ROLE[cd.role],el=EL[cd.el],ab=ABILITY[cd.ab]||ABILITY.headbutt,ps=cd.passive&&PASSIVE[cd.passive],cs=combatStats(id,lv,stars);
- const tribes=cd.tribe.length?cd.tribe.map(t=>TRIBE[t].name).join(', '):'None';
+ const factions=cd.faction.length?cd.faction.map(t=>FACTION[t].name).join(', '):'None';
  const abTxt=`${ab.text}<br><small>${ab.once?'Once per '+(ab.once==='run'?'run':'fight'):'Cooldown '+ab.cd+' s'} · ${ab.type[0].toUpperCase()+ab.type.slice(1)}</small>`;
  const fight=irow('Role',`${role.name}<br><small>${role.job}</small>`)
   +irow('Element',`${el.name}<br><small>${el.status==='None'?el.text:el.status+': '+el.text}</small>`)
   +irow('Ability',`<b>${ab.name}</b><br>${abTxt}`)
   +irow('Basic attack',`${NUDGE.name}<br><small>${NUDGE.text}, while the ability recharges</small>`)
   +(ps?irow('Passive',`<b>${ps.name}</b><br>${ps.text}`):'')
-  +irow('Tribes',tribes)
+  +irow('Factions',factions)
   +irow(c?`Stats at Lv ${lv}, ${stars} ${stars===1?'star':'stars'}`:'Stats at Lv 1',`HP ${fmt(cs.hp)} · ATK ${cs.atk} · SPD ${cs.spd}<br><small>Acts about every ${(100/cs.spd).toFixed(1)} s</small>`)
   +'<p class="mute" style="margin:8px 0 0"><small>Preview only. The Dungeon is not playable yet.</small></p>';
  return `<div class="ic" role="dialog" aria-modal="true" aria-label="${k.name} info" style="--c:${RC[r]}"><header><h2>${k.name}</h2><button class="x" data-close aria-label="Close">✕</button></header>
