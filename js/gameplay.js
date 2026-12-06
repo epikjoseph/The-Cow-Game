@@ -48,7 +48,7 @@ function startAttack(){
  attack={target:pool[Math.floor(Math.random()*pool.length)],by:roll(ODDS).r,farm:Math.floor(Math.random()*3),until:Date.now()+45000};
  if(hasFx(attack.target,'crashout'))offerCrash(attack.target);else showAttack();return true;
 }
-const rollR=r=>{const p=COWS.filter(c=>c.r===r);return p[Math.floor(Math.random()*p.length)]};
+const rollR=r=>{const p=COWS.filter(c=>c.r===r&&!c.ex);return p[Math.floor(Math.random()*p.length)]};
 /* a Crashout cow beat the raider: offer the raider's cow, the player must confirm */
 function offerCrash(by){attack.crash={cow:rollR(attack.by).id,by};attack.until=Date.now()+45000;showAttack()}
 function crashTake(take){

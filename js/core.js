@@ -31,7 +31,7 @@ function tick(){
 function load(text){const d=JSON.parse(text);if(!d||d.v!==1||typeof d.poo!=='number'||typeof d.cows!=='object'||!Array.isArray(d.barn))throw 0;const s=Object.assign(fresh(),d);const move={};for(const id of Object.keys(s.cows)){const m=/^(\d)-(\d+)$/.exec(id);if(!m)continue;const c=COWS.filter(k=>k.r===+m[1])[m[2]-1];if(c){s.cows[c.id]=s.cows[id];move[id]=c.id}else s.free++;delete s.cows[id]}s.barn=s.barn.map(id=>move[id]||id);s.barn=s.barn.filter(id=>BY[id]&&s.cows[id]).slice(0,CAP[s.tier]);for(const id in s.cows)if(!BY[id])delete s.cows[id];s.moneyAcc=0;for(const c of Object.values(s.cows)){delete c.mut;if(!Array.isArray(c.fx))c.fx=[]}for(const t of s.taken||[]){if(t.data){delete t.data.mut;if(!Array.isArray(t.data.fx))t.data.fx=[]}}return s}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true}catch(e){storageOK=false}}
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3500)}
-function roll(odds){let x=Math.random()*100,r=0;for(;r<5;r++){x-=odds[r];if(x<0)break}while(!odds[r])r--;const pool=COWS.filter(c=>c.r===r);return pool[Math.floor(Math.random()*pool.length)]}
+function roll(odds){let x=Math.random()*100,r=0;for(;r<5;r++){x-=odds[r];if(x<0)break}while(!odds[r])r--;const pool=COWS.filter(c=>c.r===r&&!c.ex);return pool[Math.floor(Math.random()*pool.length)]}
 function give(c,fx=[]){
  let o=S.cows[c.id],note,added=[];
  if(!o){S.cows[c.id]={lv:1,star:0,st:3,acc:0,fx:[...fx]};added=[...fx];if(S.barn.length<CAP[S.tier]){S.barn.push(c.id);sortBarn();note='New, moved into the barn'}else note='New, waiting in the pasture'}

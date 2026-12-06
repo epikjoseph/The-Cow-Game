@@ -59,6 +59,22 @@ function mythArt(id){
   const air=C(0,0,7,'#e6fbff')+L('M-4-1q4-5 8 0t-4 3','#3aa9c4',1.8);
   front=orbit(fire,0)+orbit(water,1)+orbit(earth,2)+orbit(air,3)+L('M-14 46q22 14 48 8M44 62q28 2 38-18','#7fe3f5',2,'wind')+L('M-8 8l-8 8h7l-8 11','#fff36b',2,'zap')+sparks(['#ff8a1f','#37d6ff','#6fe05a','#e6fbff'],8,'rise');
  }
+
+ if(id==='time'){
+  m={hide:'#e9dcc0',line:'#3a2a14',muzzle:'#c9a55f',horn:'#c9a55f',eye:'#3a2a14',hoof:'#8a6a2b',tuft:'#c9a55f'};
+  back=`<g class="spin slow" opacity=".8">${L('M36-18a48 48 0 1 1-1 0','#c9a55f',2.4,'','stroke-dasharray="1.5 10"')}</g><g class="spin rev slow" opacity=".7">${L('M36-8a38 38 0 1 1-1 0','#8a6a2b',3,'','stroke-dasharray="1 18.9"')}</g><g class="spin">${L('M36 30V-14','#c9a55f',3)}</g><g class="spin slow">${L('M36 30V4','#8a6a2b',4)}</g>`;
+  marks=`<circle cx="36" cy="37" r="9" fill="#fff7e0" stroke="#3a2a14" stroke-width="1.5"/>`+L('M36 29.5v1.5M36 43v1.5M27.5 37H29M43 37h1.5','#3a2a14',1.2)+L('M36 37V31M36 37l5 3','#3a2a14',1.8,'pulse');
+  head=`<g class="halo">${P('M58-10h10l-5 7 5 7H58l5-7z','#ffe9a3')}${L('M57-10h12M57 4h12','#c9a55f',1.8)}</g>`;
+  front=sparks(['#ffe9a3','#c9a55f'],8,'rise')+star(86,52,4,'#ffe9a3','tw d2');
+ }
+ if(id==='paradox'){
+  m={hide:'#2b1650',line:'#0d0620',muzzle:'#7a5fd0',horn:'#38d6ff',eye:'#ffffff',hoof:'#38d6ff',tuft:'#ff4fa3'};
+  const g=cowParts(m);
+  back=`<g class="spin slow" opacity=".7">${L('M36-16a46 46 0 1 1-1 0','#ff4fa3',1.6,'','stroke-dasharray="3 7"')}</g><g class="spin rev slow" opacity=".7">${L('M36-6a36 36 0 1 1-1 0','#38d6ff',1.6,'','stroke-dasharray="3 7"')}</g><g opacity=".35" transform="translate(72 -8) scale(-1 1)">${g.legs}${g.torso}</g>`;
+  marks=L('M36 38C36 30 46 30 46 38C46 46 36 46 36 38C36 30 26 30 26 38C26 46 36 46 36 38','#ff4fa3',2.2,'pulse')+L('M20 28q8 8 16 0','#38d6ff',1.4,'pulse late');
+  head=`<g class="halo">${L('M52-6a11 4 0 1 0 22 0a11 4 0 1 0-22 0','#38d6ff',2.5)}${L('M54-2a9 3.5 0 1 0 18 0a9 3.5 0 1 0-18 0','#ff4fa3',1.5)}</g>`;
+  front=orbit(C(0,0,4,'#38d6ff'),0)+orbit(C(0,0,4,'#ff4fa3'),2)+star(84,52,4,'#fff','tw d2')+star(-10,50,3,'#38d6ff','tw d3');
+ }
  const c=cowParts(m);
  return `<svg class="myth ${id}" viewBox="-24 -28 128 104" aria-hidden="true">${back}<g class="body">${c.tail}${c.legs}<g class="breathe">${c.torso}${marks}</g>${c.head(head)}</g>${front}</svg>`;
 }
@@ -151,7 +167,23 @@ const SPR={
  void:['#07060d','#8b2cff',null,`<g class="s-sp">${ln('#8b2cff','M34 24a14 14 0 1 1-13 9',2.5)+ln('#c9a0ff','M34 30a8 8 0 1 1-7 5',2)}</g>`+dot(34,38,4,'#000','stroke="#fff" stroke-width="1"')+dot(4,10,3,'#8b2cff','class="s-tw"')+dot(40,6,2,'#8b2cff','class="s-tw"')+dot(82,40,3,'#8b2cff','class="s-tw"'),{line:'#8b2cff',eye:'#fff',muzzle:'#33204d',fl:1}],
  glitched:['#e8e8e8','#222',null,`<g class="s-gl">${el('#ff2bd6','M4 28h30v5H4z')+el('#2be8ff','M30 40h40v4H30z')+el('#111','M16 33h22v7H16z')+el('#2bff6a','M52 12h28v4H52z')+el('#ff2bd6','M60-4h8v8h-8z')+el('#2be8ff','M-4 46h12v8H-4z')}</g>`,{echo:1}],
  radiant:['#fff6b8','#ffc21a',null,`<g class="s-sp">${Array.from({length:12},(_,i)=>el('#ffd23f','M34 -14l3 18h-6z',`transform="rotate(${i*30} 34 24)"`)).join('')}</g>`+tw(33,36,11,'#fff')+tw(63,2,8,'#ffc21a'),{line:'#c98a00',fl:1,backFirst:1}],
- sovereign:['#5b2a86','#ffcb2e',null,el('#a3122e','M40 20L10 18L2 58l14-5 10 8 8-14z','stroke="#ffcb2e" stroke-width="2.5"')+crown('#ffcb2e','#e5484d')+champBelt('#ffcb2e','#ffcb2e')+ln('#ffcb2e','M80 60V26',3)+gem(80,22,6,'#4ac0ff')+tw(8,8,6,'#ffcb2e'),{line:'#2a0f45',eye:'#ffe27a',fl:1,capeBack:1}]
+ sovereign:['#5b2a86','#ffcb2e',null,el('#a3122e','M40 20L10 18L2 58l14-5 10 8 8-14z','stroke="#ffcb2e" stroke-width="2.5"')+crown('#ffcb2e','#e5484d')+champBelt('#ffcb2e','#ffcb2e')+ln('#ffcb2e','M80 60V26',3)+gem(80,22,6,'#4ac0ff')+tw(8,8,6,'#ffcb2e'),{line:'#2a0f45',eye:'#ffe27a',fl:1,capeBack:1}],
+/* new cows (milestone 0) */
+ mud:['#7a5a3a','#4e3820',null,[[18,30,5],[30,44,4],[46,31,6],[54,45,3.5],[24,24,3],[14,46,3]].map(([x,y,r])=>dot(x,y,r,'#4e3820')).join('')+el('#4e3820','M2 64q14-10 28 0z')+dot(8,6,1.8,'#222','class="s-tw"')+dot(14,0,1.8,'#222','class="s-tw"'),{line:'#2e2012',eye:'#fff3d0',muzzle:'#5a4128'}],
+ hay:['#e6c35a','#b8902a',null,ln('#b8902a','M14 28l10 6M24 25l8 9M38 24l-4 10M46 28l-8 8M16 42l12-4M30 46l12-6M44 44l10-6',2)+ln('#c9a23a','M58 8l-6-10M66 8v-12M72 10l8-9',2.5)+ln('#d9b34a','M70 40l13 6',2.5),{line:'#7a5a14',muzzle:'#f2dc8c'}],
+ puddle:['#7fb8d8','#4a86ab',null,`<ellipse cx="34" cy="64" rx="34" ry="5" fill="#7fb8d8" opacity=".6"/>`+ln('#cdeeff','M14 32q6-5 12 0t12 0t12 0M16 43q6-5 12 0t12 0',2)+drop(18,14,'#a5d8f2')+drop(72,6,'#a5d8f2')+ln('#4a86ab','M4 64q30 8 60 0',1.5),{op:.92,line:'#2f6a8c',muzzle:'#b9e0f2'}],
+ rust:['#b5651d','#7a3a10',null,spots('#8a3d12')+ln('#4a2209','M20 26l5 8-4 4M44 30l-3 8 6 3',1.5)+rivets('#6a300c')+dot(60,10,2,'#8a3d12'),{line:'#4a2209',eye:'#ffd7a0',muzzle:'#8a6a55'}],
+ icecream:['#ffd9e6','#ff9ec4',null,[[18,30,'#e5484d'],[26,44,'#3f7fd6'],[34,29,'#ffcb2e'],[44,40,'#4caf50'],[22,38,'#9457c9'],[52,31,'#e5484d'],[40,47,'#3f7fd6']].map(([x,y,c])=>ln(c,`M${x} ${y}l3-2`,2.2)).join('')+el('#ffd9e6','M16 52q0 11 4 11q4 0 4-11z','stroke="#c26a8c" stroke-width="1.5"')+el('#fff0f5','M50 15q-1-14 13-14t13 14q-13 5-26 0z','stroke="#c26a8c" stroke-width="1.5"')+dot(63,-2,3.5,'#e5484d'),{line:'#c26a8c',muzzle:'#fff3d6'}],
+ disco:['#cfd4ff','#ff6fd8',null,ln('#fff','M14 30h44M14 38h44M14 46h44M24 22v30M36 22v30M48 22v30',1.2,'opacity=".8"')+tw(8,10,6,'#ff6fd8')+tw(80,38,5,'#2be8ff')+tw(38,8,4,'#ffcb2e')+dot(80,-4,7,'#dfe3f5','stroke="#5a5fa8" stroke-width="1.5"')+ln('#5a5fa8','M73-4h14M80-11v14',1),{line:'#5a5fa8'}],
+ storm:['#5b6578','#cfe3ff',null,[[16,28],[28,22],[42,22],[54,28]].map(([x,y])=>dot(x,y,7,'#8a95aa')).join('')+bolt(34,30,'#ffe53b')+ln('#cfe3ff','M-4 40h14M-2 50h10',2,'class="s-tw"')+drop(14,62,'#8fd0ff')+drop(52,62,'#8fd0ff'),{line:'#222a3a',eye:'#ffe53b',muzzle:'#8a95aa',fl:1}],
+ jester:['#f4f0e6','#d9483b',null,el('#d9483b','M22 37l8-8 8 8-8 8z')+el('#3f7fd6','M38 37l8-8 8 8-8 8z')+el('#7a4fd0','M50 14L44-8L56 6L63-12L70 6L82-8L76 14z','stroke="#2b2b2b" stroke-width="1.5"')+[[44,-8],[63,-12],[82,-8]].map(([x,y])=>dot(x,y,3,'#ffcb2e')).join('')+dot(58,22,2.6,'#222'),{}],
+ phoenix:['#ff8a1f','#ffd23f',null,wing('#ffb02e','#a83200')+flame(20,23)+flame(34,22)+flame(48,23)+flame(8,34)+tw(8,10,5,'#ffd23f')+tw(80,40,5,'#ff5a1f'),{line:'#8a2a00',eye:'#fff3a0',wingBack:1,fl:1}],
+ 'tag-team':['#ffffff','#d9483b',null,el('#d9483b','M23 22H36V52H23Q10 52 10 39V35Q10 22 23 22z')+el('#3f7fd6','M36 22H49Q62 22 62 35V39Q62 52 49 52H36z')+tw(8,10,5,'#ffcb2e'),{echo:1}],
+ clover:['#7ed86a','#2f9a3a',null,[[31,33],[41,33],[31,43],[41,43]].map(([x,y])=>dot(x,y,5.5,'#2f9a3a')).join('')+ln('#1f5a22','M36 38q-2 8-8 12',2)+[[60,0],[67,0],[60,7],[67,7]].map(([x,y])=>dot(x,y,3.2,'#2f9a3a')).join('')+tw(8,10,5,'#ffe27a')+tw(80,36,4,'#ffe27a'),{line:'#1f5a22',muzzle:'#c9f0b8'}],
+ mirror:['#e8f4ff','#a9d4f5',null,el('#fff','M16 52L34 22h8L24 52z','opacity=".6"')+el('#fff','M44 52L58 28h5L52 52z','opacity=".5"')+shine+tw(8,10,6,'#8fd0ff')+tw(82,36,5,'#fff'),{op:.92,line:'#5b88a8',eye:'#2f6a8c',muzzle:'#cfe9ff',echo:1,fl:1}],
+ 'hollow-mudlord':['#6b4f33','#3f2a18',null,[[18,30,5],[32,44,4],[46,31,6],[54,45,3.5]].map(([x,y,r])=>dot(x,y,r,'#3f2a18')).join('')+ln('#4f9a3a','M14 40q6-6 12 0',2)+crown('#8a6a45','#7bd35a')+el('#3f2a18','M16 52q0 10 4 10q4 0 4-10z'),{line:'#2e1f10',eye:'#ffd23f',muzzle:'#8a6a45'}],
+ 'thistle-queen':['#9b6bc9','#3f8a35',null,spots('#3f8a35')+crown('#4f9a3a','#ff6fd8')+ln('#2f6b22','M12 28l-5-4M16 24l-3-6M54 24l3-6',2)+dot(52,4,2.5,'#c76bff')+dot(74,4,2.5,'#c76bff'),{line:'#3a1a5a',eye:'#e8ffb0',muzzle:'#d9b8f0'}],
+ 'prize-heifer':['#fffaf0','#8a5a2b',null,spots('#8a5a2b')+el('#3f7fd6','M42 46l-3 12 6-4 4 8 3-14z','stroke="#1c3f85" stroke-width="1.5"')+dot(46,40,7,'#3f7fd6','stroke="#1c3f85" stroke-width="2"')+dot(46,40,3.5,'#ffd23f')+shine+tw(8,10,6,'#ffd23f')+tw(82,40,5,'#ffd23f'),{line:'#7a5a2b',muzzle:'#f4c9a0'}]
 };
 function sprite(k){
  const [hide,mark,,extra,o={}]=SPR[k.id]||['#fff','#4a4a4a'],line=o.line||'#2b2b2b';
