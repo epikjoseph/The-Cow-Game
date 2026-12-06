@@ -57,3 +57,5 @@
 .cfpile i::after{content:"$";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 14px var(--disp);color:#7a4b22}
 @keyframes cfdrop{from{translate:0 -260px;opacity:0}}
 @media (prefers-reduced-motion:reduce){.cglow,.cart,.cflights span,.cfcash{animation:none}.cftoss.up{animation:none}}
+
+.coin[data-f]{transform:none!important;transition:none!important}.coin[data-f=H] .ft,.coin[data-f=T] .fh{display:none}.coin[data-f=T] .ft{transform:none}
