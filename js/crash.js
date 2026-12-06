@@ -85,7 +85,7 @@ function crUpdate(){
 function crStart(){
  if(crPhase!=='bet')return;
  const bet=crBetVal();if(bet<CR_MIN||bet>Math.floor(S.poo))return;
- S.poo-=bet;save();top_();
+ crBig=bet*2>=S.poo;S.poo-=bet;save();top_();
  crBetAmt=bet;crCashed=0;crLogged=0;crPoint=crPick();
  console.log('[Rocket Crash] crashPoint = '+crPoint.toFixed(2)+'x');
  crT=0;crM=1;crParts=[];crShake=0;crPhase='fly';
@@ -95,7 +95,7 @@ function crStart(){
 function crCash(){
  if(crPhase!=='fly'||!crBetAmt||crCashed)return;
  const mm=crDisp(),pay=Math.floor(crBetAmt*mm);
- crCashed=mm;S.poo+=pay;
+ crCashed=mm;S.poo+=pay;if(crBig)S.crBest=Math.max(S.crBest||0,mm);if(mm>=100)S.cr100=1;
  /* the bet is already settled, so the post-cash-out flight is just for show: stretch it a bit higher */
  crPoint=Math.min(CR_MAX,Math.max(mm,Math.floor(crPoint*(1+Math.random()*.6)*100)/100));
  console.log('[Rocket Crash] cashed out, show crashPoint stretched to '+crPoint.toFixed(2)+'x');

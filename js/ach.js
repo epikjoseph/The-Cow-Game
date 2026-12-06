@@ -10,12 +10,17 @@ const FAM=[
  {k:'pas',name:'Pasture',bracket:1,icon:'barn',steps:[10,25,50,100],desc:n=>`Collect ${n} different cows.`,val:()=>Object.keys(S.cows).length},
  {k:'bell',name:"Let's do this one last time",icon:'bell',steps:[50,100,500,1000],desc:n=>`Have ${n} Golden Cowbells.`,val:()=>S.bells},
  {k:'farm',name:'Farm',icon:'silo',steps:[10,25,50],desc:n=>`Grow your barn to level ${n} (${names[n-1]}).`,val:()=>S.tier+1},
- {k:'gmo',name:'GMO Expert',icon:'star',steps:[5,10],desc:n=>`Raise a cow to ${n} stars.`,val:()=>Math.max(0,...Object.values(S.cows).map(c=>c.star||0))}
+ {k:'gmo',name:'GMO Expert',icon:'star',steps:[5,10],desc:n=>`Raise a cow to ${n} stars.`,val:()=>Math.max(0,...Object.values(S.cows).map(c=>c.star||0))},
+ {k:'coin',name:'Coins',bracket:1,icon:'coin',steps:[3,5,10],desc:n=>`Reach a streak of ${n} in Coin Flip Streak, betting at least half your poo.`,val:()=>S.cfBest||0},
+ {k:'dice',name:'Dice',bracket:1,icon:'dice',steps:[3,5,10],desc:n=>`Hit Lucky 7 ${n} times in Over/Under 7, betting at least half your poo each time.`,val:()=>S.sevens||0},
+ {k:'rock',name:'Rocket',bracket:1,icon:'rocket',steps:[3,5,10,50],desc:n=>`Cash out at ${n}x or higher in Rocket Crash, betting at least half your poo.`,val:()=>S.crBest||0}
 ];
+let crBig=false;
 const ACH=[];
 FAM.forEach(f=>f.steps.forEach((goal,i)=>{const tier=i+1,of=f.steps.length;
  ACH.push({id:f.k+tier,tier,of,goal,fam:f,pal:Math.ceil(tier*6/of),icon:f.icon,name:f.bracket?`${f.name} ${tierTitle(tier)}`:f.name,desc:f.desc(goal),val:f.val,test:()=>f.val()>=goal})}));
 ACH.push({id:'secret',secret:1,icon:'balloon',name:'Up, up and away',desc:'Click the hot air balloon.',test:()=>!!S.balloon});
+ACH.push({id:'secret2',secret:1,icon:'rocket100',name:'To the moon',desc:'Cash out in Rocket Crash at 100x.',test:()=>!!S.cr100});
 
 /* 12x12 pixel glyphs. a/b = the tier material (dark/light), the rest are fixed colours */
 const GL={
@@ -25,8 +30,12 @@ const GL={
  bell:['....oooo....','....oaao....','...obaaao...','..obbaaaao..','..obbaaaao..','.obbaaaaaao.','.obbaaaaaao.','obbaaaaaaaao','oaaaaaaaaaao','oooooooooooo','....okko....','.....oo.....'],
  silo:['....oooo....','...oaaaao...','..oabaaaao..','..oooooooo..','..owwwwwwo..','..owwwwwwo..','..oooooooo..','..owwwwwwo..','..owwwwwwo..','..oooooooo..','..orrrrrro..','gggggggggggg'],
  star:['.....oo.....','....oaao....','....oaao....','...oabbao...','oooabbbbaooo','oaabbbbbbaao','.oaabbbbaao.','..oabbbbao..','..oabbbbao..','.oabbaabbao.','.oaao..oaao.','..oo....oo..'],
+ coin:['....oooo....','..ooaaaaoo..','.oaabbbbaao.','.oabbbbbbao.','oabbobbobbao','oabbbbbbbbao','oabbbppbbbao','oabbbbbbbbao','.oabbbbbbao.','.oaabbbbaao.','..ooaaaaoo..','....oooo....'],
+ dice:['.oooooooooo.','obbbbbbbbbbo','obwwaaaawwao','obwwaaaawwao','obaaaaaaaaao','obaaaawwaaao','obaaaawwaaao','obaaaaaaaaao','obwwaaaawwao','obwwaaaawwao','oaaaaaaaaaao','.oooooooooo.'],
+ rocket:['.....oo.....','....oaao....','...oaaaao...','...owwwwo...','...owbbwo...','...owbbwo...','...owwwwo...','..oaowwoao..','.oaaowwoaao.','.oaa.oo.aao.','....yyyy....','.....yy.....'],
  balloon:['...oooooo...','..orrrrrro..','.orrryyrrro.','.orryyyyrro.','.orryyyyrro.','.orrryyrrro.','..orryyrro..','...oryyro...','....oooo....','....o..o....','....onno....','....oooo....']
 };
+GL.rocket100=GL.rocket.map(r=>r.replace(/a/g,'r').replace(/b/g,'y'));
 const TP=[null,{a:'#c4803f',b:'#f0b274'},{a:'#aab4c0',b:'#f2f6fb'},{a:'#f2b705',b:'#fff0a0'},{a:'#35c7e8',b:'#c6f7ff'},{a:'#a35cf0',b:'#e6ccff'},{a:'#ff5fb0',b:'#fff3a0'}];
 const FIXED={o:'#2b1b12',w:'#fffaf0',k:'#3d3d3d',e:'#111',p:'#ff9db4',g:'#4cc24a',r:'#d8483c',y:'#ffd93d',n:'#a9713f'};
 const glyph=(icon,pal)=>pixels(GL[icon],Object.assign({},FIXED,TP[pal]||{}));

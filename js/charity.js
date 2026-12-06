@@ -72,14 +72,14 @@ function cfStart(){
  const bet=cfBet();
  if(S.cf||bet<CF_MIN||bet>Math.floor(S.poo))return;
  const p=cfP(bet,S.poo);
- S.poo-=bet;S.cf={bet,p,pot:bet,streak:0};save();top_();sfx('coins');
+ const big=bet*2>=S.poo;S.poo-=bet;S.cf={bet,p,pot:bet,streak:0,big};save();top_();sfx('coins');
  cfPhase='call';cfPile=4;cfDraw();
 }
 function cfFlip(call){
  const c=S.cf;if(!c||cfBusy)return;
  const win=Math.random()<c.p;
  /* resolve and save BEFORE the animation so nothing can be undone */
- if(win){c.pot=Math.floor(c.pot*cfM(c.streak));c.streak++}else{donPush({g:'cf',w:0,bet:c.bet,pay:0,d:'Lost on flip '+(c.streak+1),x:c.streak?'Could have cashed out '+cfF(c.pot):''});S.cf=null}
+ if(win){c.pot=Math.floor(c.pot*cfM(c.streak));c.streak++;if(c.big)S.cfBest=Math.max(S.cfBest||0,c.streak)}else{donPush({g:'cf',w:0,bet:c.bet,pay:0,d:'Lost on flip '+(c.streak+1),x:c.streak?'Could have cashed out '+cfF(c.pot):''});S.cf=null}
  save();
  cfBusy=true;cfPhase='flip';
  const showHeads=win?call==='H':call!=='H';

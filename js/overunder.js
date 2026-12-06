@@ -80,6 +80,7 @@ function ouRoll(side){
  const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6),t=a+b;
  const res=t<7?'U':t>7?'O':'S',win=res===side,pay=win?Math.floor(bet*OU[side].m):0;
  /* settle and save BEFORE the animation so nothing can be undone */
+ if(win&&side==='S'&&bet*2>=S.poo)S.sevens=(S.sevens||0)+1;
  S.poo=S.poo-bet+pay;donPush({g:'ou',w:win,bet,pay,d:'Rolled '+a+'+'+b+'='+t+', picked '+OU[side].l+' ('+OU[side].m+'x)'});save();
  ouBusy=true;
  const m=ouEl();m.querySelectorAll('button,input,select').forEach(x=>x.disabled=true);
