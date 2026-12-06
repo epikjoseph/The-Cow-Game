@@ -31,16 +31,16 @@ function cfDraw(keepCoin){
   const dflt=Math.min(Math.max(CF_MIN,Math.floor(S.poo/10)),Math.max(S.poo,CF_MIN));
   body=`${coinHTML}<div class="cfpanel"><label class="cfl">Your bet (poo)<input id="cfbet" type="number" min="${CF_MIN}" step="1" value="${Math.floor(dflt)}" inputmode="numeric"></label>
   <div class="cfq"><button data-cf="q" data-v="min">Min</button><button data-cf="q" data-v="10">10%</button><button data-cf="q" data-v="25">25%</button><button data-cf="q" data-v="50">50%</button><button data-cf="q" data-v="max">All in</button></div>
-  <div class="cfinfo" id="cfinfo"></div><button class="go cfgo" data-cf="start" id="cfstart">Place bet and start</button><p class="cfnote">Streak bonus: each win in a row raises the next payout by +0.2x, up to 3.0x. The bet leaves your poo the moment you press the button. Walking away does not bring it back.</p></div>`;
+  <div class="cfinfo" id="cfinfo"></div><button class="go cfgo" data-cf="start" id="cfstart">Place bet and start</button><p class="cfbonus">Streak bonus: each win in a row raises the next payout by <b>+0.2x</b>, up to <b>3.0x</b></p></div>`;
  }else if(ph==='call'||ph==='flip'){
   const m=cfM(c.streak),nextPot=Math.floor(c.pot*m);
-  body=`<div class="cfstats"><div><small>Streak</small><b>${c.streak}</b></div><div class="mid"><small>Pot</small><b id="cfpot">${fmtS(c.pot)}</b></div><div><small>Win chance</small><b>${cfPct(c.p)}</b></div></div>${coinHTML}
-  <p class="cfmsg" id="cfmsg">${ph==='flip'?'Flipping...':c.streak?(cfLastMsg+' Winner! Cash out or push your luck?'):'Call it in the air.'}</p>
+  body=`<div class="cfstats"><div><small>Streak</small><b>${c.streak}${c.streak>=3?' 🔥':''}</b></div><div class="mid"><small>Pot</small><b id="cfpot">${fmtS(c.pot)}</b></div><div><small>Win chance</small><b>${cfPct(c.p)}</b></div></div>${coinHTML}
+  <p class="cfmsg" id="cfmsg">${ph==='flip'?'Flipping...':c.streak?'Winner! Cash out or push your luck?':'Call it in the air.'}</p>
   <div class="cfcall"><button class="heads" data-cf="call" data-v="H"${ph==='flip'?' disabled':''}>🐮 Heads</button><button class="tails" data-cf="call" data-v="T"${ph==='flip'?' disabled':''}>💩 Tails</button></div>
-  <p class="cfnote">Call a side to flip for <b>${fmtS(nextPot)}</b> poo (<b>${m.toFixed(1)}x</b>${c.streak?' streak bonus'+(m>=3?', max':''):''}).</p>
+  <div class="cfnext"><small>Call a side to flip for</small><b>${fmtS(nextPot)} poo</b><span>${m.toFixed(1)}x${c.streak?' streak bonus'+(m>=3?' (max)':''):''}</span></div>
   ${c.streak?`<button class="cfcash" data-cf="cash"${ph==='flip'?' disabled':''}>Cash out ${fmtS(c.pot)} poo</button>`:''}`;
  }else if(ph==='lost'){
-  body=`${coinHTML}<p class="cfmsg lose">${cfLastMsg}<br>Lost! The Cow Charity thanks you for your generous donation.</p><div class="cfcall"><button class="go" data-cf="again">Donate more</button><button data-cf="close">Walk away</button></div>`;
+  body=`${coinHTML}<p class="cfmsg lose">Lost! The Cow Charity thanks you for your generous donation.</p><div class="cfcall"><button class="go" data-cf="again">Donate more</button><button data-cf="close">Walk away</button></div>`;
  }else if(ph==='cashed'){
   body=`${coinHTML}<p class="cfmsg win">Cashed out! Your poo has been banked.</p><div class="cfcall"><button class="go" data-cf="again">Play again</button><button data-cf="close">Done</button></div>`;
  }
