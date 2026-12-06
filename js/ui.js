@@ -47,6 +47,7 @@ function render(){
   if(S.taken.length)h+=`<h3>Your stolen cows</h3><div class="grid">${S.taken.map((t,i)=>target(t.id,'t:'+i)).join('')}</div>`;
   h+=rivals().map((f,i)=>`<h3 style="margin:14px 0 8px">${FARMS[i]}</h3>${f.some(x=>x)?'<div class="grid">'+f.map((id,j)=>id?target(id,i+':'+j):'').join('')+'</div>':'<p class="mute">Cleared out. New cows arrive tomorrow.</p>'}`).join('');
  }
+ if(tab==='Charity')h+=charityHTML();
  if(tab==='Settings'){
   h+=`<div class="panel"><h3>Music and sound</h3><div class="row">${btn('mus','Music: '+(musOn?'on':'off'))}${btn('amb','Ambience: '+(ambOn?'on':'off'))}${btn('snd','Sound effects: '+(sndOn?'on':'off'))}</div><p class="mute"><label>Music volume <input id="musvol" type="range" min="0" max="100" value="${Math.round(musVol*100)}" style="vertical-align:middle;width:150px;accent-color:var(--accent)"></label></p><p class="mute"><label>Ambience volume <input id="ambvol" type="range" min="0" max="100" value="${Math.round(ambVol*100)}" style="vertical-align:middle;width:150px;accent-color:var(--accent)"></label></p><p class="mute">♪ ${TRACKS[musI].name}</p></div>
   <div class="panel"><h3>Save backup</h3><p class="mute">The game saves on this device by itself. Export a code now and then and keep it somewhere safe.</p>
@@ -65,7 +66,7 @@ function render(){
  const keep=['out','in'].map(i=>$('#'+i)?.value);
  v.innerHTML=h;
  ['out','in'].forEach((i,x)=>{if(keep[x]&&$('#'+i))$('#'+i).value=keep[x]});
- $('#nav').innerHTML=['Barn','Conveyor','Pulls','Raids','Farm','Settings'].map(t=>`<button data-tab="${t}" aria-pressed="${t===tab}">${t}${t==='Farm'&&tab!=='Farm'&&S.achNew.length?'<i class="ndot"></i>':''}</button>`).join('');
+ $('#nav').innerHTML=['Barn','Conveyor','Pulls','Raids','Farm','Charity','Settings'].map(t=>t==='Settings'?`<button data-tab="Settings" class="gear" aria-label="Settings" title="Settings" aria-pressed="${tab==='Settings'}"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="12" cy="12" r="7"/><rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(0 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(45 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(90 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(135 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(180 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(225 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(270 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(315 12 12)"/></g><circle cx="12" cy="12" r="3" fill="var(--card)"/></svg></button>`:`<button data-tab="${t}" aria-pressed="${t===tab}">${t}${t==='Farm'&&tab!=='Farm'&&S.achNew.length?'<i class="ndot"></i>':''}</button>`).join('');
  top_();
  infoDraw();
  farmSync();

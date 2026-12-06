@@ -267,3 +267,4 @@ body.noscroll{overflow:hidden}
 .pcard.epic{--edge:#c27bff;--bgd:radial-gradient(circle at 50% 22%,#e3a6ff 0,#9a3fe0 32%,#4b1a8a 65%,#1b0a38 100%)}
 .pcard.epic.on .pin{background:radial-gradient(circle at 50% 22%,#fff0ff 0,#e3a6ff 12%,#9a3fe0 38%,#4b1a8a 68%,#1b0a38 100%)}
 .pcard.daily.off,.pcard.epic:not(.on){filter:saturate(.45) brightness(.8)}
+nav button.gear{flex:none;width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:12px}nav button.gear svg{width:24px;height:24px}
