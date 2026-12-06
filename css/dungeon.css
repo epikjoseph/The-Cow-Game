@@ -1,0 +1,40 @@
+/* Cow Dungeon, milestone 2: practice fight screen */
+.dgchip{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--line);color:var(--fg);margin:0 2px}
+.dgchip.boss{background:var(--accent);color:var(--on)}
+.dgchip.el-fire{background:#ffb199;color:#4a1500}.dgchip.el-ice{background:#bfe6ff;color:#06314f}.dgchip.el-lightning{background:#fff0a0;color:#4a3d00}
+.dgchip.el-water{background:#a9d0ff;color:#0a2a52}.dgchip.el-nature{background:#bfe8a8;color:#1d3d0c}.dgchip.el-shadow{background:#c9b8e8;color:#241040}
+.dgchip.el-light{background:#fff7cc;color:#4a4200}.dgchip.el-metal{background:#d4d8dc;color:#222}.dgchip.el-earth{background:#dcc6a0;color:#3b2a10}
+.dgchip.el-air{background:#dff3f2;color:#103a39}.dgchip.el-cosmic{background:#cdbcff;color:#1d0b52}.dgchip.el-cycle{background:linear-gradient(90deg,#ffb199,#bfe6ff,#fff0a0,#a9d0ff);color:#222}
+.dgchips{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
+.dgslots{display:flex;gap:10px;flex-wrap:wrap}
+.dgslot{flex:1 1 90px;max-width:150px;min-height:92px;border:2px dashed var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;background:var(--card)}
+.dgslot.on{border-style:solid;border-color:var(--accent)}.dgslot svg{width:72px;height:54px}.dgslot b{font-size:13px}
+.dgcow.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.dgab{display:block;text-align:left;line-height:1.3}
+.dgfoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+/* the board */
+.dgb{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:12px 0}
+.dgside{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.dgvs{font:700 18px var(--disp);color:var(--mute)}
+.dgu{position:relative;width:118px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;font-variant-numeric:tabular-nums;transition:opacity .4s,filter .4s}
+.dgu.foe{border-color:#c9a39d}.dgu.foe[data-dg]{cursor:pointer}.dgu.foe[data-dg]:hover{border-color:var(--accent)}
+.dgu.tmp{border-style:dashed}.dgu.focused{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.dgu.down{opacity:.35;filter:grayscale(1)}.dgu.windup{box-shadow:0 0 0 3px #ffb347}
+.dgu.hit{animation:dgshake .25s}@keyframes dgshake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.dgart{height:66px;display:flex;align-items:center;justify-content:center}.dgart svg{width:84px;height:64px}
+.dgu.foe .dgart svg{transform:scaleX(-1)}.dgart .em{font-size:44px;line-height:1}
+.dgu .nm{font-size:13px;line-height:1.1}.dgu small{color:var(--mute);font-size:11px}
+.hpb,.barb{position:relative;width:100%;height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.hpb i{position:absolute;inset:0 auto 0 0;background:#4caf50;transition:width .12s}.dgu.foe .hpb i{background:#d9534f}
+.hpb span{position:absolute;inset:0;font-size:10px;line-height:14px;font-weight:700;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}
+.barb{height:6px}.barb i{position:absolute;inset:0 auto 0 0;background:#f2b134}.dgu.windup .barb i{background:#ff7a1a}
+.stt{min-height:16px;font-size:13px;line-height:1.1}
+.fl{position:absolute;left:0;right:0;top:18px;height:0;pointer-events:none;z-index:3}
+.fl span{position:absolute;left:50%;transform:translateX(-50%);font:700 15px var(--disp);white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff;animation:dgup 1.1s ease-out forwards}
+.fl .dmg{color:#d62d20}.fl .dmg.e{color:#b71c1c;font-size:17px}.fl .heal{color:#1b9e3e}.fl .st{color:#444;font-size:12px}
+.fl .abil{color:#6b2fb0;font-size:12px}.fl .combo{color:#e65100;font-size:16px}
+@keyframes dgup{0%{opacity:0;margin-top:14px}12%{opacity:1}100%{opacity:0;margin-top:-34px}}
+.dgcalls{margin:6px 0;align-items:center}.dglog{min-height:96px;font-size:13px;line-height:1.5}.dglog div:last-child{font-weight:700}
+.dgres.win{border-color:#4caf50}.dgres.lose{border-color:#d9534f}
+@media (max-width:640px){.dgb{grid-template-columns:1fr}.dgb>.dgside:last-child{order:-1}.dgvs{order:0;text-align:center}.dgu{width:102px}}
+@media (prefers-reduced-motion:reduce){.fl span{animation-duration:.01s}.dgu.hit{animation:none}}
