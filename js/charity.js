@@ -10,6 +10,13 @@ const CF_U=[['poo',1],['K',1e3],['M',1e6],['B',1e9],['T',1e12],['Qa',1e15],['Qt'
 function cfSplit(v){v=Math.max(CF_MIN,Math.floor(v));let i=0;while(i<CF_U.length-1&&v/CF_U[i][1]>=999.5)i++;let n=Math.round(v/CF_U[i][1]);if(n>=1000&&i<CF_U.length-1){i++;n=Math.round(v/CF_U[i][1])}n=Math.min(n,999);if(n*CF_U[i][1]>S.poo&&n>1)n--;return{n,i}}
 const cfBet=()=>{const n=Math.floor(+($('#cfn')?.value)||0),u=CF_U[+($('#cfu')?.value)||0][1];return n*u};
 const cfP=(bet,worth)=>Math.min(.6,.5+.1*(bet/Math.max(worth,1)));
+/* Recent donations: one shared list for all charity games, newest first, oldest dropped past 10.
+   entry: {g:'cf'|'ou'|'cr', w:1 won / 0 lost, bet, pay (poo paid back), d:detail, x:extra} */
+function donPush(e){const a=S.don||(S.don=[]);a.unshift(e);if(a.length>10)a.length=10}
+function donHTML(){
+ const G={cf:'Coin Flip Streak',ou:'Over/Under 7',cr:'Rocket Crash'},a=S.don||[];
+ return `<div class="don"><h3>Recent donations <small>last 10</small></h3>${a.length?a.map(x=>`<div class="dr ${x.w?'w':'l'}"><b>${G[x.g]}</b><span class="dn">${x.w?'WON +'+cfF(x.pay-x.bet):'LOST -'+cfF(x.bet)}</span><span class="dd">Bet ${cfF(x.bet)} · ${x.d}${x.x?' · <em>'+x.x+'</em>':''}</span></div>`).join(''):'<p class="mute">No donations yet. The cows are waiting.</p>'}</div>`;
+}
 const cfPct=p=>(Math.round(p*1000)/10).toFixed(1)+'%';
 
 function charityHTML(){
@@ -20,7 +27,7 @@ function charityHTML(){
  const rocket='<svg viewBox="0 0 64 64"><g transform="rotate(-40 32 32)"><path d="M8 32q-10-4-6 0 4 4 6 0z" fill="#ffb02e"/><path d="M12 32L2 22l14 4zM12 32L2 42l14-4z" fill="#e0432f" stroke="#1a2548" stroke-width="2" stroke-linejoin="round"/><path d="M60 32Q44 16 14 24v16q30 8 46-8z" fill="#f4f6ff" stroke="#1a2548" stroke-width="3" stroke-linejoin="round"/><rect x="14" y="24" width="7" height="16" fill="#e0432f"/><circle cx="40" cy="32" r="6" fill="#7ad0ff" stroke="#1a2548" stroke-width="3"/></g></svg>';
  const resume=S.cf?`<span class="cresume">Streak in progress: ${cfF(S.cf.pot)} poo</span>`:'';
  return `<div class="phead"><div><h2>Cow Charity</h2><p class="mute">Donate to the non-profit Cow Charity, which thrives off your losses. Every poo you lose makes a very fat cow very happy.</p></div></div>
- <div class="cbans">${ban('gold','Coin Flip Streak','Call it. Win and your pot grows 1.8x. Greed is free.',coin,S.cf?'Resume':'Min 100 poo','coin')}${ban('felt','Over/Under 7','Two dice. Under, over or lucky 7. Pays up to 5.7x.',dice,'Min 100 poo','ou')}${ban('crash','Rocket Crash','Watch the multiplier climb. Cash out before it explodes. Up to 1000x.',rocket,'Min 100 poo','cr')}${ban('red','Coming soon','You will lose here too.',lock,'Locked','soon')}</div>${resume}`;
+ <div class="cbans">${ban('gold','Coin Flip Streak','Call it. Win and your pot grows 1.8x. Greed is free.',coin,S.cf?'Resume':'Min 100 poo','coin')}${ban('felt','Over/Under 7','Two dice. Under, over or lucky 7. Pays up to 5.7x.',dice,'Min 100 poo','ou')}${ban('crash','Rocket Crash','Watch the multiplier climb. Cash out before it explodes. Up to 1000x.',rocket,'Min 100 poo','cr')}${ban('red','Coming soon','You will lose here too.',lock,'Locked','soon')}</div>${resume}${donHTML()}`;
 }
 
 function cfEl(){return $('#cfm')}
@@ -72,7 +79,7 @@ function cfFlip(call){
  const c=S.cf;if(!c||cfBusy)return;
  const win=Math.random()<c.p;
  /* resolve and save BEFORE the animation so nothing can be undone */
- if(win){c.pot=Math.floor(c.pot*cfM(c.streak));c.streak++}else S.cf=null;
+ if(win){c.pot=Math.floor(c.pot*cfM(c.streak));c.streak++}else{donPush({g:'cf',w:0,bet:c.bet,pay:0,d:'Lost on flip '+(c.streak+1),x:c.streak?'Could have cashed out '+cfF(c.pot):''});S.cf=null}
  save();
  cfBusy=true;cfPhase='flip';
  const showHeads=win?call==='H':call!=='H';
@@ -95,7 +102,7 @@ function cfFlip(call){
 }
 function cfCash(){
  const c=S.cf;if(!c||cfBusy||!c.streak)return;
- S.poo+=c.pot;S.cf=null;save();top_();try{sfx('coins')}catch(e){}
+ S.poo+=c.pot;donPush({g:'cf',w:1,bet:c.bet,pay:c.pot,d:'Cashed out after '+c.streak+' win'+(c.streak>1?'s':'')+' ('+(c.pot/c.bet).toFixed(1)+'x)'});S.cf=null;save();top_();try{sfx('coins')}catch(e){}
  cfPhase='cashed';cfPile=40;cfDraw();
 }
 document.addEventListener('click',e=>{

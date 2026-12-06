@@ -3,14 +3,19 @@
    95% RTP: P(crash >= m) = 0.95 / m for every target m, plus a 5% instant bust at 1.00x.
    Bet is taken and saved BEFORE takeoff; a cash out is paid and saved the instant you click it. */
 const CR_MIN=100,CR_RATE=.06,CR_EDGE=.05,CR_MAX=1000;
-let crPhase='bet',crBet=null,crBetAmt=0,crCashed=0,crPoint=1,crT=0,crM=1,crLast=0,crRaf=0,crCool=0,crGrid=0,crShake=0,crEng=null,crTip=[40,150],crParts=[];
+let crPhase='bet',crBet=null,crBetAmt=0,crCashed=0,crPoint=1,crT=0,crM=1,crLast=0,crRaf=0,crCool=0,crGrid=0,crShake=0,crEng=null,crTip=[40,150],crParts=[],crLogged=1;
 
-const crH=()=>S.crh||(S.crh=[]);
 const crBetVal=()=>Math.floor(+crBet.n||0)*CF_U[crBet.i][1];
 const crDisp=()=>Math.max(1,Math.floor(crM*100+1e-9)/100);
 const crOn=()=>{const m=$('#crm');return m&&!m.hidden};
 function crPick(){const r=Math.random();if(r<CR_EDGE)return 1;return Math.min(CR_MAX,Math.floor(((1-CR_EDGE)/(1-r))*100)/100)}
-const crChip=v=>`<i class="${v<=1?'r':v<2?'lo':v<10?'g':'au'}">${v.toFixed(2)}x</i>`;
+/* log the finished round to the shared Recent donations list (once per round) */
+function crLog(){
+ if(crLogged||!crBetAmt)return;crLogged=1;
+ const P=crPoint.toFixed(2)+'x',pay=crCashed?Math.floor(crBetAmt*crCashed):0;
+ donPush(crCashed?{g:'cr',w:1,bet:crBetAmt,pay,d:'Cashed out @ '+crCashed.toFixed(2)+'x, crashed @ '+P,x:'Missed out on +'+cfF(Math.max(0,Math.floor(crBetAmt*crPoint)-pay))}
+  :{g:'cr',w:0,bet:crBetAmt,pay:0,d:'Crashed @ '+P+' before cashing out'});
+}
 
 /* ----- sound (synth, reuses the Over/Under audio helpers; follows the Sound effects toggle) ----- */
 function crEngine(on){
@@ -41,18 +46,18 @@ function crOpen(){
 }
 function crClose(){
  if(crPhase==='fly'&&crBetAmt&&!crCashed){toast('Cash out first, or ride it to the end.');return}
+ if(crPhase==='fly'&&crCashed)crLog();
  crEngine(0);cancelAnimationFrame(crRaf);crRaf=0;const m=$('#crm');if(m)m.hidden=true;render();
 }
 function crBuild(){
  $('#crm').innerHTML=`<div class="cfbox crbox" id="crbox"><header><h2>Rocket Crash</h2><button class="x" data-cr="close" aria-label="Close">✕</button></header>
  <div class="cfbal">Poo <b id="crbal">${cfF(S.poo)}</b></div>
- <div class="cfbody"><div class="crhist" id="crhist"></div>
+ <div class="cfbody">
  <div class="crstage"><canvas id="crc"></canvas><div class="crx" id="crx"><b id="crv">1.00x</b><small id="crsub"></small></div></div>
  <p class="cfmsg" id="crmsg">Set your bet and launch. Cash out before it crashes.</p>
  <div class="cfpanel"><div class="cfl">Your bet<div class="cfbetrow"><input id="crn" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="${crBet.n}" aria-label="Bet amount, up to 3 digits"><select id="cru" aria-label="Bet unit">${CF_U.map((u,i)=>`<option value="${i}"${i===crBet.i?' selected':''}>${u[0]}</option>`).join('')}</select></div></div>
  <div class="cfq"><button data-cr="q" data-v="min">Min</button><button data-cr="q" data-v="10">10%</button><button data-cr="q" data-v="25">25%</button><button data-cr="q" data-v="50">50%</button><button data-cr="q" data-v="max">All in</button></div>
  <button class="go crgo" id="crgo" data-cr="go"></button></div></div></div>`;
- $('#crhist').innerHTML=crH().slice(0,10).map(crChip).join('')||'<span class="mute">Last crashes show up here</span>';
 }
 function crMsg(t,c){const e=$('#crmsg');if(e){e.textContent=t;e.className='cfmsg '+(c||'')}}
 function crBtn(){
@@ -81,7 +86,7 @@ function crStart(){
  if(crPhase!=='bet')return;
  const bet=crBetVal();if(bet<CR_MIN||bet>Math.floor(S.poo))return;
  S.poo-=bet;save();top_();
- crBetAmt=bet;crCashed=0;crPoint=crPick();
+ crBetAmt=bet;crCashed=0;crLogged=0;crPoint=crPick();
  console.log('[Rocket Crash] crashPoint = '+crPoint.toFixed(2)+'x');
  crT=0;crM=1;crParts=[];crShake=0;crPhase='fly';
  crEngine(1);try{sfx('shine')}catch(e){}
@@ -90,15 +95,18 @@ function crStart(){
 function crCash(){
  if(crPhase!=='fly'||!crBetAmt||crCashed)return;
  const mm=crDisp(),pay=Math.floor(crBetAmt*mm);
- crCashed=mm;S.poo+=pay;save();top_();
+ crCashed=mm;S.poo+=pay;
+ /* the bet is already settled, so the post-cash-out flight is just for show: stretch it a bit higher */
+ crPoint=Math.min(CR_MAX,Math.max(mm,Math.floor(crPoint*(1+Math.random()*.6)*100)/100));
+ console.log('[Rocket Crash] cashed out, show crashPoint stretched to '+crPoint.toFixed(2)+'x');
+ save();top_();
  try{sfx('coins')}catch(e){}ouJingle(mm>=10);
  crMsg('Cashed out @ '+mm.toFixed(2)+'x! You won '+cfF(pay)+' poo. Watch where it pops...','win');crUpdate();
 }
 function crCrash(){
  crM=crPoint;crT=Math.log(crPoint)/CR_RATE;crPhase='crash';crCool=3;crShake=1;
  crEngine(0);crBoom();
- const h=crH();h.unshift(crPoint);h.length=Math.min(h.length,10);save();
- $('#crhist').innerHTML=h.map(crChip).join('');
+ crLog();save();
  const[x,y]=crTip,cols=['#fff6b8','#ffc933','#ff8a2a','#ff4a2a','#fff'];
  for(let i=0;i<54;i++){const a=Math.random()*6.283,s=40+Math.random()*240;crParts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-30,life:0,max:.6+Math.random()*.9,r:2+Math.random()*4,c:cols[i%5]})}
  crParts.push({ring:1,x,y,life:0,max:.55});
@@ -133,7 +141,7 @@ function crDraw(dt){
  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
  const fly=crPhase==='fly',dead=crPhase==='crash';
- crGrid+=dt*(fly?24+Math.min(crM,30)*5:dead?0:12);
+ crGrid+=dt*(fly?(24+Math.min(crM,30)*5)*(crCashed?1.1:1):dead?0:12);
  if(crShake>0)crShake=Math.max(0,crShake-dt*1.6);
  g.save();if(crShake>0)g.translate((Math.random()-.5)*14*crShake,(Math.random()-.5)*14*crShake);
  const bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#0a1230');bg.addColorStop(1,'#1b2f6e');g.fillStyle=bg;g.fillRect(-12,-12,w+24,h+24);
@@ -176,7 +184,7 @@ function crLoop(ts){
  if(!crOn()){crRaf=0;return}
  const dt=crLast?Math.min(.1,(ts-crLast)/1000):0;crLast=ts;
  if(crPhase==='fly'){
-  crT+=dt;const mm=Math.exp(CR_RATE*crT);
+  crT+=dt*(crCashed?1.1:1);const mm=Math.exp(CR_RATE*crT);
   if(mm>=crPoint)crCrash();
   else{crM=mm;crUpdate();if(crEng)try{crEng.o.frequency.setTargetAtTime(70+Math.min(crM,40)*9,crEng.c.currentTime,.1)}catch(e){}}
  }else if(crPhase==='crash'){crCool-=dt;if(crCool<=0)crReady();else crBtn()}
