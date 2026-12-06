@@ -15,13 +15,18 @@
 .crx b{font:700 58px/1 var(--disp)}
 .crx small{font:700 16px var(--disp);min-height:20px;letter-spacing:.5px}
 .crx.c2{color:#9dff9a;text-shadow:0 3px 0 #000,0 0 24px #3fe08a}
-.crx.c10{color:#ffe680;text-shadow:0 3px 0 #000,0 0 28px #ffc933}
+.crx.c5{color:#6ab8ff;text-shadow:0 3px 0 #000,0 0 26px #3a8cff}
+.crx.c10{color:#fff;text-shadow:0 3px 0 #000,0 0 26px #cfe0ff}
+.crx.c100{text-shadow:none}
+.crx.c100 b{background:linear-gradient(90deg,#ff4a4a,#ffb02e,#ffe94a,#4aff7a,#4ac8ff,#9a6aff,#ff4aa8,#ff4a4a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:crrb 1.2s linear infinite;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 14px #fff8)}
+@keyframes crrb{to{background-position:200% 0}}
 .crx.dead{color:#ff5a4a;text-shadow:0 3px 0 #000,0 0 26px #ff2a1a}
 .crx.dead small{font-size:20px}
 
 /* main button */
 .crgo{width:100%;padding:12px 8px;font-size:20px}
-.crgo.cash{background:linear-gradient(#6dffa4,#1faa55);color:#032a12;animation:cfpulse 1s ease-in-out infinite}
+.go.crgo{background:linear-gradient(#7ab4ff,#2f5fd0);color:#fff;border-color:#000}
+.go.crgo.cash{background:linear-gradient(#6dffa4,#1faa55);color:#032a12;animation:cfpulse 1s ease-in-out infinite}
 .crgo:disabled{opacity:.6;animation:none;cursor:default}
 @media (max-width:420px){.crstage{height:200px}.crx b{font-size:48px}}
 @media (prefers-reduced-motion:reduce){.crbox.shake,.crgo.cash{animation:none}}
