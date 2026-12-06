@@ -3,6 +3,12 @@ const CF_MIN=100,CF_MULT=1.8;
 /* streak bonus: flip 1 pays 1.8x, then +0.2x per win in a row, capped at 3.0x */
 const cfM=n=>Math.min(3,Math.round((CF_MULT+.2*n)*10)/10);
 let cfPhase='bet',cfCall='',cfBusy=false,cfRot=0,cfPile=0,cfFace='H',cfLastMsg='';
+/* popup number format: Qt (not Qi) for 1e18, to match the bet unit list */
+const cfF=n=>fmtS(n).replace(/Qi$/,'Qt');
+const CF_U=[['poo',1],['K',1e3],['M',1e6],['B',1e9],['T',1e12],['Qa',1e15],['Qt',1e18]];
+/* turn an amount into a 1-999 number plus unit, rounded to the nearest whole number (never above what you own) */
+function cfSplit(v){v=Math.max(CF_MIN,Math.floor(v));let i=0;while(i<CF_U.length-1&&v/CF_U[i][1]>=999.5)i++;let n=Math.round(v/CF_U[i][1]);if(n>=1000&&i<CF_U.length-1){i++;n=Math.round(v/CF_U[i][1])}n=Math.min(n,999);if(n*CF_U[i][1]>S.poo&&n>1)n--;return{n,i}}
+const cfBet=()=>{const n=Math.floor(+($('#cfn')?.value)||0),u=CF_U[+($('#cfu')?.value)||0][1];return n*u};
 const cfP=(bet,worth)=>Math.min(.6,.5+.1*(bet/Math.max(worth,1)));
 const cfPct=p=>(Math.round(p*1000)/10).toFixed(1)+'%';
 
@@ -10,7 +16,7 @@ function charityHTML(){
  const ban=(cls,title,sub,svg,tag,act)=>`<button class="cban ${cls}" data-cf="${act}" aria-label="${title}"><span class="cglow"></span><span class="cart">${svg}</span><span class="ctitle">${title}</span><span class="csub">${sub}</span><span class="ctag">${tag}</span></button>`;
  const coin='<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#ffc933" stroke="#b87400" stroke-width="4"/><circle cx="32" cy="32" r="20" fill="none" stroke="#b87400" stroke-width="2.5" stroke-dasharray="4 3"/><text x="32" y="41" text-anchor="middle" font-size="26" font-weight="700" fill="#7a4b22" font-family="Fredoka,sans-serif">$</text></svg>';
  const lock='<svg viewBox="0 0 64 64"><rect x="14" y="28" width="36" height="28" rx="6" fill="#ffffff55" stroke="#fff" stroke-width="3"/><path d="M22 28v-8a10 10 0 0 1 20 0v8" fill="none" stroke="#fff" stroke-width="4"/><circle cx="32" cy="42" r="4" fill="#fff"/></svg>';
- const resume=S.cf?`<span class="cresume">Streak in progress: ${fmtS(S.cf.pot)} poo</span>`:'';
+ const resume=S.cf?`<span class="cresume">Streak in progress: ${cfF(S.cf.pot)} poo</span>`:'';
  return `<div class="phead"><div><h2>Cow Charity</h2><p class="mute">Donate to the non-profit Cow Charity, which thrives off your losses. Every poo you lose makes a very fat cow very happy.</p></div></div>
  <div class="cbans">${ban('gold','Coin Flip Streak','Call it. Win and your pot grows 1.8x. Greed is free.',coin,S.cf?'Resume':'Min 100 poo','coin')}${ban('pink','Coming soon','The cows are still counting your money.',lock,'Locked','soon')}${ban('teal','Coming soon','Another way to donate. Soon.',lock,'Locked','soon')}${ban('red','Coming soon','You will lose here too.',lock,'Locked','soon')}</div>${resume}`;
 }
@@ -28,33 +34,33 @@ function cfDraw(keepCoin){
  let body='';
  const coinHTML=`<div class="cftoss"><div class="coin" id="cfcoin" data-f="${cfFace}"><div class="face fh"><span>🐮</span><b>HEADS</b></div><div class="face ft"><span>💩</span><b>TAILS</b></div></div></div>`;
  if(ph==='bet'){
-  const dflt=Math.min(Math.max(CF_MIN,Math.floor(S.poo/10)),Math.max(S.poo,CF_MIN));
-  body=`${coinHTML}<div class="cfpanel"><label class="cfl">Your bet (poo)<input id="cfbet" type="number" min="${CF_MIN}" step="1" value="${Math.floor(dflt)}" inputmode="numeric"></label>
+  const d=cfSplit(S.poo/10);
+  body=`${coinHTML}<div class="cfpanel"><div class="cfl">Your bet<div class="cfbetrow"><input id="cfn" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="${d.n}" aria-label="Bet amount, up to 3 digits"><select id="cfu" aria-label="Bet unit">${CF_U.map((u,i)=>`<option value="${i}"${i===d.i?' selected':''}>${u[0]}</option>`).join('')}</select></div></div>
   <div class="cfq"><button data-cf="q" data-v="min">Min</button><button data-cf="q" data-v="10">10%</button><button data-cf="q" data-v="25">25%</button><button data-cf="q" data-v="50">50%</button><button data-cf="q" data-v="max">All in</button></div>
   <div class="cfinfo" id="cfinfo"></div><button class="go cfgo" data-cf="start" id="cfstart">Place bet and start</button><p class="cfbonus">Streak bonus: each win in a row raises the next payout by <b>+0.2x</b>, up to <b>3.0x</b></p></div>`;
  }else if(ph==='call'||ph==='flip'){
   const m=cfM(c.streak),nextPot=Math.floor(c.pot*m);
-  body=`<div class="cfstats"><div><small>Streak</small><b>${c.streak}${c.streak>=3?' 🔥':''}</b></div><div class="mid"><small>Pot</small><b id="cfpot">${fmtS(c.pot)}</b></div><div><small>Win chance</small><b>${cfPct(c.p)}</b></div></div>${coinHTML}
+  body=`<div class="cfstats"><div><small>Streak</small><b>${c.streak}${c.streak>=3?' 🔥':''}</b></div><div class="mid"><small>Pot</small><b id="cfpot">${cfF(c.pot)}</b></div><div><small>Win chance</small><b>${cfPct(c.p)}</b></div></div>${coinHTML}
   <p class="cfmsg" id="cfmsg">${ph==='flip'?'Flipping...':c.streak?'Winner! Cash out or push your luck?':'Call it in the air.'}</p>
   <div class="cfcall"><button class="heads" data-cf="call" data-v="H"${ph==='flip'?' disabled':''}>🐮 Heads</button><button class="tails" data-cf="call" data-v="T"${ph==='flip'?' disabled':''}>💩 Tails</button></div>
-  <div class="cfnext"><small>Call a side to flip for</small><b>${fmtS(nextPot)} poo</b><span>${m.toFixed(1)}x${c.streak?' streak bonus'+(m>=3?' (max)':''):''}</span></div>
-  ${c.streak?`<button class="cfcash" data-cf="cash"${ph==='flip'?' disabled':''}>Cash out ${fmtS(c.pot)} poo</button>`:''}`;
+  <div class="cfnext"><small>Call a side to flip for</small><b>${cfF(nextPot)} poo</b><span>${m.toFixed(1)}x${c.streak?' streak bonus'+(m>=3?' (max)':''):''}</span></div>
+  ${c.streak?`<button class="cfcash" data-cf="cash"${ph==='flip'?' disabled':''}>Cash out ${cfF(c.pot)} poo</button>`:''}`;
  }else if(ph==='lost'){
   body=`${coinHTML}<p class="cfmsg lose">Lost! The Cow Charity thanks you for your generous donation.</p><div class="cfcall"><button class="go" data-cf="again">Donate more</button><button data-cf="close">Walk away</button></div>`;
  }else if(ph==='cashed'){
   body=`${coinHTML}<p class="cfmsg win">Cashed out! Your poo has been banked.</p><div class="cfcall"><button class="go" data-cf="again">Play again</button><button data-cf="close">Done</button></div>`;
  }
- m.innerHTML=`<div class="cfbox ${ph==='lost'?'bad':''}"><div class="cflights"><span></span><span></span><span></span><span></span><span></span></div><header><h2>Coin Flip Streak</h2><button class="x" data-cf="close" aria-label="Close"${cfBusy?' disabled':''}>✕</button></header><div class="cfbal">Poo <b id="cfbal">${fmtS(S.poo)}</b></div><div class="cfbody">${body}</div><div class="cfpile" id="cfpile">${cfPileHTML(cfPile)}</div></div>`;
+ m.innerHTML=`<div class="cfbox ${ph==='lost'?'bad':''}"><div class="cflights"><span></span><span></span><span></span><span></span><span></span></div><header><h2>Coin Flip Streak</h2><button class="x" data-cf="close" aria-label="Close"${cfBusy?' disabled':''}>✕</button></header><div class="cfbal">Poo <b id="cfbal">${cfF(S.poo)}</b></div><div class="cfbody">${body}</div><div class="cfpile" id="cfpile">${cfPileHTML(cfPile)}</div></div>`;
  if(ph==='bet')cfInfo();
 }
 function cfInfo(){
- const i=$('#cfbet'),o=$('#cfinfo'),b=$('#cfstart');if(!i||!o)return;
- const bet=Math.floor(+i.value||0),ok=bet>=CF_MIN&&bet<=Math.floor(S.poo),p=cfP(Math.max(bet,0),S.poo);
- o.innerHTML=`<div><small>Win chance</small><b>${cfPct(p)}</b></div><div><small>Win pays</small><b>1.8x</b></div><div><small>You'd get</small><b>${fmtS(Math.floor(bet*CF_MULT)||0)}</b></div>`;
- b.disabled=!ok;b.textContent=bet<CF_MIN?'Minimum bet is 100 poo':bet>Math.floor(S.poo)?'Not enough poo':'Place bet and start';
+ const i=$('#cfn'),o=$('#cfinfo'),b=$('#cfstart');if(!i||!o)return;
+ const bet=cfBet(),ok=bet>=CF_MIN&&bet<=Math.floor(S.poo),p=cfP(Math.max(bet,0),S.poo);
+ o.innerHTML=`<div><small>Win chance</small><b>${cfPct(p)}</b></div><div><small>Win pays</small><b>1.8x</b></div><div><small>You'd get</small><b>${cfF(Math.floor(bet*CF_MULT)||0)}</b></div>`;
+ b.disabled=!ok;b.textContent=!bet||bet<CF_MIN?'Minimum bet is 100 poo':bet>Math.floor(S.poo)?'Not enough poo':'Place bet and start';
 }
 function cfStart(){
- const bet=Math.floor(+$('#cfbet').value||0);
+ const bet=cfBet();
  if(S.cf||bet<CF_MIN||bet>Math.floor(S.poo))return;
  const p=cfP(bet,S.poo);
  S.poo-=bet;S.cf={bet,p,pot:bet,streak:0};save();top_();sfx('coins');
@@ -96,12 +102,13 @@ document.addEventListener('click',e=>{
  if(a==='coin')cfOpen();
  else if(a==='soon')toast('Locked. The cows are still planning how to take your money.');
  else if(a==='close')cfClose();
- else if(a==='q'){const v=t.dataset.v,w=Math.floor(S.poo),n=v==='min'?CF_MIN:v==='max'?w:Math.floor(w*(+v)/100);$('#cfbet').value=Math.max(0,n);cfInfo()}
+ else if(a==='q'){const v=t.dataset.v,w=Math.floor(S.poo),amt=v==='min'?CF_MIN:v==='max'?w:w*(+v)/100,d=cfSplit(amt);$('#cfn').value=d.n;$('#cfu').value=d.i;cfInfo()}
  else if(a==='start')cfStart();
  else if(a==='call')cfFlip(t.dataset.v);
  else if(a==='cash')cfCash();
  else if(a==='again'){cfPhase=S.cf?'call':'bet';cfPile=0;cfDraw()}
 });
-document.addEventListener('input',e=>{if(e.target.id==='cfbet')cfInfo()});
+document.addEventListener('input',e=>{if(e.target.id==='cfn'){e.target.value=e.target.value.replace(/\D/g,'').slice(0,3);cfInfo()}});
+document.addEventListener('change',e=>{if(e.target.id==='cfu')cfInfo()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cfEl()&&!cfEl().hidden)cfClose()});
-setInterval(()=>{const m=cfEl();if(!m||m.hidden)return;const b=$('#cfbal');if(b)b.textContent=fmtS(S.poo);if(cfPhase==='bet')cfInfo()},500);
+setInterval(()=>{const m=cfEl();if(!m||m.hidden)return;const b=$('#cfbal');if(b)b.textContent=cfF(S.poo);if(cfPhase==='bet')cfInfo()},500);
