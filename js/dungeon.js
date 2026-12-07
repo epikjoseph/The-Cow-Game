@@ -157,7 +157,8 @@ const Dg={
     const allowed=t=>t==='fight'||(t==='elite'&&pos>=4)||(t==='event'&&pos>=2)||(t==='rest'&&pos>=3);
     const pool=Object.keys(NODE_W).filter(allowed),n=want,types=[];
     while(types.length<n){
-      const left=pool.filter(t=>t==='fight'||!types.includes(t));   // fights can show twice (different enemies), so a rest or event is no longer forced into every 3-path floorlet x=r()*left.reduce((a,t)=>a+NODE_W[t],0),pick=left[left.length-1];
+      const left=pool.filter(t=>t==='fight'||!types.includes(t));   /* fights can show twice (different enemies), so a rest or event is no longer forced into every 3-path floor */
+      let x=r()*left.reduce((a,t)=>a+NODE_W[t],0),pick=left[left.length-1];
       for(const t of left){x-=NODE_W[t];if(x<0){pick=t;break}}
       types.push(pick);
     }
