@@ -107,9 +107,9 @@ function dgPracticeHTML(){
 
 /* ---------- the run ---------- */
 function dgSquadStatus(run){
-  return `<div class="dgsq">${run.squad.map(c=>{const mx=dgHpMax(c);return `<div class="dgsqc"><div class="dgart">${art(BY[c.id])}</div><b>${dgNm(c.id)}</b>
+  return `<div class="dgsq">${run.squad.map(c=>{const mx=dgHpMax(c),lv=c.hpf<.35?' low':c.hpf<.65?' mid':'';const tags=[`Ability Lv ${c.abUp+1}`,c.hpB?`+${c.hpB*20}% HP`:'',c.atkB?`+${c.atkB*15}% ATK`:'',c.cur?'Cursed':''].filter(Boolean);return `<div class="dgsqc${lv}"><div class="dgart">${art(BY[c.id])}</div><b>${dgNm(c.id)}</b>
   <div class="hpb"><i style="width:${c.hpf*100}%"></i><span>${Math.ceil(c.hpf*mx)} / ${mx}</span></div>
-  <small>Ability Lv ${c.abUp+1}${c.hpB?` · +${c.hpB*20}% HP`:''}${c.atkB?` · +${c.atkB*15}% ATK`:''}${c.cur?' · cursed':''}</small></div>`}).join('')}</div>`;
+  <div class="dgtags">${tags.map((t,i)=>`<span class="${t==='Cursed'?'cur':i?'up':''}">${t}</span>`).join('')}</div></div>`}).join('')}</div>`;
 }
 function dgHud(run){
   const trail=run.trail.slice(-14).map(t=>`<span title="${NODE[t].name}">${NODE[t].emoji}</span>`).join('');
