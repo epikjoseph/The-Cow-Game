@@ -3,7 +3,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const root=path.join(__dirname,'..');
 const src=['data.js','cowdata.js','combat.js','enemies.js','dungeon.js'].map(f=>fs.readFileSync(path.join(root,'js',f),'utf8')).join('\n;\n');
-const G=vm.runInNewContext(src+'\n;({COWS,BY,R,Dg,RELICS,RELIC_ORDER,DG_TUNE,NODE,EVENTS,BOSS_COW,cdata,mulberry32,FIGHT,Battle,fight,encounter,ABILITY,ROLE,combatStats,isBossFloor,bossOf})');
+const G=vm.runInNewContext(src+'\n;({COWS,BY,R,Dg,RELICS,RELIC_ORDER,DG_TUNE,NODE,EVENTS,BOSS_COW,cdata,mulberry32,FIGHT,Battle,fight,encounter,ABILITY,ROLE,combatStats,isBossFloor,bossOf,actSpan,actOf,bossFloorFrom,floorBudget})');
 const {Dg,RELICS,DG_TUNE,mulberry32}=G;
 const avgHp=run=>run.squad.reduce((a,c)=>a+c.hpf,0)/run.squad.length;
 /* the bot: a sensible but not clever player */

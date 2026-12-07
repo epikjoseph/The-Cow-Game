@@ -21,7 +21,7 @@ const dgChips=id=>{const d=cdata(id);return `<span class="dgchip">${ROLE[d.role]
 const dgNm=id=>BY[id].name.replace(' cow','');
 const dgNow=()=>Date.now();
 const dgToday=()=>day(Date.now());
-const dgActName=f=>f>24?'Endless '+ACT_NAME[2]:ACT_NAME[actOf(f)];
+const dgActName=f=>f>100?'Endless '+ACT_NAME[2]:ACT_NAME[actOf(f)];
 const dgHpMax=c=>Math.round(combatStats(c.id,c.lv,c.star).hp*Math.max(.3,(1+.2*c.hpB)*(1-.15*c.cur)));
 const dgClock=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
@@ -84,7 +84,7 @@ function dgPracticeHTML(){
   const g=S.dg,sq=dgSquad(),en=dgEnemies();
   return `<details class="panel dgprac" data-dgp="p" ${dgPracOpen==='p'?'open':''}><summary><b>Practice arena</b> <span class="mute">free fights, no rewards</span></summary>
   <p class="mute">Try your squad against any floor. Use the squad above. Nothing is spent and nothing is earned.</p>
-  <div class="row"><b class="grow">Floor ${g.floor} · ${dgActName(g.floor)}${g.floor>24?' (+12% per floor)':''}</b>${dbtn('dgfloor','−10','-10','',g.floor<=10)}${dbtn('dgfloor','−1','-1','',g.floor<=1)}${dbtn('dgfloor','+1','1','',g.floor>=99)}${dbtn('dgfloor','+10','10','',g.floor>=90)}</div>
+  <div class="row"><b class="grow">Floor ${g.floor} · ${dgActName(g.floor)}${g.floor>100?' (+3% per floor)':''}</b>${dbtn('dgfloor','−10','-10','',g.floor<=10)}${dbtn('dgfloor','−1','-1','',g.floor<=1)}${dbtn('dgfloor','+1','1','',g.floor>=120)}${dbtn('dgfloor','+10','10','',g.floor>=111)}</div>
   <div class="row" style="margin-top:8px">${DG_KINDS.map(([k,n])=>dbtn('dgkind',n,k,g.kind===k?'go':'')).join('')}${dbtn('dgseed','Reroll enemies')}</div>
   <div class="dgfoes">${en.map(dgEnemyCard).join('')}</div>
   <div class="row" style="margin-top:12px">${dbtn('dgstart','Start practice fight','','go',!sq.length)}${sq.length?'':'<span class="mute">Add at least one cow first.</span>'}</div></details>`;
@@ -102,7 +102,7 @@ function dgHud(run){
   ${dgRetire?`<b>End the run here?</b>${dbtn('dgretire2','Yes, end it','','go')}${dbtn('dgcancel','Keep going')}`:dbtn('dgretire','End run')}</div>
   ${trail?`<div class="dgtrail" aria-label="Path so far">${trail}<span class="dgnow">▶</span></div>`:''}
   ${dgSquadStatus(run)}
-  ${run.relics.length?`<details class="dgrelwrap" data-dgp="r" ${dgPracOpen==='r'?'open':''}><summary>Relics (${run.relics.length})</summary><div class="dgrelgrid">${run.relics.map(id=>`<div class="dgrelc"><b>${RELICS[id].emoji} ${RELICS[id].name}</b><small>${RELICS[id].text}</small></div>`).join('')}</div></details>`:'<p class="mute" style="margin:6px 0 0">No relics yet. Elites and bosses always drop one.</p>'}</div>`;
+  ${run.relics.length?`<details class="dgrelwrap" data-dgp="r" ${dgPracOpen==='r'?'open':''}><summary>Relics (${run.relics.length})</summary><div class="dgrelgrid">${run.relics.map(id=>`<div class="dgrelc"><b>${RELICS[id].emoji} ${RELICS[id].name}</b><small>${RELICS[id].text}</small></div>`).join('')}</div></details>`:'<p class="mute" style="margin:6px 0 0">No relics yet. Elites and bosses always drop one; plain fights almost never do.</p>'}</div>`;
 }
 function dgMapHTML(run){
   return `<h2>Choose your path</h2><div class="dgnodes">${run.nodes.map((n,i)=>{
@@ -121,7 +121,7 @@ function dgPickHTML(run){
   return `<div class="panel"><h2 style="margin:0">Choose a relic</h2><p class="mute">${from} A relic lasts for the rest of the run. Pick one of three.</p></div>
   <div class="dgnodes">${run.pick.opts.map((id,i)=>{const R_=RELICS[id],fits=R_.fits&&R_.fits(run.squad);return `<div class="panel dgnode relic"><div class="row"><span class="dgn-em">${R_.emoji}</span><div class="grow"><h3>${R_.name}</h3>${fits?'<span class="dgchip boss">Fits your squad</span>':''}</div></div><p>${R_.text}</p><div class="row">${dbtn('dgchoose','Take it',i,'go')}</div></div>`}).join('')}</div>`;
 }
-const DG_SHOPITEM={heal:['🌾','Fresh Hay','Heals every cow for 40% of its max HP.'],feed:['🥕','Hearty Feed','One cow gets +20% max HP for the rest of the run (up to 5 times).'],horns:['🪓','Sharpened Horns','One cow gets +15% ATK for the rest of the run (up to 5 times).'],train:['📘','Training Day','One cow\'s ability gets +1 level: +15% effect and 8% shorter cooldown (up to level 4).']};
+const DG_SHOPITEM={heal:['🌾','Fresh Hay',`Heals every cow for ${Math.round(DG_TUNE.shopHeal*100)}% of its max HP.`],feed:['🥕','Hearty Feed','One cow gets +20% max HP for the rest of the run (up to 5 times).'],horns:['🪓','Sharpened Horns','One cow gets +15% ATK for the rest of the run (up to 5 times).'],train:['📘','Training Day','One cow\'s ability gets +1 level: +15% effect and 8% shorter cooldown (up to level 4).']};
 function dgShopHTML(run){
   const sh=run.shop;
   return `<div class="panel"><div class="row"><span class="dgn-em">🛒</span><div class="grow"><h2 style="margin:0">Shop</h2><p class="mute" style="margin:2px 0 0">You have <b>${run.clovers}</b> Clovers.${sh.disc<1?` Prices are ${Math.round((1-sh.disc)*100)}% lower thanks to your squad.`:''}</p></div>${dbtn('dgleave','Leave the shop','','go')}</div></div>
@@ -140,7 +140,7 @@ function dgEventHTML(run){
   const e=Dg.eventOf(run),ev=run.event;
   return `<div class="panel dgnode event"><div class="row"><span class="dgn-em">${e.emoji}</span><div class="grow"><h2 style="margin:0">${e.name}</h2></div><span class="dgclv">🍀 <b>${run.clovers}</b></span></div><p>${e.text}</p>
   ${ev.done?`<div class="dgresult"><p><b>${ev.msg}</b></p>${dbtn('dgleave',run.pick?'See the offer':'Continue','','go')}</div>`
-   :`<div class="dgopts">${e.opts.map((o,i)=>dbtn('dgevent',o.label+(o.need?` <small>(${o.need} Clovers)</small>`:''),i,'',!!o.need&&run.clovers<o.need)).join('')}</div>`}</div>`;
+   :`<div class="dgopts">${e.opts.map((o,i)=>dbtn('dgevent',Dg.val(o.label,run)+(o.need&&typeof o.label!=='function'?` <small>(${Dg.val(o.need,run)} Clovers)</small>`:''),i,'',!!o.need&&run.clovers<Dg.val(o.need,run))).join('')}</div>`}</div>`;
 }
 function dgRunHTML(){
   const run=S.dg.run;let body='';
@@ -317,8 +317,8 @@ function dgClick(e){
   if(a==='dgpick'){const sq=dgSquad(),i=sq.indexOf(x);if(i>=0)sq.splice(i,1);else if(sq.length<3)sq.push(x)}
   if(a==='dgbest')g.squad=best().slice(0,3);
   if(a==='dgclear')g.squad=[];
-  if(a==='dgfloor')g.floor=Math.max(1,Math.min(99,g.floor+(+x)));
-  if(a==='dgkind'){g.kind=x;if(x==='boss')g.floor=Math.ceil(g.floor/8)*8}
+  if(a==='dgfloor')g.floor=Math.max(1,Math.min(120,g.floor+(+x)));
+  if(a==='dgkind'){g.kind=x;if(x==='boss')g.floor=bossFloorFrom(g.floor)}
   if(a==='dgseed')dgNewSeed();
   if(a==='dgstart'){dgPracOpen='p';dgStart()}
   if(a==='dgagain')dgStart(dgB?dgB.seed:undefined);

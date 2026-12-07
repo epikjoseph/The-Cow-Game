@@ -12,11 +12,12 @@
 
 const DG_TUNE={
   hayMax:5, hayEvery:20*60*1000,            // Hay: 5 max, +1 every 20 minutes
-  graze:.12, downHp:.15,                     // after a won fight living cows heal 12%; a cow that fainted gets back up at 15%
-  cloverBase:5, cloverPerFloor:.6, eliteMult:1.8, bossMult:2.2, relicChance:.12,
-  restHeal:.4, bossHeal:.25, abMax:3,
-  berryBase:3, berryPer:1/8, dailyMult:1.5,  // berries at the end of a run = depth x (3 + depth/8), x1.5 for the daily run
-  relicPrice:45, relicPerFloor:2, healPrice:14, healPerFloor:.7, boostPrice:24, boostPerFloor:1, trainMult:1.8, boostMax:5,
+  graze:.05, downHp:.15,                     // after a won fight living cows heal 5%; a cow that fainted gets back up at 15%
+  cloverBase:5, cloverPerFloor:.6, eliteMult:1.8, bossMult:2.2, relicChance:.03,   // relicChance = plain fights that drop a relic (elites and bosses always do)
+  eliteEvery:10,                             // a guaranteed Elite path shows up every 10th floor of an act (on top of the odd random one)
+  restHeal:.3, bossHeal:.15, shopHeal:.3, abMax:3,
+  berryBase:3, berryPer:1/25, dailyMult:1.5, // berries at the end of a run = depth x (3 + depth/25), x1.5 for the daily run
+  relicPrice:100, relicPerFloor:3, healPrice:28, healPerFloor:1, boostPrice:24, boostPerFloor:1, trainMult:1.8, boostMax:5,
   nonEuclid:.15, emeraldDisc:.9
 };
 
@@ -29,25 +30,25 @@ const RELICS={
   'midas-touch':{name:'Midas Touch',emoji:'💰',unlock:0,text:'Cows with the Midas effect earn double Clovers.',fits:s=>s.some(c=>(c.fx||[]).includes('midas'))},
   'overclocked-udder':{name:'Overclocked Udder',emoji:'🥛',unlock:0,text:'Ability cooldowns are 25% shorter, but basic attacks are 15% weaker.'},
   'lucky-clover':{name:'Lucky Clover',emoji:'🍀',unlock:0,text:'Every shop offers one extra relic.'},
-  'stampede-boots':{name:'Stampede Boots',emoji:'🥾',unlock:8,text:'Every 4th basic attack a cow makes is a free Stampede instead.'},
-  'ghost-pepper':{name:'Ghost Pepper',emoji:'🌶️',unlock:8,text:'Burn also spreads to the enemies next to the one you set alight.',fits:s=>s.some(c=>['fire','cycle'].includes(cdata(c.id).el))},
-  'steam-engine':{name:'Steam Engine',emoji:'🚂',unlock:16,text:'When Fire hits a Chilled enemy, the Steam stun hits the whole enemy row.',fits:s=>s.some(c=>cdata(c.id).el==='fire')&&s.some(c=>cdata(c.id).el==='ice')},
-  'cursed-cowbell':{name:'Cursed Cowbell',emoji:'🔔',unlock:16,text:'All damage your cows deal is +30%, but all healing they receive is halved.'},
-  'glass-crown':{name:'Glass Cannon Crown',emoji:'👑',unlock:24,text:'Your cows get +50% ATK but −30% max HP.'},
-  'second-wind':{name:'Second Wind',emoji:'💨',unlock:24,text:'Once per run, a cow that faints gets back up at 30% HP.'}
+  'stampede-boots':{name:'Stampede Boots',emoji:'🥾',unlock:10,text:'Every 4th basic attack a cow makes is a free Stampede instead.'},
+  'ghost-pepper':{name:'Ghost Pepper',emoji:'🌶️',unlock:10,text:'Burn also spreads to the enemies next to the one you set alight.',fits:s=>s.some(c=>['fire','cycle'].includes(cdata(c.id).el))},
+  'steam-engine':{name:'Steam Engine',emoji:'🚂',unlock:30,text:'When Fire hits a Chilled enemy, the Steam stun hits the whole enemy row.',fits:s=>s.some(c=>cdata(c.id).el==='fire')&&s.some(c=>cdata(c.id).el==='ice')},
+  'cursed-cowbell':{name:'Cursed Cowbell',emoji:'🔔',unlock:30,text:'All damage your cows deal is +30%, but all healing they receive is halved.'},
+  'glass-crown':{name:'Glass Cannon Crown',emoji:'👑',unlock:60,text:'Your cows get +50% ATK but −30% max HP.'},
+  'second-wind':{name:'Second Wind',emoji:'💨',unlock:60,text:'Once per run, a cow that faints gets back up at 30% HP.'}
 };
 const RELIC_ORDER=Object.keys(RELICS);
 
 /* ---------- nodes ---------- */
 const NODE={
-  fight:{name:'Fight',emoji:'⚔️',text:'Enemies stand in your way. Win for Clovers and a small chance at a relic.'},
+  fight:{name:'Fight',emoji:'⚔️',text:'Enemies stand in your way. Win for Clovers and a very small chance at a relic.'},
   elite:{name:'Elite',emoji:'💀',text:'A tougher fight. Win and you always get to pick a relic.'},
   shop:{name:'Shop',emoji:'🛒',text:'Spend Clovers on relics, healing or a boost for one cow.'},
   rest:{name:'Rest',emoji:'🏕️',text:'Heal your herd, or train one cow\'s ability for the rest of the run.'},
   event:{name:'Event',emoji:'❓',text:'Something strange on the path. A risk, a reward, or both.'},
   boss:{name:'Boss',emoji:'👑',text:'The boss of this part of the farm. Win and you pick a relic.'}
 };
-const NODE_W={fight:5,elite:1.6,shop:1.4,rest:1.6,event:1.6};
+const NODE_W={fight:5,elite:.15,shop:1.4,rest:.9,event:1.6};   // elites are mostly the scheduled ones (DG_TUNE.eliteEvery); heals (rest nodes) are rarer than they were
 /* the three act bosses give a first-time reward: an Epic pull ticket and a cow only the Dungeon hands out */
 const BOSS_COW={mudlord:'hollow-mudlord',thistle:'thistle-queen',gruber:'prize-heifer'};
 const BOSS_NAME={mudlord:'Hollow Mudlord',thistle:'Thistle Queen',gruber:'Old Man Gruber'};
@@ -55,13 +56,20 @@ const BOSS_NAME={mudlord:'Hollow Mudlord',thistle:'Thistle Queen',gruber:'Old Ma
 /* ---------- events (milestone 4) ----------
    go(x) gets x = {run, rng, dg, hurt(p), heal(p), cow(), relicOffer()} and returns the message to show.
    An option with need: N is disabled below N Clovers. The rng is seeded from the node and the option, so reloading never rerolls an outcome. */
+/* Event amounts scale with the floor, so a flat "15 Clovers" is not pocket change on floor 70. dgSc(run, n) = n as it is worth on floor 1, grown at the same rate as a fight's Clover payout.
+   An option's label and need, and an event's min, may be a plain value or a function of the run, so the screen can show the real amount. */
+const dgSc=(run,n)=>Math.max(1,Math.round(n*(DG_TUNE.cloverBase+DG_TUNE.cloverPerFloor*run.floor)/(DG_TUNE.cloverBase+DG_TUNE.cloverPerFloor)));
+const dgBet=(run,p)=>Math.max(1,Math.round(run.clovers*p));      // the Goat's stakes are shares of what you are carrying
+const dgWell=run=>dgSc(run,15);
+const dgGoat=p=>x=>{const n=dgBet(x.run,p);return x.rng()<.5?(x.run.clovers+=n,`The goat groans. You win ${n} Clovers.`):(x.run.clovers-=n,`The beans say no. You lose ${n} Clovers.`)};
 const EVENTS=[
- {id:'goat',min:10,name:'Gambling Goat',emoji:'🐐',text:'A goat in a tiny waistcoat rattles a cup of beans. "Double or nothing, friend?"',opts:[
-  {label:'Bet 10 Clovers',need:10,go:x=>x.rng()<.5?(x.run.clovers+=20,'The goat groans. You win 20 Clovers.'):(x.run.clovers-=10,'The beans say no. You lose 10 Clovers.')},
-  {label:'Bet everything',need:20,go:x=>{const n=x.run.clovers;return x.rng()<.5?(x.run.clovers+=n,`Jackpot! Your ${n} Clovers become ${n*2}.`):(x.run.clovers=0,`The goat grins. All ${n} Clovers are gone.`)}},
+ {id:'goat',min:run=>dgSc(run,10),name:'Gambling Goat',emoji:'🐐',text:'A goat in a tiny waistcoat rattles a cup of beans. "Double or nothing, friend? Name your stake."',opts:[
+  {label:run=>`Bet a quarter (${dgBet(run,.25)} Clovers)`,need:run=>dgBet(run,.25),go:dgGoat(.25)},
+  {label:run=>`Bet half (${dgBet(run,.5)} Clovers)`,need:run=>dgBet(run,.5),go:dgGoat(.5)},
+  {label:run=>`Bet everything (${run.clovers} Clovers)`,risky:1,need:1,go:x=>{const n=x.run.clovers;return x.rng()<.5?(x.run.clovers+=n,`Jackpot! Your ${n} Clovers become ${n*2}.`):(x.run.clovers=0,`The goat grins. All ${n} Clovers are gone.`)}},
   {label:'Walk away',go:()=>'You tip your hat and leave. The goat shrugs.'}]},
  {id:'trough',name:'Cursed Trough',emoji:'🪵',text:'The water in this trough glows faintly green. It smells like a bad decision.',opts:[
-  {label:'Drink deeply',go:x=>{x.heal(.6);const c=x.cow();c.cur++;return `Everyone feels wonderful, but ${BY[c.id].name.replace(' cow','')} cow feels hollow. Its max HP is 15% lower for the rest of the run.`}},
+  {label:'Drink deeply',go:x=>{x.heal(.5);const c=x.cow();c.cur++;return `Everyone feels wonderful, but ${BY[c.id].name.replace(' cow','')} cow feels hollow. Its max HP is 15% lower for the rest of the run.`}},
   {label:'Leave it',go:()=>'You wisely keep walking.'}]},
  {id:'scarecrow',name:"Scarecrow's Bargain",emoji:'🎃',text:'"Spare a little blood and I will spare you a little luck," it rasps, though it has no mouth.',opts:[
   {label:'Bleed for a relic',go:x=>{x.hurt(.3);x.relicOffer();return 'Your cows lose 30% of their max HP. The scarecrow holds out three trinkets.'}},
@@ -71,14 +79,14 @@ const EVENTS=[
     if(r<.4){c.atkB++;return `${n} cow bellows and bulges. +15% ATK for the rest of the run.`}
     if(r<.65){c.hpB++;return `${n} cow feels sturdy. +20% max HP for the rest of the run.`}
     if(r<.85){x.hurt(.2);return 'Oh no. Everyone has a stomach ache and loses 20% max HP.'}
-    x.run.clovers+=15;return 'A mushroom turns out to be a bag of 15 Clovers. Lucky.'}},
+    const g=dgSc(x.run,15);x.run.clovers+=g;return `A mushroom turns out to be a bag of ${g} Clovers. Lucky.`}},
   {label:'Walk around it',go:()=>'You walk around the ring. Boring, but safe.'}]},
  {id:'calf',name:'Lost Calf',emoji:'🐮',text:'A tiny calf bawls beside the path. Fox tracks circle it.',opts:[
-  {label:'Carry it home',go:x=>x.rng()<.65?(x.heal(.3),x.run.clovers+=10,'Its mother is grateful. Everyone heals 30% and you get 10 Clovers.'):(x.hurt(.2),'It was a trap! Foxes burst from the grass. Everyone loses 20% max HP.')},
+  {label:'Carry it home',go:x=>x.rng()<.65?(x.heal(.2),x.run.clovers+=dgSc(x.run,10),`Its mother is grateful. Everyone heals 20% and you get ${dgSc(x.run,10)} Clovers.`):(x.hurt(.2),'It was a trap! Foxes burst from the grass. Everyone loses 20% max HP.')},
   {label:'Leave it',go:()=>'You hope it finds its way. It probably will.'}]},
- {id:'well',min:15,name:'Wishing Well',emoji:'⛲',text:'Coins glitter at the bottom. A bucket hangs from a rope.',opts:[
-  {label:'Toss in 15 Clovers',need:15,go:x=>{x.run.clovers-=15;const r=x.rng();
-    if(r<.45){const c=x.run.squad.filter(k=>k.abUp<DG_TUNE.abMax);if(c.length){const k=c[Math.floor(x.rng()*c.length)];k.abUp++;return `The well glows. ${BY[k.id].name.replace(' cow','')} cow's ability is now level ${k.abUp}.`}x.heal(.3);return 'The well glows and heals everyone 30%.'}
+ {id:'well',min:dgWell,name:'Wishing Well',emoji:'⛲',text:'Coins glitter at the bottom. A bucket hangs from a rope.',opts:[
+  {label:run=>`Toss in ${dgWell(run)} Clovers`,need:dgWell,go:x=>{x.run.clovers-=dgWell(x.run);const r=x.rng();
+    if(r<.45){const c=x.run.squad.filter(k=>k.abUp<DG_TUNE.abMax);if(c.length){const k=c[Math.floor(x.rng()*c.length)];k.abUp++;return `The well glows. ${BY[k.id].name.replace(' cow','')} cow's ability is now level ${k.abUp}.`}x.heal(.2);return 'The well glows and heals everyone 20%.'}
     if(r<.75){x.relicOffer();return 'The well hums and offers three relics.'}
     return 'The well stays silent. Your Clovers sink out of sight.'}},
   {label:'Drink from the bucket',go:x=>{const c=x.run.squad.slice().sort((a,b)=>a.hpf-b.hpf)[0];c.hpf=1;return `${BY[c.id].name.replace(' cow','')} cow drinks and is fully healed.`}},
@@ -135,13 +143,15 @@ const Dg={
     run.nodes=Dg.choices(run);dg.run=run;return {run};
   },
 
-  /* ----- the map: every floor offers 2 or 3 paths, the 8th floor of each act is the boss ----- */
+  /* ----- the map: every floor offers 1 to 3 paths. Acts are floors 1-30, 31-60 and 61-100 (then endless acts of 10), the last floor of an act is its boss ----- */
+  /* an event's min or an option's need/label can be a number or a function of the run */
+  val(v,run){return typeof v==='function'?v(run):v},
   choices(run){
-    const f=run.floor,r=Dg.rng(run.seed,'map',f),pos=(f-1)%8+1;
+    const f=run.floor,r=Dg.rng(run.seed,'map',f),sp=actSpan(f),pos=f-sp.start+1,last=sp.end-sp.start+1;
     const mk=(t,i)=>({type:t,seed:Dg.hash(run.seed,'node',f,i)});
     if(isBossFloor(f))return [mk('boss',0)];
     if(pos===1)return [mk('fight',0),mk('fight',1)];                    // the first floor of an act: two fights, different enemies
-    const allowed=t=>t==='fight'||(t==='elite'&&pos>=3)||(t==='shop'&&pos>=4)||(t==='event'&&pos>=2)||(t==='rest'&&pos>=3);
+    const allowed=t=>t==='fight'||(t==='elite'&&pos>=4)||(t==='shop'&&pos>=4)||(t==='event'&&pos>=2)||(t==='rest'&&pos>=3);
     const pool=Object.keys(NODE_W).filter(allowed),n=Math.min(pool.length,pos>=3&&r()<.5?3:2),types=[];
     while(types.length<n){
       const left=pool.filter(t=>!types.includes(t));let x=r()*left.reduce((a,t)=>a+NODE_W[t],0),pick=left[left.length-1];
@@ -149,8 +159,12 @@ const Dg={
       types.push(pick);
     }
     const combat=t=>t==='fight'||t==='elite';
-    if(pos<=6&&!types.some(combat))types[Math.floor(r()*types.length)]='fight';   // there is always something to fight, so Clovers keep coming
-    if(pos===7&&!types.includes('rest')){                                          // the floor before a boss always has a Rest
+    if(pos<=last-2&&!types.some(combat))types[Math.floor(r()*types.length)]='fight';   // there is always something to fight, so Clovers keep coming
+    /* the scheduled Elite: every eliteEvery-th floor of an act one of the paths is an Elite (you can still walk around it) */
+    if(pos%DG_TUNE.eliteEvery===0&&pos<=last-2&&!types.includes('elite')){
+      let i=types.findIndex(t=>t==='event'||t==='shop'||t==='rest');if(i<0)i=types.length-1;types[i]='elite';
+    }
+    if(pos===last-1&&!types.includes('rest')){                                     // the floor before a boss always has a Rest
       let i=types.findIndex(t=>!combat(t));if(i<0)i=types.indexOf('elite');if(i<0)i=types.length-1;types[i]='rest';
     }
     return types.map((t,i)=>mk(t,i));
@@ -164,7 +178,7 @@ const Dg={
     if(node.type==='shop'){run.shop=Dg.shopFor(run,node,dg);run.stage='shop'}
     else if(node.type==='rest')run.stage='rest';
     else if(node.type==='event'){
-      const r=Dg.rng(run.seed,'event',run.floor);const can=e=>!e.min||run.clovers>=e.min;      // no point meeting the Goat or the Well with empty pockets
+      const r=Dg.rng(run.seed,'event',run.floor);const can=e=>!e.min||run.clovers>=Dg.val(e.min,run);      // no point meeting the Goat or the Well with empty pockets
       let pool=EVENTS.filter(e=>can(e)&&!run.seen.includes(e.id));if(!pool.length){run.seen=run.seen.filter(id=>!can(EVENTS.find(e=>e.id===id)));pool=EVENTS.filter(can)}
       const e=pool[Math.floor(r()*pool.length)];run.seen.push(e.id);run.event={id:e.id,done:false,msg:''};run.stage='event';
     }else run.stage='fight';
@@ -197,7 +211,7 @@ const Dg={
     sum.clovers=Dg.clovers(run,kind)+b.clovers;run.clovers+=sum.clovers;run.stats.clovers+=sum.clovers;
     if(kind==='boss'){const id=bossOf(run.floor);if(!run.bosses.includes(id))run.bosses.push(id);sum.boss=id}
     const r=Dg.rng(run.seed,'reward',run.floor);
-    if(kind==='elite'||kind==='boss'||r()<DG_TUNE.relicChance){const o=Dg.offer(run,dg,kind,r);sum.relicOffer=o===true;if(o==='clovers')sum.fallback=20}
+    if(kind==='elite'||kind==='boss'||r()<DG_TUNE.relicChance){const o=Dg.offer(run,dg,kind,r);sum.relicOffer=o===true;if(o==='clovers')sum.fallback=dgSc(run,20)}
     if(run.pick)run.stage='pick';else Dg.advance(run);
     return sum;
   },
@@ -212,7 +226,7 @@ const Dg={
   /* sets run.pick and returns true; if every relic is already owned you get 20 Clovers instead and this returns 'clovers' */
   offer(run,dg,from,r){
     const opts=Dg.offerList(run,dg,3,r);
-    if(!opts.length){run.clovers+=20;return 'clovers'}
+    if(!opts.length){run.clovers+=dgSc(run,20);return 'clovers'}
     run.pick={opts,from};return true;
   },
   choose(run,i){
@@ -228,7 +242,7 @@ const Dg={
   },
   shopFor(run,node,dg){
     const r=Dg.rng(run.seed,'shop',run.floor),d=Dg.discount(run),f=run.floor,T=DG_TUNE,P=base=>Math.max(1,Math.ceil(base*d));
-    const items=Dg.offerList(run,dg,2+(run.relics.includes('lucky-clover')?1:0),r).map(id=>({k:'relic',id,price:P(T.relicPrice+T.relicPerFloor*f),sold:false}));
+    const items=Dg.offerList(run,dg,1+(run.relics.includes('lucky-clover')?1:0),r).map(id=>({k:'relic',id,price:P(T.relicPrice+T.relicPerFloor*f),sold:false}));
     items.push({k:'heal',price:P(T.healPrice+T.healPerFloor*f),sold:false});
     items.push({k:'feed',price:P(T.boostPrice+T.boostPerFloor*f),sold:false});
     items.push({k:'horns',price:P(T.boostPrice+T.boostPerFloor*f),sold:false});
@@ -244,7 +258,7 @@ const Dg={
     if(it.k==='relic'&&run.relics.includes(it.id))return false;
     run.clovers-=it.price;it.sold=true;
     if(it.k==='relic'){run.relics.push(it.id);run.stats.relics++}
-    if(it.k==='heal')Dg.healAll(run,.4);
+    if(it.k==='heal')Dg.healAll(run,DG_TUNE.shopHeal);
     if(it.k==='feed')run.squad[target].hpB++;
     if(it.k==='horns')run.squad[target].atkB++;
     if(it.k==='train')run.squad[target].abUp++;
@@ -264,11 +278,11 @@ const Dg={
   eventOf(run){return run.event&&EVENTS.find(e=>e.id===run.event.id)},
   eventPick(run,i,dg){
     const e=Dg.eventOf(run),o=e&&e.opts[i];if(run.stage!=='event'||!o||run.event.done)return false;
-    if(o.need&&run.clovers<o.need)return false;
+    if(o.need&&run.clovers<Dg.val(o.need,run))return false;
     const rng=Dg.rng(run.seed,'event',run.floor,i);
     const x={run,rng,dg,hurt:p=>Dg.hurtAll(run,p),heal:p=>Dg.healAll(run,p),cow:()=>run.squad[Math.floor(rng()*run.squad.length)],
       relicOffer:()=>{const v=Dg.offer(run,dg,'event',rng);if(v==='clovers')x.fell=1;return v}};
-    run.event.msg=o.go(x)+(x.fell?' You already own every relic, so you get 20 Clovers instead.':'');run.event.done=true;return true;
+    run.event.msg=o.go(x)+(x.fell?` You already own every relic, so you get ${dgSc(run,20)} Clovers instead.`:'');run.event.done=true;return true;
   },
   /* leave an event, a shop or a finished event: goes to a relic pick first if one is waiting */
   leave(run){

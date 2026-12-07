@@ -1,7 +1,7 @@
 /* Tests for the Dungeon run logic and the relic hooks in the engine. Run from the project root:  node tools/test-dungeon.js
    Plays real fights with the real engine; no browser needed. Exit code 1 if anything fails. */
 const {G,botRun,freshDg,newStats}=require('./runbot');
-const {COWS,BY,R,Dg,RELICS,RELIC_ORDER,DG_TUNE,EVENTS,BOSS_COW,cdata,mulberry32,Battle,fight,encounter,ABILITY,combatStats,isBossFloor,bossOf}=G;
+const {COWS,BY,R,Dg,RELICS,RELIC_ORDER,DG_TUNE,EVENTS,BOSS_COW,cdata,mulberry32,Battle,fight,encounter,ABILITY,combatStats,isBossFloor,bossOf,actSpan,actOf,bossFloorFrom,floorBudget}=G;
 let pass=0,fails=[];
 const ok=(c,m)=>{if(c)pass++;else{fails.push(m);console.log('  FAIL  '+m)}};
 const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m+` (got ${JSON.stringify(a)}, wanted ${JSON.stringify(b)})`);
@@ -47,27 +47,34 @@ sec('The daily run');
 
 sec('Map generation');
 {let bad=0,seen={},sizes={2:0,3:0};
- for(let seed=1;seed<=300;seed++)for(let f=1;f<=64;f++){
-  const ch=Dg.choices({seed,floor:f}),pos=(f-1)%8+1,types=ch.map(c=>c.type);
+ for(let seed=1;seed<=100;seed++)for(let f=1;f<=130;f++){
+  const ch=Dg.choices({seed,floor:f}),sp=actSpan(f),pos=f-sp.start+1,last=sp.end-sp.start+1,types=ch.map(c=>c.type);
   const fail=m=>{bad++;if(bad<6)console.log('   map problem: '+m+' seed '+seed+' floor '+f+' '+types)};
-  if(pos===8){if(types.length!==1||types[0]!=='boss')fail('boss floor must be a single boss');continue}
+  if(pos===last){if(!isBossFloor(f)||types.length!==1||types[0]!=='boss')fail('boss floor must be a single boss');continue}
   if(types.includes('boss'))fail('boss outside a boss floor');
   if(types.length<2||types.length>3)fail('need 2 or 3 paths');sizes[types.length]=(sizes[types.length]||0)+1;
   if(pos===1){if(!(types.length===2&&types.every(t=>t==='fight')))fail('first floor of an act is two fights')}
   else if(new Set(types).size!==types.length)fail('duplicate path types');
   if(pos<3&&types.some(t=>t==='elite'||t==='rest'))fail('elite or rest too early');
+  if(pos<4&&types.includes('elite'))fail('an elite before floor 4 of an act');
   if(pos<4&&types.includes('shop'))fail('a shop before you can afford anything');
-  if(pos<=6&&!types.some(t=>t==='fight'||t==='elite'))fail('no fight to take');
-  if(pos===7&&!types.includes('rest'))fail('no rest before the boss');
+  if(pos<=last-2&&!types.some(t=>t==='fight'||t==='elite'))fail('no fight to take');
+  if(pos===last-1&&!types.includes('rest'))fail('no rest before the boss');
+  if(pos%DG_TUNE.eliteEvery===0&&pos<=last-2&&!types.includes('elite'))fail('the scheduled elite is missing');
   if(new Set(ch.map(c=>c.seed)).size!==ch.length)fail('two paths share a seed');
   for(const t of types)seen[t]=(seen[t]||0)+1;
  }
- ok(bad===0,'map rules hold on 19,200 floors ('+bad+' problems)');ok(Object.keys(seen).length===5,'every path type shows up: '+JSON.stringify(seen));
+ ok(bad===0,'map rules hold on 13,000 floors ('+bad+' problems)');ok(Object.keys(seen).length===5,'every path type shows up: '+JSON.stringify(seen));
  eq(Dg.choices({seed:5,floor:11}),Dg.choices({seed:5,floor:11}),'a floor always generates the same paths');
  ok(JSON.stringify(Dg.choices({seed:5,floor:11}))!==JSON.stringify(Dg.choices({seed:6,floor:11})),'a different seed gives different paths');
- eq([8,16,24,32,40,48].map(bossOf),['mudlord','thistle','gruber','mudlord','thistle','gruber'],'bosses cycle in the endless part');
+ eq([30,60,100,110,120,130].map(bossOf),['mudlord','thistle','gruber','mudlord','thistle','gruber'],'bosses cycle in the endless part');
+ eq([1,29,30,31,59,60,61,99,100,101,109,110,111].map(f=>actOf(f)<3&&f<=100?actOf(f):-1),[0,0,0,1,1,1,2,2,2,-1,-1,-1,-1],'acts are 1-30, 31-60 and 61-100');
+ eq([29,30,31,59,60,61,99,100,101,109,110].map(isBossFloor),[false,true,false,false,true,false,false,true,false,false,true],'bosses stand on 30, 60, 100, then every 10');
+ eq([1,30,31,60,61,100,101,111].map(bossFloorFrom),[30,30,60,60,100,100,110,120],'the practice arena snaps to the next boss floor');
+ {const c=[];for(let seed=1;seed<=100;seed++)c.push(...Dg.choices({seed,floor:10}).map(x=>x.type));ok(Dg.choices({seed:1,floor:10}).some(x=>x.type==='elite')&&c.filter(t=>t==='elite').length>=100,'floor 10 of an act always offers an Elite path');
+  let el=0,n=0;for(let seed=1;seed<=200;seed++)for(let f=2;f<=29;f++){if(f%10===0)continue;for(const x of Dg.choices({seed,floor:f})){n++;if(x.type==='elite')el++}}ok(el/n<.04,'unscheduled elites are rare ('+(el/n*100).toFixed(1)+'% of paths)')}
  const en=Dg.enemiesFor({type:'fight',seed:99},5);eq(en.map(e=>e.name),Dg.enemiesFor({type:'fight',seed:99},5).map(e=>e.name),'a node always has the same enemies');
- ok(Dg.enemiesFor({type:'boss',seed:1},8).some(e=>e.boss&&e.passive==='diamond'),'the Mudlord has Mud Armor');
+ ok(Dg.enemiesFor({type:'boss',seed:1},30).some(e=>e.boss&&e.passive==='diamond'),'the Mudlord has Mud Armor');
 }
 
 sec('A run, start to finish');
@@ -118,9 +125,9 @@ sec('Saving: a run survives the save file at every step');
 sec('Payout at the end of a run (milestone 5)');
 {const mk=(depth,daily=false,bosses=[])=>{const dg=freshDg(),cows=cowsOf(['red']);const r=Dg.start(dg,cows,['red'],3,daily,1e9,'d').run;r.floor=depth+1;r.bosses=bosses.slice();return {dg,r}};
  let {dg,r}=mk(0);let rec=Dg.end(dg,r,'d');eq([rec.berries,rec.tickets,rec.bells,rec.newBest],[0,0,0,false],'depth 0 pays nothing and is no record');ok(dg.run===null&&dg.recap===rec&&dg.runs===1,'the run is closed and recorded');
- ({dg,r}=mk(8));rec=Dg.end(dg,r,'d');eq(rec.berries,Math.round(8*(3+1)),'depth 8 pays 8 x (3 + 8/8) = 32 berries');ok(rec.newBest&&dg.best===8,'a new record is saved');
- eq(rec.unlocked,['stampede-boots','ghost-pepper'],'reaching depth 8 unlocks two relics');ok(dg.relics.includes('stampede-boots'),'... and they are in the pool');
- ({dg,r}=mk(8,true));rec=Dg.end(dg,r,'d');eq(rec.berries,48,'the daily run pays x1.5');ok(dg.dailyLast&&dg.dailyLast.depth===8,'the daily result is remembered');
+ ({dg,r}=mk(10));rec=Dg.end(dg,r,'d');eq(rec.berries,34,'depth 10 pays 10 x (3 + 10/25) = 34 berries');ok(rec.newBest&&dg.best===10,'a new record is saved');
+ eq(rec.unlocked,['stampede-boots','ghost-pepper'],'reaching depth 10 unlocks two relics');ok(dg.relics.includes('stampede-boots'),'... and they are in the pool');
+ ({dg,r}=mk(10,true));rec=Dg.end(dg,r,'d');eq(rec.berries,51,'the daily run pays x1.5');ok(dg.dailyLast&&dg.dailyLast.depth===10,'the daily result is remembered');
  ({dg,r}=mk(23));rec=Dg.end(dg,r,'d');eq(rec.bells,2,'depth 23 earns 2 Golden Cowbells (10 and 20)');
  ({dg,r}=mk(23));dg.best=23;dg.bellPaid=2;rec=Dg.end(dg,r,'d');eq([rec.bells,rec.newBest],[0,false],'no record, no cowbells');
  ({dg,r}=mk(31));dg.best=23;dg.bellPaid=2;rec=Dg.end(dg,r,'d');eq(rec.bells,1,'beating 23 with 31 adds only the 30 cowbell');
@@ -129,12 +136,12 @@ sec('Payout at the end of a run (milestone 5)');
  ({dg,r}=mk(10,false,['mudlord','gruber']));dg.bossKills={mudlord:1};rec=Dg.end(dg,r,'d');eq([rec.tickets,rec.cows],[1,['prize-heifer']],'a boss you already beat gives nothing new');
  eq(rec.unlocked,['stampede-boots','ghost-pepper'],'unlocks show once');const rec2=(()=>{const x=mk(10);x.dg.best=10;x.dg.relics=dg.relics;return Dg.end(x.dg,x.r,'d')})();eq(rec2.unlocked,[],'already-unlocked relics are not announced again');
  ok(Object.values(BOSS_COW).every(id=>BY[id]&&BY[id].ex),'every boss cow is a Dungeon-only cow');
- eq([0,8,16,24,40,100].map(d=>Dg.berries(d,false)),[0,32,80,144,320,1550],'berries by depth');
+ eq([0,10,30,60,100].map(d=>Dg.berries(d,false)),[0,34,126,324,700],'berries by depth');
 }
 
 sec('Relic pool and unlocks');
 {const dg=freshDg();eq(dg.relics.length,6,'6 relics from the start');ok(['hay-bale','lucky-clover'].every(id=>dg.relics.includes(id)),'the starter relics');
- dg.best=16;Dg.unlock(dg);eq(dg.relics.length,10,'10 relics at depth 16');dg.best=24;Dg.unlock(dg);eq(dg.relics.length,12,'all 12 at depth 24');
+ dg.best=30;Dg.unlock(dg);eq(dg.relics.length,10,'10 relics at depth 30');dg.best=60;Dg.unlock(dg);eq(dg.relics.length,12,'all 12 at depth 60');
  eq(RELIC_ORDER.length,12,'there are 12 relics');ok(RELIC_ORDER.every(id=>RELICS[id].name&&RELICS[id].text&&RELICS[id].emoji),'every relic has a name, text and icon');
  const {run}=mkRun(['iron','knight','red'],3,{all:true});const dgAll=freshDg(true);
  const r=mulberry32(5);const o=Dg.offerList(run,dgAll,3,r);eq(o.length,3,'an offer has 3 relics');ok(new Set(o).size===3,'... all different');
@@ -152,18 +159,18 @@ sec('Clovers and the shop');
  const m=base(['red','blue','green'],{fx:['midas']});m.floor=10;eq(Dg.clovers(m,'fight'),11+6,'three Midas cows add 2 each per fight');m.relics=['midas-touch'];eq(Dg.clovers(m,'fight'),11+12,'Midas Touch doubles that');
  const e=base(['emerald','red','blue']);e.floor=10;eq(Dg.clovers(e,'fight'),Math.round(11*1.25),'Emerald: +25% Clovers');
  const dg=freshDg(true),s=base(['red','blue','green']);s.floor=6;dg.relics=RELIC_ORDER.slice();
- let shop=Dg.shopFor(s,{},dg);eq(shop.items.filter(i=>i.k==='relic').length,2,'a shop sells 2 relics');s.relics=['lucky-clover'];shop=Dg.shopFor(s,{},dg);eq(shop.items.filter(i=>i.k==='relic').length,3,'Lucky Clover: a third relic');
+ let shop=Dg.shopFor(s,{},dg);eq(shop.items.filter(i=>i.k==='relic').length,1,'a shop sells 1 relic');s.relics=['lucky-clover'];shop=Dg.shopFor(s,{},dg);eq(shop.items.filter(i=>i.k==='relic').length,2,'Lucky Clover: a second relic');
  s.relics=[];shop=Dg.shopFor(s,{},dg);const price=k=>shop.items.find(i=>i.k===k).price;
- eq(price('relic'),45+12,'relic price at floor 6');
- const ne=base(['red','blue','green'],{fx:['noneuc']});ne.floor=6;const sh2=Dg.shopFor(ne,{},dg);eq(sh2.items.find(i=>i.k==='relic').price,Math.ceil(57*.55),'three Non-Euclidian cows: shop prices -45%');
- const one=base(['red','blue','green']);one.squad[0].fx=['noneuc'];one.floor=6;eq(Dg.shopFor(one,{},dg).items.find(i=>i.k==='relic').price,Math.ceil(57*.85),'one Non-Euclidian cow: -15%');
- const em=base(['emerald','red','blue']);em.floor=6;ok(Dg.shopFor(em,{},dg).items.find(i=>i.k==='relic').price<=Math.ceil(57*.9),'Emerald makes shops 10% cheaper');
+ eq(price('relic'),100+18,'relic price at floor 6');
+ const ne=base(['red','blue','green'],{fx:['noneuc']});ne.floor=6;const sh2=Dg.shopFor(ne,{},dg);eq(sh2.items.find(i=>i.k==='relic').price,Math.ceil(118*.55),'three Non-Euclidian cows: shop prices -45%');
+ const one=base(['red','blue','green']);one.squad[0].fx=['noneuc'];one.floor=6;eq(Dg.shopFor(one,{},dg).items.find(i=>i.k==='relic').price,Math.ceil(118*.85),'one Non-Euclidian cow: -15%');
+ const em=base(['emerald','red','blue']);em.floor=6;ok(Dg.shopFor(em,{},dg).items.find(i=>i.k==='relic').price<=Math.ceil(118*.9),'Emerald makes shops 10% cheaper');
  // buying
  const t=base(['red','blue','green']);t.floor=6;t.stage='shop';t.shop=Dg.shopFor(t,{},dg);t.node={type:'shop'};t.clovers=500;
  const ri=t.shop.items.findIndex(i=>i.k==='relic'),rid=t.shop.items[ri].id,p=t.shop.items[ri].price;
  ok(Dg.buy(t,ri)&&t.relics.includes(rid)&&t.clovers===500-p,'buying a relic');ok(!Dg.buy(t,ri),'... only once');
  const fi=t.shop.items.findIndex(i=>i.k==='feed');ok(!Dg.buy(t,fi)&&t.clovers===500-p,'a boost needs a target cow');ok(Dg.buy(t,fi,1)&&t.squad[1].hpB===1,'feed gives +1 HP boost');
- t.squad[2].hpf=.3;const hi=t.shop.items.findIndex(i=>i.k==='heal');Dg.buy(t,hi);near(t.squad[2].hpf,.7,'hay heals everyone 40%');
+ t.squad[2].hpf=.3;const hi=t.shop.items.findIndex(i=>i.k==='heal');Dg.buy(t,hi);near(t.squad[2].hpf,.3+DG_TUNE.shopHeal,'hay heals everyone 30%');
  const c0=t.clovers;t.clovers=1;const hi2=t.shop.items.findIndex(i=>i.k==='horns');ok(!Dg.buy(t,hi2,0)&&t.clovers===1,'you cannot buy what you cannot afford');
  t.clovers=500;t.squad[0].atkB=DG_TUNE.boostMax;ok(!Dg.buy(t,hi2,0),'boosts stop at '+DG_TUNE.boostMax+' per cow');
  const ti=t.shop.items.findIndex(i=>i.k==='train');ok(Dg.buy(t,ti,0)&&t.squad[0].abUp===1,'training raises the ability level');
@@ -172,7 +179,7 @@ sec('Clovers and the shop');
 
 sec('Rest');
 {const {dg,run}=mkRun(['red','blue','green']);run.stage='rest';run.node={type:'rest'};run.squad.forEach(c=>c.hpf=.3);
- ok(Dg.rest(run,'heal')&&run.squad.every(c=>Math.abs(c.hpf-.7)<1e-9)&&run.floor===2,'rest heals 40% and moves on');
+ ok(Dg.rest(run,'heal')&&run.squad.every(c=>Math.abs(c.hpf-.6)<1e-9)&&run.floor===2,'rest heals 30% and moves on');
  run.stage='rest';run.node={type:'rest'};ok(Dg.rest(run,'train',1)&&run.squad[1].abUp===1,'rest can train an ability');
  run.stage='rest';run.squad[2].abUp=3;ok(!Dg.rest(run,'train',2)&&run.stage==='rest','a maxed ability cannot be trained further');ok(!Dg.rest(run,'nonsense')&&run.stage==='rest','unknown choices do nothing');
 }
@@ -181,7 +188,7 @@ sec('Events');
 {let broke=0,ran=0;
  for(const e of EVENTS)for(let oi=0;oi<e.opts.length;oi++)for(let seed=1;seed<=60;seed++){
   const {dg,run}=mkRun(['red','blue','green'],seed,{all:seed%2===0});dg.relics=RELIC_ORDER.slice(0,seed%7+2);
-  run.stage='event';run.node={type:'event'};run.event={id:e.id,done:false,msg:''};run.clovers=e.opts[oi].need?e.opts[oi].need+seed:seed;run.squad.forEach((c,i)=>c.hpf=.2+.3*i);
+  run.stage='event';run.node={type:'event'};run.event={id:e.id,done:false,msg:''};run.clovers=e.opts[oi].need?60+seed*3:seed;run.squad.forEach((c,i)=>c.hpf=.2+.3*i);
   const c0=run.clovers;
   try{ok(Dg.eventPick(run,oi,dg),e.id+' option '+oi+' runs');ran++;
    if(!(run.event.done&&run.event.msg.length>5&&run.clovers>=0&&run.squad.every(c=>c.hpf>0&&c.hpf<=1)))broke++;
@@ -191,9 +198,16 @@ sec('Events');
   }catch(err){broke++;console.log('  threw in',e.id,oi,err.message)}
  }
  ok(broke===0,'every event option leaves a sane run ('+broke+' problems in '+ran+')');
- const {dg,run}=mkRun(['red','blue']);run.stage='event';run.node={type:'event'};run.event={id:'goat',done:false,msg:''};run.clovers=5;ok(!Dg.eventPick(run,0,dg),'a bet you cannot afford is refused');ok(!Dg.leave(run),'you cannot walk out before choosing');
+ const {dg,run}=mkRun(['red','blue']);run.stage='event';run.node={type:'event'};run.event={id:'goat',done:false,msg:''};run.clovers=0;ok(!Dg.eventPick(run,2,dg),'you cannot bet everything with nothing');ok(!Dg.leave(run),'you cannot walk out before choosing');
  const g1=mkRun(['red','blue'],11).run,g2=mkRun(['red','blue'],11).run;for(const g of [g1,g2]){g.stage='event';g.node={type:'event'};g.event={id:'goat',done:false,msg:''};g.clovers=40;g.floor=4}
  Dg.eventPick(g1,0,freshDg());Dg.eventPick(g2,0,freshDg());eq(g1.clovers,g2.clovers,'reloading cannot reroll an event outcome');
+ {const goat=EVENTS.find(e=>e.id==='goat'),lab=(c,i,fl=1)=>Dg.val(goat.opts[i].label,{clovers:c,floor:fl}),need=(c,i)=>Dg.val(goat.opts[i].need,{clovers:c,floor:1});
+  ok(/\b50\b/.test(lab(200,0))&&/\b100\b/.test(lab(200,1))&&/\b200\b/.test(lab(200,2)),'the Goat shows stakes of a quarter, half and all of 200 Clovers ('+[0,1,2].map(i=>lab(200,i))+')');
+  ok(/\b25\b/.test(lab(100,0))&&/\b300\b/.test(lab(300,2)),'... and they follow what you carry, not a fixed 10 or 20');
+  eq([need(200,0),need(200,1),need(7,0),need(7,1)],[50,100,2,4],'the stake is what a bet costs');
+  for(const [c,i,frac] of [[200,0,.25],[200,1,.5],[37,0,.25],[37,1,.5]]){let win=0,lose=0;for(let seed=1;seed<=80;seed++){const {dg:d,run:g}=mkRun(['red','blue'],seed);g.stage='event';g.node={type:'event'};g.event={id:'goat',done:false,msg:''};g.clovers=c;g.floor=seed;Dg.eventPick(g,i,d);const bet=Math.max(1,Math.round(c*frac));if(g.clovers===c+bet)win++;else if(g.clovers===c-bet)lose++}ok(win+lose===80&&win>15&&lose>15,`a ${frac*100}% bet on ${c} Clovers wins or loses exactly the stake (${win} wins, ${lose} losses)`)}
+  const w=mkRun(['red','blue']);w.run.stage='event';w.run.node={type:'event'};w.run.event={id:'well',done:false,msg:''};w.run.floor=60;w.run.clovers=500;const wl=Dg.val(EVENTS.find(e=>e.id==='well').opts[0].label,w.run);ok(/\b\d+/.test(wl)&&+wl.match(/\d+/)[0]>15,'the Wishing Well price grows with the floor ('+wl+')');
+ }
  const seen=new Set();const rr=mkRun(['red','blue']).run;rr.clovers=100;for(let f=1;f<=12;f++){rr.floor=f;rr.stage='map';rr.nodes=[{type:'event',seed:1}];Dg.take(rr,0,freshDg());seen.add(rr.event.id)}ok(seen.size===6,'six different events come up before any repeats ('+seen.size+')');
  const poor=mkRun(['red','blue']).run;poor.clovers=3;const got=new Set();for(let f=1;f<=40;f++){poor.floor=f;poor.stage='map';poor.nodes=[{type:'event',seed:f*13}];Dg.take(poor,0,freshDg());got.add(poor.event.id)}ok(!got.has('goat')&&!got.has('well')&&got.size===4,'with 3 Clovers you never meet the Goat or the Well ('+[...got]+')');
 }
@@ -245,7 +259,7 @@ sec('Relics in the engine');
 }
 
 sec('The bosses');
-{for(const [f,pass] of [[8,'diamond'],[16,'mirror'],[24,'fallen']]){const e=Dg.enemiesFor({type:'boss',seed:3},f);const boss=e.find(x=>x.boss);ok(boss&&boss.passive===pass&&boss.mech.length>10,`floor ${f} boss has ${pass} and explains it`)}
+{for(const [f,pass] of [[30,'diamond'],[60,'mirror'],[100,'fallen']]){const e=Dg.enemiesFor({type:'boss',seed:3},f);const boss=e.find(x=>x.boss);ok(boss&&boss.passive===pass&&boss.mech.length>10,`floor ${f} boss has ${pass} and explains it`)}
  const b=new Battle([{id:'red',lv:1,star:0,fx:[]}],[{name:'Boss',role:'tank',el:'neutral',ab:'',hp:1000,atk:1,spd:1,passive:'diamond',boss:true}],1);const d=b.hurt(b.units[0],b.units[1],900,{});ok(d<=150.0001,'Mud Armor caps a single hit at 15% of max HP ('+d.toFixed(0)+')');
  const gr=new Battle([{id:'red',lv:1,star:0,fx:[]}],[{name:'Gruber',role:'striker',el:'neutral',ab:'',hp:1000,atk:10,spd:10,passive:'fallen',boss:true}],1);const a0=gr.atkOf(gr.units[1]);gr.units[1].hp=200;near(gr.atkOf(gr.units[1]),a0*1.6,'Fed Up: +60% ATK below 25% HP',1e-9);
 }
