@@ -21,3 +21,10 @@ All in `DG_TUNE` at the top of `js/dungeon.js`. Prices, Clover income, healing, 
 - **Heals are scarcer**: graze after a fight 5% (was 12%), Rest 30% (was 40%), boss heal 15% (was 25%), Fresh Hay 30% (was 40%) and 28 + 1 per floor, rest nodes are rarer. The Rest before each boss is still guaranteed.
 - **Events**: the Gambling Goat bets a quarter, half or everything of the Clovers you carry (win = +stake, lose = -stake). The Well's price and the Clover payouts of the Calf and Mushroom grow with the floor (`dgSc`). Event option labels/needs/mins may now be functions of the run (`Dg.val`).
 - `node tools/test-dungeon.js` is now 2,950 checks; `simulate-run.js --lv 25` gives median depths of about 16 / 28 / 41 / 59 / 99 / 119 for Common ... Mythic squads.
+
+## Enemy roster pass
+- Each act has its own 7 enemies (`ACT_POOL` in `js/enemies.js`); nothing carries over between acts and there is no next-act mixing any more.
+- New enemies: Bog Toad, Snapping Turtle, Wild Boar (act 1); Ram, Sheepdog, Bear Trap, Barn Owl (act 2); Electric Fence Post, Crop Duster, Silo Turret (act 3).
+- Enemy hp and atk are x1.5 (`ENEMY_TUNE.hp/atk`).
+- Boss fights use the cow you win: the Mudlord and the Thistle Queen fight with their cow sprite, and Gruber brings the Prize Heifer (`allySpec`, scaled to the floor, with its own passive).
+- Tests and the simulator were not re-run after this pass, so some checks in `tools/test-dungeon.js` may need updating.

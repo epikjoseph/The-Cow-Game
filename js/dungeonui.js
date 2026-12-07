@@ -45,11 +45,11 @@ function dgSquadHTML(title){
 
 /* ---------- enemies ---------- */
 function dgEnemyCard(e){
-  return `<div class="dgu foe dgpre"><div class="dgart"><span class="em">${e.emoji}</span></div><b class="nm">${e.name}</b>${e.boss?'<span class="dgchip boss">Boss</span>':e.elite?'<span class="dgchip boss">Elite</span>':''}
+  return `<div class="dgu foe dgpre"><div class="dgart">${e.cow?art(BY[e.cow]):`<span class="em">${e.emoji}</span>`}</div><b class="nm">${e.name}</b>${e.boss?'<span class="dgchip boss">Boss</span>':e.elite?'<span class="dgchip boss">Elite</span>':''}
   <div class="dgchips"><span class="dgchip">${ROLE[e.role].name}</span><span class="dgchip el-${e.el}">${EL[e.el].name}</span></div>
   <small>HP ${e.hp} · ATK ${e.atk} · SPD ${Math.round(e.spd)}</small><small class="dgab"><b>${ABILITY[e.ab].name}</b></small>${e.mech?`<small class="dgab"><b>${PASSIVE[e.passive].name}</b> · ${e.mech}</small>`:''}</div>`;
 }
-const dgFoeMini=e=>`<div class="dgfoemini"><span class="em">${e.emoji}</span> <b>${e.name}</b>${e.boss?' <span class="dgchip boss">Boss</span>':e.elite?' <span class="dgchip boss">Elite</span>':''} <span class="dgchip">${ROLE[e.role].name}</span><span class="dgchip el-${e.el}">${EL[e.el].name}</span> <small>HP ${e.hp} · ATK ${e.atk}</small>${e.mech?`<small class="dgab">${e.mech}</small>`:''}</div>`;
+const dgFoeMini=e=>`<div class="dgfoemini"><span class="em">${e.emoji||'🐮'}</span> <b>${e.name}</b>${e.boss?' <span class="dgchip boss">Boss</span>':e.elite?' <span class="dgchip boss">Elite</span>':''} <span class="dgchip">${ROLE[e.role].name}</span><span class="dgchip el-${e.el}">${EL[e.el].name}</span> <small>HP ${e.hp} · ATK ${e.atk}</small>${e.mech?`<small class="dgab">${e.mech}</small>`:''}</div>`;
 
 /* ---------- the home screen ---------- */
 function dgPips(){const h=S.dg.hay;return Array.from({length:DG_TUNE.hayMax},(_,i)=>`<i class="dgpip${i<h?' on':''}"></i>`).join('')}
