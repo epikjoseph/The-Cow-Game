@@ -3,13 +3,29 @@ const SFX={
  hammer:['sounds/hammering.wav',.8],shine:['sounds/shine.wav',.55],juicy:['sounds/juicy.wav',.9],lessJuicy:['sounds/less_juicy.mp3',.8],
  moo1:['sounds/moo1.mp3',.8],moo2:['sounds/moo2.mp3',.3],pie:['sounds/pie.mp3',.9],plop:['sounds/plop1.wav',.7],
  pull:['sounds/pull.mp3',.5],pullEpic:['sounds/pull.mp3',.5],whoosh:['sounds/whoosh.mp3',.9],
- cash:['sounds/cash_register.mp3',.8],coins:['sounds/coins.mp3',.8],victory:['sounds/victory_royale.mp3',.8]
+ cash:['sounds/cash_register.mp3',.8],coins:['sounds/coins.mp3',.8],victory:['sounds/victory_royale.mp3',.8],
+ /* ---- Dungeon sounds still to be recorded. Entry = [file, volume, fallback]. Until a name is listed in SFX_ADDED below, the fallback (an existing sound, pitched/quietened) plays instead,
+    so nothing is silent and no missing file is ever requested. Drop the file in sounds/, add its name to SFX_ADDED, done. ---- */
+ dgHitLight:['sounds/dg_hit_light.wav',.7,{s:'plop',rate:1}],dgHitHeavy:['sounds/dg_hit_heavy.wav',.9,{s:'hammer',rate:.75,vol:.8}],dgCrit:['sounds/dg_crit.wav',1,{s:'hammer',rate:.6,vol:1}],
+ dgCowHurt:['sounds/dg_cow_hurt.wav',.6,{s:'moo2',rate:1.5,vol:2}],dgFoeDown:['sounds/dg_foe_down.wav',.8,{s:'plop',rate:.55,vol:1.1}],dgCowFaint:['sounds/dg_cow_faint.wav',.8,{s:'moo1',rate:.65,vol:.8}],
+ dgAbility:['sounds/dg_ability.wav',.7,{s:'whoosh',rate:1.15,vol:.6}],dgWindup:['sounds/dg_windup.wav',.7,{s:'whoosh',rate:.6,vol:.7}],dgInterrupt:['sounds/dg_interrupt.wav',.8,{s:'hammer',rate:1.8,vol:.6}],
+ dgBurn:['sounds/dg_burn.wav',.6,{s:'lessJuicy',rate:1.3,vol:.7}],dgChill:['sounds/dg_chill.wav',.6,{s:'shine',rate:1.7,vol:.5}],dgShock:['sounds/dg_shock.wav',.6,{s:'shine',rate:2.3,vol:.5}],
+ dgPoison:['sounds/dg_poison.wav',.6,{s:'juicy',rate:1.3,vol:.6}],dgSoak:['sounds/dg_soak.wav',.6,{s:'juicy',rate:.9,vol:.5}],dgStun:['sounds/dg_stun.wav',.7,{s:'hammer',rate:1.5,vol:.5}],
+ dgSleep:['sounds/dg_sleep.wav',.5,{s:'shine',rate:.6,vol:.4}],dgWeaken:['sounds/dg_weaken.wav',.5,{s:'lessJuicy',rate:.7,vol:.6}],
+ dgShield:['sounds/dg_shield_up.wav',.6,{s:'shine',rate:.85,vol:.55}],dgBlock:['sounds/dg_block.wav',.7,{s:'hammer',rate:1.25,vol:.5}],dgHeal:['sounds/dg_heal.wav',.6,{s:'shine',rate:1.25,vol:.5}],
+ dgCombo:['sounds/dg_combo.wav',.9,{s:'shine',rate:1,vol:.9}],dgRally:['sounds/dg_rally.wav',.8,{s:'moo1',rate:1.1,vol:.8}],dgFocus:['sounds/dg_focus.wav',.7,{s:'whoosh',rate:1.6,vol:.6}],
+ dgFightStart:['sounds/dg_fight_start.wav',.8,{s:'whoosh',rate:.7,vol:.8}],dgBoss:['sounds/dg_boss_intro.wav',1,{s:'hammer',rate:.5,vol:1}],dgDefeat:['sounds/dg_defeat.wav',.9,{s:'moo1',rate:.5,vol:.9}],
+ dgRelic:['sounds/dg_relic.wav',.8,{s:'shine',rate:1,vol:1}],dgShopOpen:['sounds/dg_shop_open.wav',.7,{s:'coins',rate:1.2,vol:.5}],dgClover:['sounds/dg_clover.wav',.7,{s:'coins',rate:1.4,vol:.5}],
+ dgStep:['sounds/dg_step.wav',.6,{s:'whoosh',rate:.8,vol:.5}]
 };
+const SFX_ADDED=new Set([]);   // names from the list above whose real file now exists in sounds/, e.g. new Set(['dgHitHeavy','dgCowHurt'])
 const sfxBase={},sfxLast={},sfxLive={};
 const sfxEl=n=>sfxBase[n]||(sfxBase[n]=Object.assign(new Audio(SFX[n][0]),{preload:'auto'}));
 function sfx(n,o={}){
  if(!sndOn||!SFX[n])return null;
  const now=performance.now();if(o.gap&&now-(sfxLast[n]||0)<o.gap)return null;sfxLast[n]=now;
+ const fb=SFX[n][2];
+ if(fb&&!SFX_ADDED.has(n)){const o2=Object.assign({},o);delete o2.gap;o2.rate=(o.rate||1)*(fb.rate||1);o2.vol=(o.vol==null?1:o.vol)*(fb.vol||1);return sfx(fb.s,o2)}
  try{
   const a=sfxEl(n).cloneNode(true);a.volume=Math.min(1,(o.vol==null?1:o.vol)*SFX[n][1]);
   if(o.rate){a.preservesPitch=a.mozPreservesPitch=a.webkitPreservesPitch=!!o.keepPitch;a.playbackRate=o.rate}

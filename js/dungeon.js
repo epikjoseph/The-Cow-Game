@@ -5,7 +5,7 @@
 
    A run lives in S.dg.run:
      {v, seed, daily, floor, stage, squad[], relics[], used{}, clovers, nodes[], node, shop, event, pick, trail[], bosses[], seen[], stats{}}
-     stage: map (choose a path) | fight | pick (choose a relic) | shop | rest | event
+     stage: map (choose a path; the shop can be opened from here without using up the floor: run.shopOpen) | fight | pick (choose a relic) | rest | event
    Meta progress lives next to it in S.dg: {best, runs, hay, hayAt, relics[] (unlocked), daily, dailyLast, bossKills{}, bellPaid, recap}.
    Flow:  Dg.start -> [Dg.take -> (fight: Dg.battle + Dg.fightDone) | shop | rest | event] -> Dg.advance -> ... -> Dg.end.
    Dg.end pays everything out in one go and returns a recap; the caller applies berries, tickets, bells and cows to the save. */
@@ -17,7 +17,7 @@ const DG_TUNE={
   eliteEvery:10,                             // a guaranteed Elite path shows up every 10th floor of an act (on top of the odd random one)
   restHeal:.3, bossHeal:.15, shopHeal:.3, abMax:3,
   berryBase:3, berryPer:1/25, dailyMult:1.5, // berries at the end of a run = depth x (3 + depth/25), x1.5 for the daily run
-  relicPrice:100, relicPerFloor:3, healPrice:28, healPerFloor:1, boostPrice:24, boostPerFloor:1, trainMult:1.8, boostMax:5,
+  relicPrice:100, relicPerFloor:3, healPrice:56, healPerFloor:2, boostPrice:24, boostPerFloor:1, trainMult:1.8, boostMax:5,
   nonEuclid:.15, emeraldDisc:.9
 };
 
@@ -43,12 +43,13 @@ const RELIC_ORDER=Object.keys(RELICS);
 const NODE={
   fight:{name:'Fight',emoji:'⚔️',text:'Enemies stand in your way. Win for Clovers and a very small chance at a relic.'},
   elite:{name:'Elite',emoji:'💀',text:'A tougher fight. Win and you always get to pick a relic.'},
-  shop:{name:'Shop',emoji:'🛒',text:'Spend Clovers on relics, healing or a boost for one cow.'},
+  shop:{name:'Shop',emoji:'🛒',text:'Spend Clovers on relics, healing or a boost for one cow. Open from the map on every floor.'},
   rest:{name:'Rest',emoji:'🏕️',text:'Heal your herd, or train one cow\'s ability for the rest of the run.'},
   event:{name:'Event',emoji:'❓',text:'Something strange on the path. A risk, a reward, or both.'},
   boss:{name:'Boss',emoji:'👑',text:'The boss of this part of the farm. Win and you pick a relic.'}
 };
-const NODE_W={fight:5,elite:.15,shop:1.4,rest:.9,event:1.6};   // elites are mostly the scheduled ones (DG_TUNE.eliteEvery); heals (rest nodes) are rarer than they were
+const NODE_W={fight:5,elite:.15,rest:.9,event:1.6};   // the shop is no longer a path: it is always open from the map (Dg.openShop)
+   // elites are mostly the scheduled ones (DG_TUNE.eliteEvery); heals (rest nodes) are rarer than they were
 /* the three act bosses give a first-time reward: an Epic pull ticket and a cow only the Dungeon hands out */
 const BOSS_COW={mudlord:'hollow-mudlord',thistle:'thistle-queen',gruber:'prize-heifer'};
 const BOSS_NAME={mudlord:'Hollow Mudlord',thistle:'Thistle Queen',gruber:'Old Man Gruber'};
@@ -138,7 +139,7 @@ const Dg={
     if(daily)dg.daily=today;else dg.hay--;
     const run={v:1,seed:seed>>>0,daily:!!daily,floor:1,stage:'map',
       squad:ids.map(id=>({id,lv:cows[id].lv,star:cows[id].star,fx:(cows[id].fx||[]).slice(),hpf:1,abUp:0,hpB:0,atkB:0,cur:0})),
-      relics:[],used:{},clovers:0,nodes:[],node:null,shop:null,event:null,pick:null,trail:[],bosses:[],seen:[],
+      relics:[],used:{},clovers:0,nodes:[],node:null,shop:null,shopOpen:false,heals:0,event:null,pick:null,trail:[],bosses:[],seen:[],
       stats:{fights:0,clovers:0,relics:0}};
     run.nodes=Dg.choices(run);dg.run=run;return {run};
   },
@@ -151,7 +152,7 @@ const Dg={
     const mk=(t,i)=>({type:t,seed:Dg.hash(run.seed,'node',f,i)});
     if(isBossFloor(f))return [mk('boss',0)];
     if(pos===1)return [mk('fight',0),mk('fight',1)];                    // the first floor of an act: two fights, different enemies
-    const allowed=t=>t==='fight'||(t==='elite'&&pos>=4)||(t==='shop'&&pos>=4)||(t==='event'&&pos>=2)||(t==='rest'&&pos>=3);
+    const allowed=t=>t==='fight'||(t==='elite'&&pos>=4)||(t==='event'&&pos>=2)||(t==='rest'&&pos>=3);
     const pool=Object.keys(NODE_W).filter(allowed),n=Math.min(pool.length,pos>=3&&r()<.5?3:2),types=[];
     while(types.length<n){
       const left=pool.filter(t=>!types.includes(t));let x=r()*left.reduce((a,t)=>a+NODE_W[t],0),pick=left[left.length-1];
@@ -162,7 +163,7 @@ const Dg={
     if(pos<=last-2&&!types.some(combat))types[Math.floor(r()*types.length)]='fight';   // there is always something to fight, so Clovers keep coming
     /* the scheduled Elite: every eliteEvery-th floor of an act one of the paths is an Elite (you can still walk around it) */
     if(pos%DG_TUNE.eliteEvery===0&&pos<=last-2&&!types.includes('elite')){
-      let i=types.findIndex(t=>t==='event'||t==='shop'||t==='rest');if(i<0)i=types.length-1;types[i]='elite';
+      let i=types.findIndex(t=>t==='event'||t==='rest');if(i<0)i=types.length-1;types[i]='elite';
     }
     if(pos===last-1&&!types.includes('rest')){                                     // the floor before a boss always has a Rest
       let i=types.findIndex(t=>!combat(t));if(i<0)i=types.indexOf('elite');if(i<0)i=types.length-1;types[i]='rest';
@@ -173,10 +174,9 @@ const Dg={
 
   /* choosing a path */
   take(run,i,dg){
-    const node=run.nodes[i];if(run.stage!=='map'||!node)return false;
+    const node=run.nodes[i];if(run.stage!=='map'||!node||run.shopOpen)return false;
     run.node=node;run.nodes=[];
-    if(node.type==='shop'){run.shop=Dg.shopFor(run,node,dg);run.stage='shop'}
-    else if(node.type==='rest')run.stage='rest';
+        if(node.type==='rest')run.stage='rest';
     else if(node.type==='event'){
       const r=Dg.rng(run.seed,'event',run.floor);const can=e=>!e.min||run.clovers>=Dg.val(e.min,run);      // no point meeting the Goat or the Well with empty pockets
       let pool=EVENTS.filter(e=>can(e)&&!run.seen.includes(e.id));if(!pool.length){run.seen=run.seen.filter(id=>!can(EVENTS.find(e=>e.id===id)));pool=EVENTS.filter(can)}
@@ -188,7 +188,7 @@ const Dg={
     const wasBoss=run.node&&run.node.type==='boss';
     if(wasBoss)Dg.healAll(run,DG_TUNE.bossHeal);
     run.trail.push(run.node?run.node.type:'fight');if(run.trail.length>40)run.trail.shift();
-    run.floor++;run.node=null;run.shop=null;run.event=null;run.pick=null;run.stage='map';run.nodes=Dg.choices(run);
+    run.floor++;run.node=null;run.shop=null;run.shopOpen=false;run.event=null;run.pick=null;run.stage='map';run.nodes=Dg.choices(run);
   },
   healAll(run,p){for(const c of run.squad)c.hpf=Math.min(1,c.hpf+p)},
   hurtAll(run,p){for(const c of run.squad)c.hpf=Math.min(c.hpf,Math.max(.1,c.hpf-p))},
@@ -240,25 +240,32 @@ const Dg={
     const ne=run.squad.reduce((a,c)=>a+((c.fx||[]).includes('noneuc')?1:0),0),em=run.squad.some(c=>cdata(c.id).passive==='emerald');
     return Math.max(.4,(1-DG_TUNE.nonEuclid*ne)*(em?DG_TUNE.emeraldDisc:1));
   },
-  shopFor(run,node,dg){
+  /* the shop is permanent: open it from the map on any floor. Its stock is rolled once per floor (and kept while you stay on that floor), and visiting it never uses up the floor.
+     Fresh Hay gets 15% dearer every time you buy it in a run, so a shop on every floor is not a free full heal on every floor. */
+  openShop(run,dg){
+    if(run.stage!=='map'||run.shopOpen)return false;
+    if(!run.shop||run.shop.floor!==run.floor)run.shop=Dg.shopFor(run,dg);
+    run.shopOpen=true;return true;
+  },
+  shopFor(run,dg){
     const r=Dg.rng(run.seed,'shop',run.floor),d=Dg.discount(run),f=run.floor,T=DG_TUNE,P=base=>Math.max(1,Math.ceil(base*d));
     const items=Dg.offerList(run,dg,1+(run.relics.includes('lucky-clover')?1:0),r).map(id=>({k:'relic',id,price:P(T.relicPrice+T.relicPerFloor*f),sold:false}));
-    items.push({k:'heal',price:P(T.healPrice+T.healPerFloor*f),sold:false});
+    items.push({k:'heal',price:P((T.healPrice+T.healPerFloor*f)*(1+.15*(run.heals||0))),sold:false});
     items.push({k:'feed',price:P(T.boostPrice+T.boostPerFloor*f),sold:false});
     items.push({k:'horns',price:P(T.boostPrice+T.boostPerFloor*f),sold:false});
     items.push({k:'train',price:P((T.boostPrice+T.boostPerFloor*f)*T.trainMult),sold:false});
-    return {items,disc:d};
+    return {items,disc:d,floor:f};
   },
   needsTarget(it){return it.k==='feed'||it.k==='horns'||it.k==='train'},
   /* a boost can be bought at most 5 times per cow, an ability can be trained to level 3 */
   canTarget(run,it,t){const c=run.squad[t];if(!c)return false;return it.k==='feed'?c.hpB<DG_TUNE.boostMax:it.k==='horns'?c.atkB<DG_TUNE.boostMax:c.abUp<DG_TUNE.abMax},
   buy(run,i,target){
-    const it=run.stage==='shop'&&run.shop&&run.shop.items[i];if(!it||it.sold||run.clovers<it.price)return false;
+    const it=run.shopOpen&&run.shop&&run.shop.items[i];if(!it||it.sold||run.clovers<it.price)return false;
     if(Dg.needsTarget(it)&&!Dg.canTarget(run,it,target))return false;
     if(it.k==='relic'&&run.relics.includes(it.id))return false;
     run.clovers-=it.price;it.sold=true;
     if(it.k==='relic'){run.relics.push(it.id);run.stats.relics++}
-    if(it.k==='heal')Dg.healAll(run,DG_TUNE.shopHeal);
+    if(it.k==='heal'){Dg.healAll(run,DG_TUNE.shopHeal);run.heals=(run.heals||0)+1}
     if(it.k==='feed')run.squad[target].hpB++;
     if(it.k==='horns')run.squad[target].atkB++;
     if(it.k==='train')run.squad[target].abUp++;
@@ -284,10 +291,10 @@ const Dg={
       relicOffer:()=>{const v=Dg.offer(run,dg,'event',rng);if(v==='clovers')x.fell=1;return v}};
     run.event.msg=o.go(x)+(x.fell?` You already own every relic, so you get ${dgSc(run,20)} Clovers instead.`:'');run.event.done=true;return true;
   },
-  /* leave an event, a shop or a finished event: goes to a relic pick first if one is waiting */
+  /* leave an event or the shop: goes to a relic pick first if one is waiting */
   leave(run){
     if(run.stage==='event'){if(!run.event.done)return false;if(run.pick){run.stage='pick';return true}Dg.advance(run);return true}
-    if(run.stage==='shop'){Dg.advance(run);return true}
+    if(run.shopOpen){run.shopOpen=false;return true}      // leaving the shop goes back to the same map: the floor is not skipped
     return false;
   },
 
@@ -310,6 +317,7 @@ const Dg={
   clean(run){
     if(!run||typeof run!=='object'||run.v!==1||!Array.isArray(run.squad)||!run.squad.length||run.squad.length>3)return null;
     if(!['map','fight','pick','shop','rest','event','over'].includes(run.stage))return null;
+    const oldShop=run.stage==='shop';    // saves from before the permanent shop: back to the map of that floor, nothing skipped
     const num=(v,d,lo,hi)=>Math.max(lo,Math.min(hi,Number.isFinite(+v)?+v:d));
     run.squad=run.squad.filter(c=>c&&BY[c.id]);if(!run.squad.length)return null;
     for(const c of run.squad){c.lv=num(c.lv,1,1,1e6);c.star=num(c.star,0,0,10);c.fx=Array.isArray(c.fx)?c.fx:[];c.hpf=num(c.hpf,1,.01,1);c.abUp=num(c.abUp,0,0,DG_TUNE.abMax);c.hpB=num(c.hpB,0,0,99);c.atkB=num(c.atkB,0,0,99);c.cur=num(c.cur,0,0,99)}
@@ -317,9 +325,12 @@ const Dg={
     run.relics=(Array.isArray(run.relics)?run.relics:[]).filter(id=>RELICS[id]);run.used=run.used&&typeof run.used==='object'?run.used:{};
     for(const k of ['trail','bosses','seen','nodes'])if(!Array.isArray(run[k]))run[k]=[];
     run.stats=Object.assign({fights:0,clovers:0,relics:0},run.stats&&typeof run.stats==='object'?run.stats:{});
+    run.heals=Math.floor(num(run.heals,0,0,999));
+    if(oldShop){run.stage='map';run.node=null;run.shop=null;run.nodes=[]}
+    run.nodes=run.nodes.filter(n=>n&&n.type).map(n=>n.type==='shop'?{type:'fight',seed:n.seed}:n);
     if(run.stage==='map'&&!run.nodes.length)run.nodes=Dg.choices(run);
-    if(['fight','shop','rest','event'].includes(run.stage)&&!(run.node&&run.node.type))return null;
-    if(run.stage==='shop'&&!(run.shop&&Array.isArray(run.shop.items)))return null;
+    run.shopOpen=!!run.shopOpen&&run.stage==='map'&&!!run.shop&&Array.isArray(run.shop.items);
+    if(['fight','rest','event'].includes(run.stage)&&!(run.node&&run.node.type))return null;
     if(run.stage==='event'&&!Dg.eventOf(run))return null;
     if(run.stage==='pick'&&!(run.pick&&Array.isArray(run.pick.opts)&&run.pick.opts.length))return null;
     return run;

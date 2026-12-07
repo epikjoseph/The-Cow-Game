@@ -67,3 +67,78 @@ details.dgrelwrap{margin-top:8px}
 .dgopts{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.dgresult{border-top:2px dashed var(--line);padding-top:8px}
 button:disabled small{opacity:.8}
 @media (max-width:640px){.dgnodes{grid-template-columns:1fr}.dgsq{grid-template-columns:repeat(3,1fr)}.dgsqc .dgart svg{width:54px;height:42px}.dgsqc .dgart{height:42px}}
+
+/* ---- feel: enemy art, hits, numbers, statuses, deaths ---- */
+.dgmini{display:inline-flex;width:38px;height:30px;vertical-align:middle}.dgmini svg{width:38px;height:30px;transform:scaleX(-1)}
+.dgu .dgart{animation:dgbob 2.6s ease-in-out infinite;animation-delay:calc(-1*var(--bd,0s));transform-origin:50% 100%}
+@keyframes dgbob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-2px) scale(1.02,.98)}}
+.dgu.dgpre .dgart,.dgfoes .dgu .dgart{animation-duration:3.2s}
+.dgu.down .dgart{animation:dgdie .7s ease-in forwards}
+@keyframes dgdie{0%{transform:none;opacity:1}30%{transform:translateY(-6px) rotate(-8deg)}100%{transform:translateY(12px) rotate(80deg) scale(.8);opacity:.5}}
+.dgu.foe.down .dgart{animation-name:dgdiefoe}
+@keyframes dgdiefoe{0%{transform:none;opacity:1}30%{transform:translateY(-6px) rotate(8deg)}100%{transform:translateY(12px) rotate(-80deg) scale(.8);opacity:.5}}
+.dgu.windup .dgart{animation:dgcharge .3s ease-in-out infinite}
+@keyframes dgcharge{0%,100%{transform:scale(1.04) translateX(-1.5px)}50%{transform:scale(1.1) translateX(1.5px)}}
+/* a hit: shake the card, flash the art white, push it back; the attacker lunges at the other side */
+.dgu.hit .dgart>*{animation:dgwhite .3s}
+@keyframes dgwhite{0%{filter:brightness(3) saturate(0)}100%{filter:none}}
+.dgu.lunge{animation:dglunge .3s ease-out}.dgu.foe.lunge{animation-name:dglungeL}
+@keyframes dglunge{0%{translate:0}35%{translate:20px -3px}100%{translate:0}}
+@keyframes dglungeL{0%{translate:0}35%{translate:-20px -3px}100%{translate:0}}
+.dgu.cast{animation:dgcast .55s ease-out}
+@keyframes dgcast{0%{box-shadow:0 0 0 0 rgba(160,90,230,.85)}100%{box-shadow:0 0 0 16px rgba(160,90,230,0)}}
+.dgb.shk1{animation:dgshk1 .22s}.dgb.shk2{animation:dgshk2 .34s}
+@keyframes dgshk1{25%{translate:-2px 1px}50%{translate:2px -1px}75%{translate:-1px 0}}
+@keyframes dgshk2{15%{translate:-5px 2px}35%{translate:5px -2px}55%{translate:-4px 1px}75%{translate:3px -1px}}
+/* floating numbers: pop, drift up, sized by how big the hit was */
+.fl span{animation:dgpop 1.15s ease-out forwards}
+@keyframes dgpop{0%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),12px) scale(.5)}12%{opacity:1;transform:translate(calc(-50% + var(--dx,0px)),-2px) scale(1.35)}28%{transform:translate(calc(-50% + var(--dx,0px)),-8px) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),-46px) scale(1)}}
+.fl .dmg.s1{font-size:14px}.fl .dmg.s2{font-size:19px}.fl .dmg.s3{font-size:25px;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 8px #ffd54a}
+.fl .dmg.e.s1{font-size:15px}.fl .dmg.e.s2{font-size:20px}.fl .dmg.e.s3{font-size:26px}
+.fl .dot{font-size:11px;opacity:.9}.fl .stn{font-size:12px;letter-spacing:.3px}
+.fl .poof{font-size:26px;text-shadow:none;animation-duration:.9s}.fl .combo{font-size:19px;text-shadow:0 0 3px #fff,0 0 6px #ffd54a}
+.fxr{position:absolute;left:50%;top:26px;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:3px solid var(--c,#fff);box-shadow:0 0 10px var(--c,#fff),inset 0 0 6px var(--c,#fff);animation:dgring .42s ease-out forwards;pointer-events:none}
+.fxr.big{border-width:5px;animation-name:dgringbig;animation-duration:.55s}.fxr.soft{border-width:2px;opacity:.8}
+@keyframes dgring{0%{transform:scale(.3);opacity:1}100%{transform:scale(4.4);opacity:0}}
+@keyframes dgringbig{0%{transform:scale(.3);opacity:1}100%{transform:scale(7);opacity:0}}
+/* health bars: a pale "ghost" shows what was just lost, a low bar pulses */
+.hpb .gh{position:absolute;inset:0 auto 0 0;background:#fff;opacity:.85;transition:width .5s .3s}
+.hpb.low i{animation:dglow .7s ease-in-out infinite alternate}
+@keyframes dglow{to{filter:brightness(1.6)}}
+/* statuses: animated badges and a tint on the art */
+.stt{display:flex;justify-content:center;flex-wrap:wrap;gap:1px}
+.stb{display:inline-block;font-size:13px;line-height:1.1}
+.stb.s-burn{animation:dgflick .35s infinite alternate}.stb.s-chill{animation:dgshiver .25s infinite}.stb.s-shock{animation:dgjit .18s infinite}
+.stb.s-poison{animation:dgbub 1s ease-in-out infinite}.stb.s-stun{animation:dgspin 1s linear infinite}.stb.s-sleep{animation:dgbub 1.6s ease-in-out infinite}
+@keyframes dgflick{to{transform:scale(1.25) translateY(-1px)}}@keyframes dgshiver{50%{transform:translateX(1.5px)}}@keyframes dgjit{25%{transform:translate(1px,-1px)}75%{transform:translate(-1px,1px)}}
+@keyframes dgbub{50%{transform:translateY(-3px)}}@keyframes dgspin{to{transform:rotate(360deg)}}
+.dgu.fx-burn .dgart>*{filter:drop-shadow(0 0 5px #ff6a1a) saturate(1.3)}
+.dgu.fx-chill .dgart>*{filter:hue-rotate(150deg) saturate(.8) brightness(1.15)}
+.dgu.fx-shock .dgart>*{animation:dgjit .14s infinite;filter:drop-shadow(0 0 5px #ffe94a)}
+.dgu.fx-poison .dgart>*{filter:hue-rotate(70deg) saturate(1.2) drop-shadow(0 0 4px #9b5de5)}
+.dgu.fx-soak .dgart>*{filter:drop-shadow(0 0 4px #5aa8ff) brightness(.95)}
+.dgu.fx-weaken .dgart>*{filter:grayscale(.6) brightness(.9)}
+.dgu.fx-stun .dgart{animation:dgstun .5s ease-in-out infinite}
+@keyframes dgstun{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.dgu.fx-sleep .dgart>*{filter:brightness(.8) saturate(.7)}.dgu.fx-sleep .dgart{animation:dgbob 4s ease-in-out infinite}
+/* panels */
+.dgres{animation:dgpopin .35s ease-out}@keyframes dgpopin{0%{transform:scale(.94);opacity:0}100%{transform:none;opacity:1}}
+.dgres.win{box-shadow:0 0 0 3px #f2b134,0 0 24px rgba(242,177,52,.45)}
+.dgshopbar{border-color:#f2b134}.dgshopbar .dgn-em{font-size:30px}
+@media (prefers-reduced-motion:reduce){.dgu .dgart,.dgu.lunge,.dgu.cast,.dgb.shk1,.dgb.shk2,.stb,.dgres,.hpb.low i,.dgu.fx-shock .dgart>*{animation:none!important}.fxr{animation-duration:.01s}.fl span{animation-duration:.4s}.dgu.down .dgart{animation:none;opacity:.5}}
+
+/* ---- map art, shopkeeper, boss presence ---- */
+.dgpart{display:inline-flex;flex:none;width:64px;height:48px}.dgpart svg{width:100%;height:100%}
+.dgnode.boss .dgpart{width:92px;height:70px}.dgnode.elite .dgpart{filter:drop-shadow(0 0 4px #c9776d)}
+.dgpart.keeper{width:76px;height:58px}.dgsay{margin:2px 0;font-style:italic;color:var(--mute)}
+.dgu.boss{width:158px;border-color:var(--accent);box-shadow:0 0 0 2px var(--accent),0 0 18px rgba(217,83,79,.35)}
+.dgu.boss .dgart{height:96px}.dgu.boss .dgart svg{width:122px;height:92px}.dgu.boss .dgart .em{font-size:70px}.dgu.boss .nm{font-size:15px}
+.dgu.dgpre.boss{width:150px}
+.dgb{position:relative}
+.dgb.bflash::after{content:'';position:absolute;inset:-6px;border-radius:16px;pointer-events:none;background:radial-gradient(circle,transparent 35%,rgba(255,50,30,.6));animation:dgbflash .8s ease-out forwards}
+@keyframes dgbflash{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+.dgbanner{position:fixed;left:0;right:0;top:34%;z-index:60;text-align:center;pointer-events:none;padding:14px 10px;background:linear-gradient(90deg,transparent,rgba(20,8,8,.82) 20%,rgba(20,8,8,.82) 80%,transparent);color:#fff;animation:dgban 2.2s ease-out forwards}
+.dgbanner small{display:block;letter-spacing:3px;text-transform:uppercase;color:#f2b134}.dgbanner b{display:block;font:700 clamp(28px,7vw,52px) var(--disp);text-shadow:0 0 12px #d9534f}
+@keyframes dgban{0%{opacity:0;transform:scaleY(.2)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+@media (max-width:640px){.dgu.boss{width:126px}.dgu.boss .dgart svg{width:100px;height:76px}.dgpart{width:52px;height:40px}.dgnode.boss .dgpart{width:70px;height:54px}}
+@media (prefers-reduced-motion:reduce){.dgb.bflash::after,.dgbanner{animation-duration:.01s}.dgbanner{opacity:1}}

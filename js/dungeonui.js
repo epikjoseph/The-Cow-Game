@@ -2,12 +2,27 @@
    All rules live in dungeon.js (the run), combat.js (a fight) and enemies.js; this file only DRAWS them and turns clicks into calls.
    Clicks use data-dg so events.js ignores them. The run is saved after every step (S.dg.run), a fight in progress is not:
    closing the tab mid-fight puts you back at the start of that same fight (same enemies, same seed). */
-let dgB=null,dgSeed=0,dgSpeed=1,dgAcc=0,dgLog=[],dgArmed=false,dgRunFight=false,dgSettled=false,dgSum=null,dgRetire=false,dgPracOpen=false,dgHayShown=-1;
+let dgStop=0,dgBannerOn=false,dgB=null,dgSeed=0,dgSpeed=1,dgAcc=0,dgLog=[],dgArmed=false,dgRunFight=false,dgSettled=false,dgSum=null,dgRetire=false,dgPracOpen=false,dgHayShown=-1;
 const DG_KINDS=[['fight','Fight'],['elite','Elite'],['boss','Boss']];
 const DG_ST={burn:'🔥',chill:'❄️',shock:'⚡',soak:'💧',poison:'☠️',weaken:'⬇️',stun:'💫',sleep:'💤',taunt:'🎯',armor:'🛡️',atkUp:'⬆️',tailwind:'🌬️',spdUp:'⏩',rally:'📣',regen:'💚',dodge:'👻',reflect:'🪞',boing:'🪀',starmark:'⭐',miss:'🌫️',gravity:'🕳️'};
 const DG_SHOW=new Set(['burn','chill','shock','soak','poison','weaken','stun','sleep','shield','armor','dodge','angel','immortal','starmark','stagger']);
 const DG_NAME={burn:'Burn',chill:'Chill',shock:'Shock',soak:'Soak',poison:'Poison',weaken:'Weaken',stun:'Stun',sleep:'Asleep',shield:'Shield',armor:'Armor',dodge:'Phase',angel:'Guardian!',immortal:'Deathless!',starmark:'Starmark',stagger:'Stagger'};
 const DG_COMBO={steam:'STEAM!',shatter:'SHATTER!',conduct:'CONDUCT!',fracture:'FRACTURE!',wildfire:'WILDFIRE!',blackhole:'BLACK HOLE!'};
+/* feel: ring colours and number colours per element, per status, and which status sound plays */
+const DG_EL={fire:'#ff7a2a',ice:'#8fd8ff',lightning:'#ffe94a',water:'#5aa8ff',nature:'#6cc04a',shadow:'#8a5fd0',light:'#fff3a0',metal:'#c8cdd4',earth:'#b88a50',air:'#bfeeea',cosmic:'#a58bff',cycle:'#ffffff',neutral:'#ffffff'};
+const DG_ELT={fire:'#e8530e',ice:'#1e90d0',lightning:'#c9a100',water:'#2a6fe0',nature:'#2e9e3a',shadow:'#7a3fc0',light:'#d99a00',metal:'#6a737d',earth:'#9a6a30',air:'#3aa6a0',cosmic:'#6a4de0',cycle:'#d62d20',neutral:'#d62d20'};
+const DG_STCOL={burn:'#e8530e',chill:'#1e90d0',shock:'#c9a100',soak:'#2a6fe0',poison:'#7a3fc0',weaken:'#666',stun:'#c9a100',sleep:'#5a6ab0',shield:'#1e90d0',armor:'#6a737d',dodge:'#6a4de0',angel:'#d99a00',immortal:'#d99a00',starmark:'#6a4de0',stagger:'#9a6a30'};
+const DG_SSND={burn:'dgBurn',chill:'dgChill',shock:'dgShock',soak:'dgSoak',poison:'dgPoison',weaken:'dgWeaken',stun:'dgStun',sleep:'dgSleep',shield:'dgShield',armor:'dgShield',stagger:'dgBlock',angel:'dgRelic',immortal:'dgRelic'};
+const DG_FXP=['stun','sleep','burn','chill','shock','poison','soak','weaken'];      // the one status that tints a unit's art (first match wins)
+const DG_BOSSN=new Set(Object.values(BOSS_NAME));
+const dgPart=(t,cls='')=>`<span class="dgpart ${cls}" aria-hidden="true">${(typeof pathArt==='function'&&pathArt(t))||NODE[t].emoji}</span>`;
+const DG_KEEP=['Browse all you like. Prices are not a suggestion.','Hay is dear today. The cows eat well, the shopkeeper eats better.','No refunds. No returns. No questions about the goat.','Sharp horns, sharper prices.','I was here last floor too. Do not ask how.'];
+const dgKeeper=run=>`<span class="dgpart keeper" aria-hidden="true">${typeof keeperArt==='function'?keeperArt():'🛒'}</span>`;
+const dgSnd=(n,o)=>typeof sfx==='function'?sfx(n,o):null;
+const dgRnd=(a,b)=>a+Math.random()*(b-a);
+/* enemy art: a drawn SVG when enemyart.js has one, the cow sprite for cow-bosses, else the old emoji */
+const dgArtOf=e=>e.cow?art(BY[e.cow]):((typeof enemyArt==='function'&&enemyArt(e.name))||`<span class="em">${e.emoji}</span>`);
+const dgMini=e=>e.cow?`<span class="dgmini">${art(BY[e.cow])}</span>`:(typeof enemyArt==='function'&&enemyArt(e.name)?`<span class="dgmini">${enemyArt(e.name)}</span>`:`<span class="em">${e.emoji||'🐮'}</span>`);
 
 /* like btn() in core.js, but with data-dg so that events.js leaves these clicks alone */
 const dbtn=(act,label,arg='',cls='',off=false)=>`<button data-dg="${act}" data-arg="${arg}" class="${cls}"${off?' disabled':''}>${label}</button>`;
@@ -45,11 +60,11 @@ function dgSquadHTML(title){
 
 /* ---------- enemies ---------- */
 function dgEnemyCard(e){
-  return `<div class="dgu foe dgpre"><div class="dgart">${e.cow?art(BY[e.cow]):`<span class="em">${e.emoji}</span>`}</div><b class="nm">${e.name}</b>${e.boss?'<span class="dgchip boss">Boss</span>':e.elite?'<span class="dgchip boss">Elite</span>':''}
+  return `<div class="dgu foe dgpre${e.boss?' boss':''}"><div class="dgart">${dgArtOf(e)}</div><b class="nm">${e.name}</b>${e.boss?'<span class="dgchip boss">Boss</span>':e.elite?'<span class="dgchip boss">Elite</span>':''}
   <div class="dgchips"><span class="dgchip">${ROLE[e.role].name}</span><span class="dgchip el-${e.el}">${EL[e.el].name}</span></div>
   <small>HP ${e.hp} · ATK ${e.atk} · SPD ${Math.round(e.spd)}</small><small class="dgab"><b>${ABILITY[e.ab].name}</b></small>${e.mech?`<small class="dgab"><b>${PASSIVE[e.passive].name}</b> · ${e.mech}</small>`:''}</div>`;
 }
-const dgFoeMini=e=>`<div class="dgfoemini"><span class="em">${e.emoji||'🐮'}</span> <b>${e.name}</b>${e.boss?' <span class="dgchip boss">Boss</span>':e.elite?' <span class="dgchip boss">Elite</span>':''} <span class="dgchip">${ROLE[e.role].name}</span><span class="dgchip el-${e.el}">${EL[e.el].name}</span> <small>HP ${e.hp} · ATK ${e.atk}</small>${e.mech?`<small class="dgab">${e.mech}</small>`:''}</div>`;
+const dgFoeMini=e=>`<div class="dgfoemini">${dgMini(e)} <b>${e.name}</b>${e.boss?' <span class="dgchip boss">Boss</span>':e.elite?' <span class="dgchip boss">Elite</span>':''} <span class="dgchip">${ROLE[e.role].name}</span><span class="dgchip el-${e.el}">${EL[e.el].name}</span> <small>HP ${e.hp} · ATK ${e.atk}</small>${e.mech?`<small class="dgab">${e.mech}</small>`:''}</div>`;
 
 /* ---------- the home screen ---------- */
 function dgPips(){const h=S.dg.hay;return Array.from({length:DG_TUNE.hayMax},(_,i)=>`<i class="dgpip${i<h?' on':''}"></i>`).join('')}
@@ -105,15 +120,16 @@ function dgHud(run){
   ${run.relics.length?`<details class="dgrelwrap" data-dgp="r" ${dgPracOpen==='r'?'open':''}><summary>Relics (${run.relics.length})</summary><div class="dgrelgrid">${run.relics.map(id=>`<div class="dgrelc"><b>${RELICS[id].emoji} ${RELICS[id].name}</b><small>${RELICS[id].text}</small></div>`).join('')}</div></details>`:'<p class="mute" style="margin:6px 0 0">No relics yet. Elites and bosses always drop one; plain fights almost never do.</p>'}</div>`;
 }
 function dgMapHTML(run){
-  return `<h2>Choose your path</h2><div class="dgnodes">${run.nodes.map((n,i)=>{
+  return `<div class="panel dgshopbar"><div class="row">${dgKeeper(run)}<div class="grow"><h3 style="margin:0">Wandering Shop</h3><p class="mute" style="margin:2px 0 0">Open on every floor. Browsing never costs you the floor, and the stock changes on the next one. You have <b>${run.clovers}</b> Clovers.</p></div>${dbtn('dgshop','Visit the shop','','go')}</div></div>
+  <h2>Choose your path</h2><div class="dgnodes">${run.nodes.map((n,i)=>{
     const N=NODE[n.type],foes=Dg.preview(n,run.floor);
-    return `<div class="panel dgnode ${n.type}"><div class="row"><span class="dgn-em" aria-hidden="true">${N.emoji}</span><div class="grow"><h3>${N.name}</h3><p class="mute" style="margin:2px 0 0">${N.text}</p></div></div>
+    return `<div class="panel dgnode ${n.type}"><div class="row">${dgPart(n.type)}<div class="grow"><h3>${N.name}</h3><p class="mute" style="margin:2px 0 0">${N.text}</p></div></div>
     ${foes.length?`<div class="dgfoemin">${foes.map(dgFoeMini).join('')}</div>`:''}
     <div class="row" style="margin-top:8px">${dbtn('dgtake',n.type==='boss'?'Face the boss':'Take this path',i,'go')}</div></div>`}).join('')}</div>`;
 }
 function dgFightIntro(run){
   const foes=Dg.preview(run.node,run.floor),N=NODE[run.node.type];
-  return `<div class="panel"><div class="row"><span class="dgn-em">${N.emoji}</span><div class="grow"><h2 style="margin:0">${N.name}</h2><p class="mute" style="margin:2px 0 0">${dgSum?'':'This fight was in progress. It starts again from the beginning with the same enemies.'}</p></div></div>
+  return `<div class="panel"><div class="row">${dgPart(run.node.type)}<div class="grow"><h2 style="margin:0">${N.name}</h2><p class="mute" style="margin:2px 0 0">${dgSum?'':'This fight was in progress. It starts again from the beginning with the same enemies.'}</p></div></div>
   <div class="dgfoes">${foes.map(dgEnemyCard).join('')}</div><div class="row" style="margin-top:12px">${dbtn('dgbegin','Begin fight','','go')}</div></div>`;
 }
 function dgPickHTML(run){
@@ -124,11 +140,12 @@ function dgPickHTML(run){
 const DG_SHOPITEM={heal:['🌾','Fresh Hay',`Heals every cow for ${Math.round(DG_TUNE.shopHeal*100)}% of its max HP.`],feed:['🥕','Hearty Feed','One cow gets +20% max HP for the rest of the run (up to 5 times).'],horns:['🪓','Sharpened Horns','One cow gets +15% ATK for the rest of the run (up to 5 times).'],train:['📘','Training Day','One cow\'s ability gets +1 level: +15% effect and 8% shorter cooldown (up to level 4).']};
 function dgShopHTML(run){
   const sh=run.shop;
-  return `<div class="panel"><div class="row"><span class="dgn-em">🛒</span><div class="grow"><h2 style="margin:0">Shop</h2><p class="mute" style="margin:2px 0 0">You have <b>${run.clovers}</b> Clovers.${sh.disc<1?` Prices are ${Math.round((1-sh.disc)*100)}% lower thanks to your squad.`:''}</p></div>${dbtn('dgleave','Leave the shop','','go')}</div></div>
+  return `<div class="panel"><div class="row">${dgKeeper(run)}<div class="grow"><h2 style="margin:0">Shop</h2><p class="dgsay">“${DG_KEEP[(run.floor+run.seed)%DG_KEEP.length]}”</p><p class="mute" style="margin:2px 0 0">You have <b>${run.clovers}</b> Clovers.${sh.disc<1?` Prices are ${Math.round((1-sh.disc)*100)}% lower thanks to your squad.`:''}</p></div>${dbtn('dgleave','Back to the path','','go')}</div></div>
   <div class="dgnodes">${sh.items.map((it,i)=>{
     const sold=it.sold,poor=run.clovers<it.price;let name,text,em;
     if(it.k==='relic'){const R_=RELICS[it.id];em=R_.emoji;name=R_.name;text=R_.text}else{[em,name,text]=DG_SHOPITEM[it.k]}
-    const act=`<div class="row">${sold?'<b>Sold</b>':Dg.needsTarget(it)?run.squad.map((c,t)=>dbtn('dgbuy',dgNm(c.id),i+':'+t,'',poor||!Dg.canTarget(run,it,t))).join(''):dbtn('dgbuy','Buy','' +i,'go',poor)}</div>`;
+    const owned=it.k==='relic'&&run.relics.includes(it.id);
+    const act=`<div class="row">${sold?'<b>Sold</b>':owned?'<b>Already owned</b>':Dg.needsTarget(it)?run.squad.map((c,t)=>dbtn('dgbuy',dgNm(c.id),i+':'+t,'',poor||!Dg.canTarget(run,it,t))).join(''):dbtn('dgbuy','Buy','' +i,'go',poor)}</div>`;
     return `<div class="panel dgnode shopi${sold?' sold':''}"><div class="row"><span class="dgn-em">${em}</span><div class="grow"><h3>${name}</h3></div><b class="dgprice">🍀 ${it.price}</b></div><p>${text}</p>${act}</div>`}).join('')}</div>`;
 }
 function dgRestHTML(run){
@@ -144,7 +161,7 @@ function dgEventHTML(run){
 }
 function dgRunHTML(){
   const run=S.dg.run;let body='';
-  if(run.stage==='map')body=dgMapHTML(run);
+  if(run.stage==='map')body=run.shopOpen&&run.shop?dgShopHTML(run):dgMapHTML(run);
   else if(run.stage==='fight')body=dgFightIntro(run);
   else if(run.stage==='pick')body=dgPickHTML(run);
   else if(run.stage==='shop')body=dgShopHTML(run);
@@ -155,23 +172,25 @@ function dgRunHTML(){
 
 /* ---------- the arena ---------- */
 function dgUnitHTML(u){
-  const b=dgB,A=u.ab&&ABILITY[u.ab];
-  return `<div class="dgu${u.side?' foe':''}${u.alive?'':' down'}${b.focus&&b.focus.uid===u.uid&&b.focus.until>b.t?' focused':''}${u.tmp?' tmp':''}" id="dgu${u.uid}" ${u.side&&u.alive?`data-dg="tgt" data-arg="${u.uid}" role="button" tabindex="0" aria-label="Focus ${u.name}"`:''}>
-  <div class="fl"></div><div class="dgart">${u.cow?art(BY[u.cow]):`<span class="em">${u.emoji}</span>`}</div>
+  const b=dgB,A=u.ab&&ABILITY[u.ab],pc=dgPct(u.hp,u.maxhp);
+  return `<div class="dgu${u.side?' foe':''}${u.side&&DG_BOSSN.has(u.name)?' boss':''}${u.alive?'':' down'}${b.focus&&b.focus.uid===u.uid&&b.focus.until>b.t?' focused':''}${u.tmp?' tmp':''}" id="dgu${u.uid}" style="--bd:${(1+u.uid*.83%2.4).toFixed(2)}s" ${u.side&&u.alive?`data-dg="tgt" data-arg="${u.uid}" role="button" tabindex="0" aria-label="Focus ${u.name}"`:''}>
+  <div class="fl"></div><div class="dgart">${dgArtOf(u)}</div>
   <b class="nm">${u.name}</b>
-  <div class="hpb"><i style="width:${dgPct(u.hp,u.maxhp)}%"></i><span>${Math.ceil(u.hp)} / ${Math.ceil(u.maxhp)}</span></div>
+  <div class="hpb"><em class="gh" style="width:${pc}%"></em><i style="width:${pc}%"></i><span>${Math.ceil(u.hp)} / ${Math.ceil(u.maxhp)}</span></div>
   <div class="barb"><i style="width:${Math.min(100,u.bar)}%"></i></div>
   <div class="stt"></div><small class="abn">${A?A.name:'Nudge'}</small></div>`;
 }
 const dgArenaInner=()=>{const us=dgB.units.filter(u=>!(u.tmp&&!u.alive));
   return `<div class="dgside">${us.filter(u=>!u.side).map(dgUnitHTML).join('')}</div><div class="dgvs">VS</div><div class="dgside">${us.filter(u=>u.side).map(dgUnitHTML).join('')}</div>`};
 
+function dgBannerHTML(){const u=dgB.units.find(x=>x.side&&DG_BOSSN.has(x.name));return u?`<div class="dgbanner" aria-hidden="true"><small>${dgRunFight&&S.dg.run?'Floor '+S.dg.run.floor:'Practice'}</small><b>${u.name}</b></div>`:''}
+function dgBossIntro(){if(dgB&&dgB.units.some(x=>x.side&&DG_BOSSN.has(x.name))){dgBannerOn=true;dgStop=performance.now()+1600;setTimeout(()=>{dgBannerOn=false;const el=document.querySelector('.dgbanner');if(el)el.remove()},2300)}}
 function dgFightHTML(){
   const b=dgB,g=S.dg,run=dgRunFight?g.run:null,node=run&&run.node;
   const title=run?`Floor ${run.floor} · ${node?NODE[node.type].name:'Fight'} · ${dgActName(run.floor)}`:`Practice · Floor ${g.floor} · ${dgActName(g.floor)}`;
   return `<div class="panel"><div class="row"><b class="grow">${title} · <span id="dgT">${b.t.toFixed(0)}</span>s</b>
   ${[1,2,4].map(n=>dbtn('dgspeed','×'+n,n,dgSpeed===n?'go':'',b.over)).join('')}${dbtn('dgskip','Skip','','',b.over)}</div></div>
-  <div id="dgArena" class="dgb">${dgArenaInner()}</div>
+  ${dgBannerOn?dgBannerHTML():''}<div id="dgArena" class="dgb">${dgArenaInner()}</div>
   <div class="row dgcalls"><button id="dgRally" data-dg="rally" class="go">Rally</button><button id="dgFocus" data-dg="focus" aria-pressed="${dgArmed}">Focus</button><span class="mute" id="dgHint"></span></div>
   <div id="dgLog" class="panel dglog">${dgLog.map(x=>`<div>${x}</div>`).join('')}</div><div id="dgRes">${b.over?dgResultHTML():''}</div>`;
 }
@@ -196,36 +215,56 @@ function dungeonHTML(){
 }
 
 /* ---------- drawing a running fight ---------- */
-function dgFloat(uid,text,cls){
+function dgFloat(uid,text,cls,style){
   const el=document.querySelector('#dgu'+uid+' .fl');if(!el)return;
-  while(el.childNodes.length>4)el.removeChild(el.firstChild);
-  const s=document.createElement('span');s.className=cls;s.textContent=text;el.appendChild(s);setTimeout(()=>s.remove(),1100);
+  while(el.childNodes.length>7)el.removeChild(el.firstChild);
+  const s=document.createElement('span');s.className=cls;s.textContent=text;s.style.cssText=(style||'')+';--dx:'+Math.round(dgRnd(-18,18))+'px';el.appendChild(s);setTimeout(()=>s.remove(),1200);
+}
+/* an expanding ring on a unit, in a colour (hits, heals, statuses) */
+function dgFx(uid,col,cls){
+  const el=document.querySelector('#dgu'+uid+' .fl');if(!el)return;
+  while(el.childNodes.length>7)el.removeChild(el.firstChild);
+  const i=document.createElement('i');i.className='fxr'+(cls?' '+cls:'');i.style.setProperty('--c',col||'#fff');el.appendChild(i);setTimeout(()=>i.remove(),600);
 }
 function dgFlash(uid,cls){const el=document.getElementById('dgu'+uid);if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+function dgShake(cls){const el=document.getElementById('dgArena');if(!el)return;el.classList.remove('shk1','shk2');void el.offsetWidth;el.classList.add(cls)}
 function dgSay(t){dgLog.push(t);if(dgLog.length>7)dgLog.shift()}
 function dgEvents(evs,animate=true){
   const b=dgB,nm=i=>i>=0&&b.units[i]?b.units[i].name:'Someone';
   for(const e of evs){
     switch(e.k){
-      case 'act':if(e.ab!=='nudge'){const u=b.units[e.u];if(animate)dgFloat(e.u,ABILITY[e.ab].name,'abil');dgSay(`${u.name} uses ${ABILITY[e.ab].name}.`);if(animate&&!u.side&&typeof moo==='function'&&Math.random()<.35)moo()}break;
+      case 'act':if(e.ab!=='nudge'){const u=b.units[e.u];if(animate){dgFloat(e.u,ABILITY[e.ab].name,'abil');dgFlash(e.u,'cast');dgSnd('dgAbility',{gap:140,rate:dgRnd(.9,1.2)})}dgSay(`${u.name} uses ${ABILITY[e.ab].name}.`);if(animate&&!u.side&&typeof moo==='function'&&Math.random()<.35)moo()}break;
       case 'hit':case 'dot':case 'counter':case 'reflect':
-        if(e.amt>=.5){if(animate){dgFloat(e.to,'−'+Math.round(e.amt),'dmg'+(b.units[e.to].side?' e':''));dgFlash(e.to,'hit');if(typeof sfx==='function'&&e.k==='hit')sfx('plop',{gap:160,rate:.8+Math.random()*.4})}}
+        if(e.amt>=.5&&animate){
+          const tu=b.units[e.to],foe=!!tu.side,frac=e.amt/Math.max(1,tu.maxhp),big=frac>=.2,huge=frac>=.4,col=foe||e.el!=='neutral'?(DG_ELT[e.el]||DG_ELT.neutral):DG_ELT.neutral;
+          if(e.k==='dot'){dgFloat(e.to,Math.round(e.amt),'dmg dot','color:'+col)}
+          else{
+            dgFloat(e.to,'−'+Math.round(e.amt)+(huge?'!!':big?'!':''),'dmg'+(foe?' e':'')+(huge?' s3':big?' s2':' s1'),'color:'+col);
+            dgFlash(e.to,'hit');dgFx(e.to,DG_EL[e.el]||'#fff',big?'big':'');
+            if(e.k==='hit'&&e.u>=0&&e.u!==e.to)dgFlash(e.u,'lunge');
+            if(huge){dgShake('shk2');dgStop=Math.max(dgStop,performance.now()+120)}else if(big)dgShake('shk1');
+            if(e.k==='hit'){
+              if(!foe)dgSnd('dgCowHurt',{gap:650});
+              if(huge)dgSnd('dgCrit',{gap:160});else if(big)dgSnd('dgHitHeavy',{gap:140});else dgSnd('dgHitLight',{gap:80,rate:dgRnd(.85,1.2)});
+            }
+          }
+        }
         break;
-      case 'heal':if(animate&&e.amt>=.5)dgFloat(e.to,'+'+Math.round(e.amt),'heal');break;
-      case 'absorb':if(animate)dgFloat(e.to,'Blocked','st');break;
+      case 'heal':if(animate&&e.amt>=.5){dgFloat(e.to,'+'+Math.round(e.amt),'heal');dgFx(e.to,'#6be08a','soft');dgSnd('dgHeal',{gap:220})}break;
+      case 'absorb':if(animate){dgFloat(e.to,'Blocked','st','color:#1e90d0');dgFx(e.to,'#8fd8ff','soft');dgSnd('dgBlock',{gap:140})}break;
       case 'miss':if(animate)dgFloat(e.to,'Miss','st');break;
-      case 'dodge':if(animate)dgFloat(e.to,'Dodge','st');break;
-      case 'status':if(animate&&DG_SHOW.has(e.s))dgFloat(e.to,DG_NAME[e.s]||e.s,'st');break;
-      case 'combo':if(animate)dgFloat(e.to,DG_COMBO[e.c]||e.c,'combo');dgSay(`${DG_COMBO[e.c]||e.c} on ${nm(e.to)}`);break;
-      case 'windup':if(animate)dgFloat(e.u,'Winding up…','abil');dgSay(`${nm(e.u)} is winding up ${ABILITY[e.ab].name}!`);break;
-      case 'interrupt':if(animate)dgFloat(e.u,'Interrupted!','combo');dgSay(`${nm(e.u)} was interrupted!`);break;
+      case 'dodge':if(animate)dgFloat(e.to,'Dodge','st','color:#6a4de0');break;
+      case 'status':if(animate&&DG_SHOW.has(e.s)){dgFloat(e.to,DG_NAME[e.s]||e.s,'st stn','color:'+(DG_STCOL[e.s]||'#444'));dgFx(e.to,DG_STCOL[e.s]||'#fff','soft');if(DG_SSND[e.s])dgSnd(DG_SSND[e.s],{gap:180})}break;
+      case 'combo':if(animate){dgFloat(e.to,DG_COMBO[e.c]||e.c,'combo');dgFx(e.to,'#ffb347','big');dgFlash(e.to,'hit');dgShake('shk2');dgSnd('dgCombo',{gap:250})}dgSay(`${DG_COMBO[e.c]||e.c} on ${nm(e.to)}`);break;
+      case 'windup':if(animate){dgFloat(e.u,'Winding up…','abil');if(b.units[e.u]&&b.units[e.u].side&&DG_BOSSN.has(b.units[e.u].name)){const a=document.getElementById('dgArena');if(a){a.classList.remove('bflash');void a.offsetWidth;a.classList.add('bflash')}}dgSnd('dgWindup',{gap:300})}dgSay(`${nm(e.u)} is winding up ${ABILITY[e.ab].name}!`);break;
+      case 'interrupt':if(animate){dgFloat(e.u,'Interrupted!','combo');dgSnd('dgInterrupt',{gap:200})}dgSay(`${nm(e.u)} was interrupted!`);break;
       case 'execute':dgSay(`${nm(e.to)} was executed.`);break;
-      case 'down':if(!e.expire)dgSay(`${nm(e.to)} is down.`);break;
-      case 'revive':dgSay(`${nm(e.to)} is back on its hooves!`);break;
-      case 'spawn':dgSay(`${nm(e.to)} joins the fight.`);break;
-      case 'call':dgSay(e.c==='rally'?'Rally! Your cows speed up.':`Focus! Everyone targets ${nm(e.to)}.`);if(animate&&typeof sfx==='function')sfx('whoosh',{gap:300});break;
-      case 'clovers':dgSay(`+${e.n} Clovers`);break;
-      case 'end':dgSay(e.win?'Victory!':'Your squad has fallen.');if(typeof sfx==='function'&&e.win)sfx('victory',{solo:1});break;
+      case 'down':if(!e.expire){dgSay(`${nm(e.to)} is down.`);if(animate){const du=b.units[e.to];if(du&&du.side){dgFloat(e.to,'💨','poof');dgSnd('dgFoeDown',{gap:200})}else dgSnd('dgCowFaint',{gap:300});dgShake('shk1')}}break;
+      case 'revive':if(animate){dgFloat(e.to,'Back up!','heal');dgFx(e.to,'#fff3a0','big');dgSnd('dgHeal',{gap:200})}dgSay(`${nm(e.to)} is back on its hooves!`);break;
+      case 'spawn':if(animate)dgSnd('dgAbility',{gap:200,rate:.8});dgSay(`${nm(e.to)} joins the fight.`);break;
+      case 'call':dgSay(e.c==='rally'?'Rally! Your cows speed up.':`Focus! Everyone targets ${nm(e.to)}.`);if(animate)dgSnd(e.c==='rally'?'dgRally':'dgFocus',{gap:300});break;
+      case 'clovers':dgSay(`+${e.n} Clovers`);if(animate)dgSnd('dgClover',{gap:300});break;
+      case 'end':dgSay(e.win?'Victory!':'Your squad has fallen.');if(e.win)dgSnd('victory',{solo:1});else dgSnd('dgDefeat',{solo:1});break;
     }
   }
 }
@@ -239,10 +278,12 @@ function dgUpdate(){
     const el=document.getElementById('dgu'+u.uid);if(!el)continue;
     el.classList.toggle('down',!u.alive);el.classList.toggle('windup',!!u.windup);
     el.classList.toggle('focused',!!(b.focus&&b.focus.uid===u.uid&&b.focus.until>b.t&&u.alive));
-    el.querySelector('.hpb i').style.width=dgPct(u.hp,u.maxhp)+'%';el.querySelector('.hpb span').textContent=Math.ceil(u.hp)+' / '+Math.ceil(u.maxhp);
+    const pc=dgPct(u.hp,u.maxhp)+'%',hb=el.querySelector('.hpb');
+    hb.querySelector('i').style.width=pc;hb.querySelector('.gh').style.width=pc;hb.querySelector('span').textContent=Math.ceil(u.hp)+' / '+Math.ceil(u.maxhp);hb.classList.toggle('low',u.alive&&u.hp/u.maxhp<.25);
     el.querySelector('.barb i').style.width=(u.windup?dgPct(b.t-(u.windup.until-ABILITY[u.windup.id].windup),ABILITY[u.windup.id].windup):Math.min(100,u.bar))+'%';
-    let s='';for(const k in DG_ST)if(b.get(u,k))s+=DG_ST[k];if(u.shield&&u.shield.until>b.t&&u.shield.amt>0)s+='🔰';
-    el.querySelector('.stt').textContent=s;
+    let s='';for(const k in DG_ST)if(b.get(u,k))s+=`<span class="stb s-${k}" title="${DG_NAME[k]||k}">${DG_ST[k]}</span>`;if(u.shield&&u.shield.until>b.t&&u.shield.amt>0)s+='<span class="stb s-shield" title="Shield">🔰</span>';
+    const st=el.querySelector('.stt');if(st.dataset.s!==s){st.dataset.s=s;st.innerHTML=s}
+    const fx=u.alive?(DG_FXP.find(k=>b.get(u,k))||''):'';if((el.dataset.fx||'')!==fx){if(el.dataset.fx)el.classList.remove('fx-'+el.dataset.fx);if(fx)el.classList.add('fx-'+fx);el.dataset.fx=fx}
   }
   const T=$('#dgT');if(T)T.textContent=b.t.toFixed(0);
   const r=$('#dgRally'),f=$('#dgFocus'),h=$('#dgHint');
@@ -257,11 +298,11 @@ function dgStart(seed){          /* a practice fight */
   const sq=dgSquad();if(!sq.length)return;
   if(seed!==undefined)dgSeed=seed;
   dgB=new Battle(sq.map(dgEntry),dgEnemies(),dgSeed,{});dgRunFight=false;dgSum=null;
-  dgLog=[];dgAcc=0;dgArmed=false;dgSay('The fight begins!');
+  dgLog=[];dgAcc=0;dgArmed=false;dgSay('The fight begins!');dgBossIntro();dgSnd(S.dg.kind==='boss'?'dgBoss':'dgFightStart',{gap:300});
 }
 function dgStartRunFight(){      /* a fight of the run: same enemies and seed every time this node is started */
   const run=S.dg.run;if(!run||run.stage!=='fight')return;
-  dgB=Dg.battle(run);dgRunFight=true;dgSettled=false;dgSum=null;dgLog=[];dgAcc=0;dgArmed=false;dgSay('The fight begins!');
+  dgB=Dg.battle(run);dgRunFight=true;dgSettled=false;dgSum=null;dgLog=[];dgAcc=0;dgArmed=false;dgSay('The fight begins!');dgBossIntro();dgSnd(run.node&&run.node.type==='boss'?'dgBoss':'dgFightStart',{gap:300});
 }
 /* the fight is over: the run takes the result and is saved straight away. A lost fight ends the run and pays out. */
 function dgSettle(){
@@ -289,6 +330,7 @@ function dgSkip(){
 /* one real-time tick: advance the battle by (50 ms x speed) of fight time */
 setInterval(()=>{
   const b=dgB;if(!b||b.over||tab!=='Dungeon'||document.hidden)return;
+  if(performance.now()<dgStop){dgUpdate();return}      // hit-stop: a crit freezes the fight for a blink
   dgAcc+=.05*dgSpeed;let evs=[];
   while(dgAcc>=FIGHT.DT&&!b.over){dgAcc-=FIGHT.DT;evs=evs.concat(b.step())}
   if(evs.length)dgEvents(evs);
@@ -333,11 +375,12 @@ function dgClick(e){
   }
   /* the run */
   if(run){
-    if(a==='dgtake'){if(Dg.take(run,+x,g)&&run.stage==='fight')sfx('whoosh',{gap:300})}
+    if(a==='dgtake'){if(Dg.take(run,+x,g))sfx(run.stage==='fight'?'whoosh':'dgStep',{gap:300})}
+    if(a==='dgshop'){if(Dg.openShop(run,g))sfx('dgShopOpen',{gap:200})}
     if(a==='dgbegin')dgStartRunFight();
     if(a==='dgcont'){dgB=null;dgRunFight=false;dgSum=null;dgSettled=false}
-    if(a==='dgchoose'){if(Dg.choose(run,+x))sfx('shine',{solo:1})}
-    if(a==='dgbuy'){const [i,tg]=x.split(':');if(Dg.buy(run,+i,tg===undefined?undefined:+tg))sfx('cash')}
+    if(a==='dgchoose'){if(Dg.choose(run,+x))sfx('dgRelic',{solo:1})}
+    if(a==='dgbuy'){const [i,tg]=x.split(':');if(Dg.buy(run,+i,tg===undefined?undefined:+tg)){sfx('cash');const bi=run.shop&&run.shop.items[+i];if(bi&&bi.k==='relic')sfx('dgRelic',{solo:1})}}
     if(a==='dgleave')Dg.leave(run);
     if(a==='dgrest'){const [c,tg]=x.split(':');if(Dg.rest(run,c,tg===undefined?undefined:+tg))sfx(c==='heal'?'plop':'hammer',{solo:1})}
     if(a==='dgevent'){if(Dg.eventPick(run,+x,g))sfx('moo1',{gap:300})}
