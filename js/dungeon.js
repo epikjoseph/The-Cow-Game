@@ -48,7 +48,7 @@ const NODE={
   event:{name:'Event',emoji:'❓',text:'Something strange on the path. A risk, a reward, or both.'},
   boss:{name:'Boss',emoji:'👑',text:'The boss of this part of the farm. Win and you pick a relic.'}
 };
-const NODE_W={fight:5,elite:.15,rest:.9,event:1.6};   // the shop is no longer a path: it is always open from the map (Dg.openShop)
+const NODE_W={fight:5,elite:.15,rest:.3,event:.6};   // the shop is no longer a path: it is always open from the map (Dg.openShop)
    // elites are mostly the scheduled ones (DG_TUNE.eliteEvery); heals (rest nodes) are rarer than they were
 /* the three act bosses give a first-time reward: an Epic pull ticket and a cow only the Dungeon hands out */
 const BOSS_COW={mudlord:'hollow-mudlord',thistle:'thistle-queen',gruber:'prize-heifer'};
@@ -151,11 +151,13 @@ const Dg={
     const f=run.floor,r=Dg.rng(run.seed,'map',f),sp=actSpan(f),pos=f-sp.start+1,last=sp.end-sp.start+1;
     const mk=(t,i)=>({type:t,seed:Dg.hash(run.seed,'node',f,i)});
     if(isBossFloor(f))return [mk('boss',0)];
-    if(pos===1)return [mk('fight',0),mk('fight',1)];                    // the first floor of an act: two fights, different enemies
+    /* how many paths a floor has is rolled, never forced: 1 path 25%, 2 paths 50%, 3 paths 25% (the boss floor has just the boss) */
+    const roll=r(),want=roll<.25?1:roll<.75?2:3;
+    if(pos===1)return Array.from({length:want},(_,i)=>mk('fight',i));      // the first floor of an act: only fights (different enemies)
     const allowed=t=>t==='fight'||(t==='elite'&&pos>=4)||(t==='event'&&pos>=2)||(t==='rest'&&pos>=3);
-    const pool=Object.keys(NODE_W).filter(allowed),n=Math.min(pool.length,pos>=3&&r()<.5?3:2),types=[];
+    const pool=Object.keys(NODE_W).filter(allowed),n=want,types=[];
     while(types.length<n){
-      const left=pool.filter(t=>!types.includes(t));let x=r()*left.reduce((a,t)=>a+NODE_W[t],0),pick=left[left.length-1];
+      const left=pool.filter(t=>t==='fight'||!types.includes(t));   // fights can show twice (different enemies), so a rest or event is no longer forced into every 3-path floorlet x=r()*left.reduce((a,t)=>a+NODE_W[t],0),pick=left[left.length-1];
       for(const t of left){x-=NODE_W[t];if(x<0){pick=t;break}}
       types.push(pick);
     }

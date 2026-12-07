@@ -111,21 +111,23 @@ function dgSquadStatus(run){
   <div class="hpb"><i style="width:${c.hpf*100}%"></i><span>${Math.ceil(c.hpf*mx)} / ${mx}</span></div>
   <small>Ability Lv ${c.abUp+1}${c.hpB?` · +${c.hpB*20}% HP`:''}${c.atkB?` · +${c.atkB*15}% ATK`:''}${c.cur?' · cursed':''}</small></div>`}).join('')}</div>`;
 }
-function dgHud(run){
+/* floor colour: green at the start, getting hotter all the way to red at floor 100, purple beyond */
+const dgFloorCol=f=>f>100?'hsl(285,65%,48%)':`hsl(${Math.round(120-f*1.2)},68%,${f<45?38:42}%)`;
+function dgFloorHead(run){
+  return `<div class="dgfloor" style="--fc:${dgFloorCol(run.floor)}"><small>Floor</small><b>${run.floor}</b><span>${dgActName(run.floor)}${run.daily?' <span class="dgchip boss">Daily</span>':''}</span></div>`;
+}
+/* left pane: the path so far, your cows, relics, end run */
+function dgLeft(run){
   const trail=run.trail.slice(-14).map(t=>`<span title="${NODE[t].name}">${NODE[t].emoji}</span>`).join('');
-  return `<div class="panel dghud"><div class="row"><b class="grow">Floor ${run.floor} · ${dgActName(run.floor)}${run.daily?' <span class="dgchip boss">Daily</span>':''}</b><span class="dgclv" title="Clovers only exist during a run">🍀 <b>${run.clovers}</b> Clovers</span>
-  ${dgRetire?`<b>End the run here?</b>${dbtn('dgretire2','Yes, end it','','go')}${dbtn('dgcancel','Keep going')}`:dbtn('dgretire','End run')}</div>
-  ${trail?`<div class="dgtrail" aria-label="Path so far">${trail}<span class="dgnow">▶</span></div>`:''}
+  return `<aside class="panel dgleft">${trail?`<div class="dgtrail" aria-label="Path so far">${trail}<span class="dgnow">▶</span></div>`:''}
   ${dgSquadStatus(run)}
-  ${run.relics.length?`<details class="dgrelwrap" data-dgp="r" ${dgPracOpen==='r'?'open':''}><summary>Relics (${run.relics.length})</summary><div class="dgrelgrid">${run.relics.map(id=>`<div class="dgrelc"><b>${RELICS[id].emoji} ${RELICS[id].name}</b><small>${RELICS[id].text}</small></div>`).join('')}</div></details>`:'<p class="mute" style="margin:6px 0 0">No relics yet. Elites and bosses always drop one; plain fights almost never do.</p>'}</div>`;
+  ${run.relics.length?`<details class="dgrelwrap" data-dgp="r" ${dgPracOpen==='r'?'open':''}><summary>Relics (${run.relics.length})</summary><div class="dgrelgrid">${run.relics.map(id=>`<div class="dgrelc"><b>${RELICS[id].emoji} ${RELICS[id].name}</b><small>${RELICS[id].text}</small></div>`).join('')}</div></details>`:'<p class="mute" style="margin:8px 0 0;font-size:12px">No relics yet. Elites and bosses always drop one.</p>'}
+  <div class="row" style="margin-top:10px">${dgRetire?`<b>End the run here?</b>${dbtn('dgretire2','Yes, end it','','go')}${dbtn('dgcancel','Keep going')}`:dbtn('dgretire','End run')}</div></aside>`;
 }
 function dgMapHTML(run){
-  return `<div class="panel dgshopbar"><div class="row">${dgKeeper(run)}<div class="grow"><h3 style="margin:0">Wandering Shop</h3><p class="mute" style="margin:2px 0 0">Open on every floor. Browsing never costs you the floor, and the stock changes on the next one. You have <b>${run.clovers}</b> Clovers.</p></div>${dbtn('dgshop','Visit the shop','','go')}</div></div>
-  <h2>Choose your path</h2><div class="dgnodes">${run.nodes.map((n,i)=>{
-    const N=NODE[n.type],foes=Dg.preview(n,run.floor);
-    return `<div class="panel dgnode ${n.type}"><div class="row">${dgPart(n.type)}<div class="grow"><h3>${N.name}</h3><p class="mute" style="margin:2px 0 0">${N.text}</p></div></div>
-    ${foes.length?`<div class="dgfoemin">${foes.map(dgFoeMini).join('')}</div>`:''}
-    <div class="row" style="margin-top:8px">${dbtn('dgtake',n.type==='boss'?'Face the boss':'Take this path',i,'go')}</div></div>`}).join('')}</div>`;
+  return `<h2 class="dgch">Choose your path</h2><div class="dgnodes dgtiles">${run.nodes.map((n,i)=>{
+    const N=NODE[n.type];
+    return `<div class="panel dgnode dgtile ${n.type}"><div class="dgbig">${dgPart(n.type)}</div><h3>${N.name}</h3><p>${N.text}</p>${dbtn('dgtake',n.type==='boss'?'Face the boss':'Take this path',i,'go')}</div>`}).join('')}</div>`;
 }
 function dgFightIntro(run){
   const foes=Dg.preview(run.node,run.floor),N=NODE[run.node.type];
@@ -164,10 +166,10 @@ function dgRunHTML(){
   if(run.stage==='map')body=run.shopOpen&&run.shop?dgShopHTML(run):dgMapHTML(run);
   else if(run.stage==='fight')body=dgFightIntro(run);
   else if(run.stage==='pick')body=dgPickHTML(run);
-  else if(run.stage==='shop')body=dgShopHTML(run);
   else if(run.stage==='rest')body=dgRestHTML(run);
   else if(run.stage==='event')body=dgEventHTML(run);
-  return dgHud(run)+body;
+  const mini=run.stage==='map'&&!run.shopOpen?`<div class="dgshopmini" title="Open on every floor. Visiting never costs the floor.">${dgKeeper(run)}<div><b>Wandering Shop</b><small>Stock changes each floor</small></div>${dbtn('dgshop','Visit','','go')}</div>`:'';
+  return dgFloorHead(run)+`<div class="dgrunbody">${dgLeft(run)}<div class="dgright"><div class="dgtopr"><span class="dgclv" title="Clovers only exist during a run">🍀 <b>${run.clovers}</b> Clovers</span>${mini}</div>${body}</div></div>`;
 }
 
 /* ---------- the arena ---------- */

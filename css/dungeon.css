@@ -142,3 +142,29 @@ button:disabled small{opacity:.8}
 @keyframes dgban{0%{opacity:0;transform:scaleY(.2)}12%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
 @media (max-width:640px){.dgu.boss{width:126px}.dgu.boss .dgart svg{width:100px;height:76px}.dgpart{width:52px;height:40px}.dgnode.boss .dgpart{width:70px;height:54px}}
 @media (prefers-reduced-motion:reduce){.dgb.bflash::after,.dgbanner{animation-duration:.01s}.dgbanner{opacity:1}}
+
+/* ---- run screen layout: big floor number, cows left, clovers + shop + path tiles right ---- */
+.dgfloor{text-align:center;margin:4px 0 12px;line-height:1}
+.dgfloor small{display:block;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--mute)}
+.dgfloor b{display:block;font:700 clamp(64px,15vw,110px)/1 var(--disp);color:var(--fc);text-shadow:0 3px 0 rgba(0,0,0,.14),0 0 22px color-mix(in srgb,var(--fc) 45%,transparent)}
+.dgfloor>span{display:block;margin-top:4px;color:var(--fc);font-weight:700}
+.dgrunbody{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;align-items:start}
+.dgleft{margin-top:0}
+.dgleft .dgsq{grid-template-columns:1fr;margin-top:0}
+.dgleft .dgsqc .dgart{height:64px}.dgleft .dgsqc .dgart svg{width:84px;height:64px}
+.dgleft .dgrelgrid{grid-template-columns:1fr}
+.dgright{min-width:0}
+.dgtopr{display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-bottom:10px}
+.dgtopr .dgclv{font-size:15px}.dgtopr .dgclv b{font:700 22px var(--disp)}
+.dgshopmini{display:flex;align-items:center;gap:8px;padding:4px 8px;border:2px solid #f2b134;border-radius:12px;background:var(--card);font-size:13px}
+.dgshopmini .dgpart.keeper{width:44px;height:34px}.dgshopmini b{display:block;font-size:13px;line-height:1.1}.dgshopmini small{color:var(--mute);font-size:11px}
+.dgshopmini button{padding:4px 12px;font-size:13px}
+.dgch{margin:0 0 8px;text-align:center}
+/* path tiles: square, centered, big icon like the pull cards */
+.dgtiles{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));justify-items:center}
+.dgtile{width:100%;max-width:290px;aspect-ratio:1/1;align-items:center;justify-content:center;text-align:center;gap:6px;padding:12px}
+.dgtile .dgbig{display:flex;justify-content:center}
+.dgtile .dgpart{width:132px;height:100px}.dgtile.boss .dgpart{width:152px;height:114px}
+.dgtile h3{font-size:22px;margin:0}.dgtile p{font-size:13px;color:var(--mute);line-height:1.3}
+.dgtile button{width:100%;margin-top:auto}
+@media (max-width:760px){.dgrunbody{grid-template-columns:1fr}.dgleft .dgsq{grid-template-columns:repeat(3,1fr)}.dgleft .dgsqc .dgart svg{width:54px;height:42px}.dgleft .dgsqc .dgart{height:42px}.dgtile{aspect-ratio:auto;min-height:230px}}
