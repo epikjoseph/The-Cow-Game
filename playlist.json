@@ -1,0 +1,460 @@
+{
+ "base": "https://pub-c10f18a5669340578ac4131a42f4a346.r2.dev/",
+ "tracks": [
+  {
+   "file": "a001.mp3",
+   "category": "ambient",
+   "name": "Ambient A 001"
+  },
+  {
+   "file": "a002.mp3",
+   "category": "ambient",
+   "name": "Ambient A 002"
+  },
+  {
+   "file": "a003.mp3",
+   "category": "ambient",
+   "name": "Ambient A 003"
+  },
+  {
+   "file": "a004.mp3",
+   "category": "ambient",
+   "name": "Ambient A 004"
+  },
+  {
+   "file": "a005.mp3",
+   "category": "ambient",
+   "name": "Ambient A 005"
+  },
+  {
+   "file": "a006.mp3",
+   "category": "ambient",
+   "name": "Ambient A 006"
+  },
+  {
+   "file": "a007.mp3",
+   "category": "ambient",
+   "name": "Ambient A 007"
+  },
+  {
+   "file": "a008.mp3",
+   "category": "ambient",
+   "name": "Ambient A 008"
+  },
+  {
+   "file": "a009.mp3",
+   "category": "ambient",
+   "name": "Ambient A 009"
+  },
+  {
+   "file": "a010.mp3",
+   "category": "ambient",
+   "name": "Ambient A 010"
+  },
+  {
+   "file": "a011.mp3",
+   "category": "ambient",
+   "name": "Ambient A 011"
+  },
+  {
+   "file": "a012.mp3",
+   "category": "ambient",
+   "name": "Ambient A 012"
+  },
+  {
+   "file": "a013.mp3",
+   "category": "ambient",
+   "name": "Ambient A 013"
+  },
+  {
+   "file": "a014.mp3",
+   "category": "ambient",
+   "name": "Ambient A 014"
+  },
+  {
+   "file": "a015.mp3",
+   "category": "ambient",
+   "name": "Ambient A 015"
+  },
+  {
+   "file": "a016.mp3",
+   "category": "ambient",
+   "name": "Ambient A 016"
+  },
+  {
+   "file": "a017.mp3",
+   "category": "ambient",
+   "name": "Ambient A 017"
+  },
+  {
+   "file": "a018.mp3",
+   "category": "ambient",
+   "name": "Ambient A 018"
+  },
+  {
+   "file": "a019.mp3",
+   "category": "ambient",
+   "name": "Ambient A 019"
+  },
+  {
+   "file": "a020.mp3",
+   "category": "ambient",
+   "name": "Ambient A 020"
+  },
+  {
+   "file": "a021.mp3",
+   "category": "ambient",
+   "name": "Ambient A 021"
+  },
+  {
+   "file": "a022.mp3",
+   "category": "ambient",
+   "name": "Ambient A 022"
+  },
+  {
+   "file": "a023.mp3",
+   "category": "ambient",
+   "name": "Ambient A 023"
+  },
+  {
+   "file": "a024.mp3",
+   "category": "ambient",
+   "name": "Ambient A 024"
+  },
+  {
+   "file": "a025.mp3",
+   "category": "ambient",
+   "name": "Ambient A 025"
+  },
+  {
+   "file": "a026.mp3",
+   "category": "ambient",
+   "name": "Ambient A 026"
+  },
+  {
+   "file": "a027.mp3",
+   "category": "ambient",
+   "name": "Ambient A 027"
+  },
+  {
+   "file": "a028.mp3",
+   "category": "ambient",
+   "name": "Ambient A 028"
+  },
+  {
+   "file": "a029.mp3",
+   "category": "ambient",
+   "name": "Ambient A 029"
+  },
+  {
+   "file": "a030.mp3",
+   "category": "ambient",
+   "name": "Ambient A 030"
+  },
+  {
+   "file": "a031.mp3",
+   "category": "ambient",
+   "name": "Ambient A 031"
+  },
+  {
+   "file": "a032.mp3",
+   "category": "ambient",
+   "name": "Ambient A 032"
+  },
+  {
+   "file": "a033.mp3",
+   "category": "ambient",
+   "name": "Ambient A 033"
+  },
+  {
+   "file": "a034.mp3",
+   "category": "ambient",
+   "name": "Ambient A 034"
+  },
+  {
+   "file": "a035.mp3",
+   "category": "ambient",
+   "name": "Ambient A 035"
+  },
+  {
+   "file": "a036.mp3",
+   "category": "ambient",
+   "name": "Ambient A 036"
+  },
+  {
+   "file": "a037.mp3",
+   "category": "ambient",
+   "name": "Ambient A 037"
+  },
+  {
+   "file": "a038.mp3",
+   "category": "ambient",
+   "name": "Ambient A 038"
+  },
+  {
+   "file": "a039.mp3",
+   "category": "ambient",
+   "name": "Ambient A 039"
+  },
+  {
+   "file": "a040.mp3",
+   "category": "ambient",
+   "name": "Ambient A 040"
+  },
+  {
+   "file": "a041.mp3",
+   "category": "ambient",
+   "name": "Ambient A 041"
+  },
+  {
+   "file": "a042.mp3",
+   "category": "ambient",
+   "name": "Ambient A 042"
+  },
+  {
+   "file": "a043.mp3",
+   "category": "ambient",
+   "name": "Ambient A 043"
+  },
+  {
+   "file": "a044.mp3",
+   "category": "ambient",
+   "name": "Ambient A 044"
+  },
+  {
+   "file": "a045.mp3",
+   "category": "ambient",
+   "name": "Ambient A 045"
+  },
+  {
+   "file": "a046.mp3",
+   "category": "ambient",
+   "name": "Ambient A 046"
+  },
+  {
+   "file": "a047.mp3",
+   "category": "ambient",
+   "name": "Ambient A 047"
+  },
+  {
+   "file": "a048.mp3",
+   "category": "ambient",
+   "name": "Ambient A 048"
+  },
+  {
+   "file": "a049.mp3",
+   "category": "ambient",
+   "name": "Ambient A 049"
+  },
+  {
+   "file": "a050.mp3",
+   "category": "ambient",
+   "name": "Ambient A 050"
+  },
+  {
+   "file": "a051.mp3",
+   "category": "ambient",
+   "name": "Ambient A 051"
+  },
+  {
+   "file": "a052.mp3",
+   "category": "ambient",
+   "name": "Ambient A 052"
+  },
+  {
+   "file": "b001.mp3",
+   "category": "edm",
+   "name": "EDM 001"
+  },
+  {
+   "file": "b002.mp3",
+   "category": "edm",
+   "name": "EDM 002"
+  },
+  {
+   "file": "b003.mp3",
+   "category": "edm",
+   "name": "EDM 003"
+  },
+  {
+   "file": "b004.mp3",
+   "category": "edm",
+   "name": "EDM 004"
+  },
+  {
+   "file": "b005.mp3",
+   "category": "edm",
+   "name": "EDM 005"
+  },
+  {
+   "file": "b006.mp3",
+   "category": "edm",
+   "name": "EDM 006"
+  },
+  {
+   "file": "b007.mp3",
+   "category": "edm",
+   "name": "EDM 007"
+  },
+  {
+   "file": "b008.mp3",
+   "category": "edm",
+   "name": "EDM 008"
+  },
+  {
+   "file": "b009.mp3",
+   "category": "edm",
+   "name": "EDM 009"
+  },
+  {
+   "file": "b010.mp3",
+   "category": "edm",
+   "name": "EDM 010"
+  },
+  {
+   "file": "b011.mp3",
+   "category": "edm",
+   "name": "EDM 011"
+  },
+  {
+   "file": "b012.mp3",
+   "category": "edm",
+   "name": "EDM 012"
+  },
+  {
+   "file": "b013.mp3",
+   "category": "edm",
+   "name": "EDM 013"
+  },
+  {
+   "file": "b014.mp3",
+   "category": "edm",
+   "name": "EDM 014"
+  },
+  {
+   "file": "b015.mp3",
+   "category": "edm",
+   "name": "EDM 015"
+  },
+  {
+   "file": "b016.mp3",
+   "category": "edm",
+   "name": "EDM 016"
+  },
+  {
+   "file": "c001.mp3",
+   "category": "ambient",
+   "name": "Ambient C 001"
+  },
+  {
+   "file": "c002.mp3",
+   "category": "ambient",
+   "name": "Ambient C 002"
+  },
+  {
+   "file": "c003.mp3",
+   "category": "ambient",
+   "name": "Ambient C 003"
+  },
+  {
+   "file": "c004.mp3",
+   "category": "ambient",
+   "name": "Ambient C 004"
+  },
+  {
+   "file": "c005.mp3",
+   "category": "ambient",
+   "name": "Ambient C 005"
+  },
+  {
+   "file": "c006.mp3",
+   "category": "ambient",
+   "name": "Ambient C 006"
+  },
+  {
+   "file": "c007.mp3",
+   "category": "ambient",
+   "name": "Ambient C 007"
+  },
+  {
+   "file": "c008.mp3",
+   "category": "ambient",
+   "name": "Ambient C 008"
+  },
+  {
+   "file": "c009.mp3",
+   "category": "ambient",
+   "name": "Ambient C 009"
+  },
+  {
+   "file": "c010.mp3",
+   "category": "ambient",
+   "name": "Ambient C 010"
+  },
+  {
+   "file": "c011.mp3",
+   "category": "ambient",
+   "name": "Ambient C 011"
+  },
+  {
+   "file": "c012.mp3",
+   "category": "ambient",
+   "name": "Ambient C 012"
+  },
+  {
+   "file": "c013.mp3",
+   "category": "ambient",
+   "name": "Ambient C 013"
+  },
+  {
+   "file": "c014.mp3",
+   "category": "ambient",
+   "name": "Ambient C 014"
+  },
+  {
+   "file": "c015.mp3",
+   "category": "ambient",
+   "name": "Ambient C 015"
+  },
+  {
+   "file": "c016.mp3",
+   "category": "ambient",
+   "name": "Ambient C 016"
+  },
+  {
+   "file": "c017.mp3",
+   "category": "ambient",
+   "name": "Ambient C 017"
+  },
+  {
+   "file": "c018.mp3",
+   "category": "ambient",
+   "name": "Ambient C 018"
+  },
+  {
+   "file": "c019.mp3",
+   "category": "ambient",
+   "name": "Ambient C 019"
+  },
+  {
+   "file": "c020.mp3",
+   "category": "ambient",
+   "name": "Ambient C 020"
+  },
+  {
+   "file": "c021.mp3",
+   "category": "ambient",
+   "name": "Ambient C 021"
+  },
+  {
+   "file": "c022.mp3",
+   "category": "ambient",
+   "name": "Ambient C 022"
+  },
+  {
+   "file": "c023.mp3",
+   "category": "ambient",
+   "name": "Ambient C 023"
+  }
+ ]
+}

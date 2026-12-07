@@ -22,14 +22,18 @@ function thock(up){
  }catch(e){}
 }
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled||b.classList.contains('balloon'))return;if(!quiet(b))downOn=true,thock();pressB=b;b.classList.remove('out');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse')});
-/* background music: files live in the music/ folder next to this page */
-const TRACKS=[{src:'music/next-to-you.mp3',name:'Øneheart - next to you'}];
-let musOn=true,musVol=.5,mus=null,musI=0;
+/* background music: tracklist comes from playlist.json (files are hosted externally) */
+let TRACKS=[];
+let musOn=true,musVol=.5,mus=null,musI=0,musCat='all',musFail=0,ALL_TRACKS=[];
+const musShuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* category: 'all' | 'edm' | 'ambient' - call musSetCategory('ambient') from anywhere to switch */
+function musSetCategory(cat){musCat=cat||'all';const pool=ALL_TRACKS.filter(t=>musCat==='all'||t.cat===musCat);if(!pool.length)return;TRACKS=musShuffle(pool.slice());musFail=0;if(mus){mus.loop=false;musI=0;mus.src=TRACKS[0].src;musPlay()}else musI=0}
+fetch('playlist.json').then(r=>r.json()).then(d=>{ALL_TRACKS=d.tracks.map(t=>({src:d.base+t.file,name:t.name,cat:t.category}));musSetCategory(musCat);musPlay()}).catch(()=>{});
 try{musOn=localStorage.getItem('cowMus')!=='0';const v=parseFloat(localStorage.getItem('cowVol'));if(v>=0&&v<=1)musVol=v}catch(e){}
 function musSave(){try{localStorage.setItem('cowMus',musOn?'1':'0');localStorage.setItem('cowVol',String(musVol))}catch(e){}}
 function musVolume(){if(mus)mus.volume=musOn?Math.min(1,musVol*.5*(pullBusy?.35:1)):0;if(typeof ambVolume==='function')ambVolume()}
-function musInit(){if(mus)return;mus=new Audio();mus.preload='auto';mus.loop=TRACKS.length<2;mus.src=TRACKS[0].src;mus.onended=()=>{musI=(musI+1)%TRACKS.length;mus.src=TRACKS[musI].src;musPlay()}}
-function musPlay(){if(!musOn||document.hidden)return;musInit();musVolume();const p=mus.play();if(p&&p.catch)p.catch(()=>{})}
+function musInit(){if(mus)return;mus=new Audio();mus.preload='auto';mus.loop=TRACKS.length<2;mus.src=TRACKS[0].src;mus.onended=()=>{musI=(musI+1)%TRACKS.length;mus.src=TRACKS[musI].src;musPlay()};mus.onplaying=()=>{musFail=0};mus.onerror=()=>{if(TRACKS.length<2||++musFail>=TRACKS.length)return;musI=(musI+1)%TRACKS.length;mus.src=TRACKS[musI].src;musPlay()}}
+function musPlay(){if(!musOn||document.hidden||!TRACKS.length)return;musInit();musVolume();const p=mus.play();if(p&&p.catch)p.catch(()=>{})}
 document.addEventListener('pointerdown',musPlay,{once:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mus)mus.pause()}else if(musOn)musPlay()});
 document.addEventListener('input',e=>{if(e.target.id==='musvol'){musVol=e.target.value/100;musSave();musVolume();if(musOn&&mus&&mus.paused)musPlay()}});
