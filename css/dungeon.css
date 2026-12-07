@@ -160,3 +160,5 @@ button:disabled small{opacity:.8}
 .dgban.boss{--edge:#ffcf4a;--bgd:radial-gradient(circle at 50% 22%,#fff0a8 0,#ffc933 28%,#c9570f 62%,#4a1608 100%)}
 .dgban.shop{--edge:#ff7ac8;--bgd:radial-gradient(circle at 50% 28%,#ffc2ea 0,#e050a8 34%,#7a1f6e 70%,#2a0a2e 100%)}
 @media (max-width:640px){.dgban .dgpart,.dgban.boss .dgpart{width:112px;height:84px}.dgban{min-height:360px}}
+.dgban{cursor:pointer;transition:transform .15s,filter .15s}.dgban:hover,.dgban:focus-visible{transform:translateY(-4px);filter:brightness(1.1);outline:none}.dgban:active{transform:translateY(-1px)}
+.dgban .dgbin{padding-bottom:70px}

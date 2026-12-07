@@ -123,9 +123,9 @@ function dgMapHTML(run){
   return `<div class="panel dgshopbar"><div class="row">${dgKeeper(run)}<div class="grow"><h3 style="margin:0">Wandering Shop</h3><p class="mute" style="margin:2px 0 0">Open on every floor. Browsing never costs you the floor, and the stock changes on the next one. You have <b>${run.clovers}</b> Clovers.</p></div>${dbtn('dgshop','Visit the shop','','go')}</div></div>
   <h2>Choose your path</h2><div class="dgbans">${run.nodes.map((n,i)=>{
     const N=NODE[n.type],foes=Dg.preview(n,run.floor);
-    return `<div class="dgban ${n.type}"><div class="dgbin">${dgPart(n.type)}<h3>${N.name}</h3><p>${N.text}</p>
+    return `<div class="dgban ${n.type}" data-dg="dgtake" data-arg="${i}" role="button" tabindex="0" aria-label="${N.name}: ${n.type==='boss'?'Face the boss':'Take this path'}"><div class="dgbin">${dgPart(n.type)}<h3>${N.name}</h3><p>${N.text}</p>
     ${foes.length?`<div class="dgfoemin">${foes.map(dgFoeMini).join('')}</div>`:''}
-    <div class="dgbbtn">${dbtn('dgtake',n.type==='boss'?'Face the boss':'Take this path',i,'go')}</div></div></div>`}).join('')}</div>`;
+    </div></div>`}).join('')}</div>`;
 }
 function dgFightIntro(run){
   const foes=Dg.preview(run.node,run.floor),N=NODE[run.node.type];
@@ -348,7 +348,7 @@ document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.datase
 /* ---------- clicks ---------- */
 function dgClick(e){
   const t=e.target.closest('[data-dg]');if(!t)return;
-  if(t.tagName!=='BUTTON'&&t.dataset.dg!=='tgt')return;
+  if(t.tagName!=='BUTTON'&&t.dataset.dg!=='tgt'&&t.dataset.dg!=='dgtake')return;
   const a=t.dataset.dg,x=t.dataset.arg,g=S.dg,run=g.run;
   if(a==='tgt'){if(dgB&&!dgB.over&&dgB.call('focus',+x)){dgArmed=false;dgEvents(dgB.events.slice(-1));dgUpdate()}return}
   if(a==='rally'){if(dgB&&dgB.call('rally')){dgEvents(dgB.events.slice(-1));dgUpdate()}return}
@@ -391,4 +391,4 @@ function dgClick(e){
   save();render();dgUpdate();
 }
 document.addEventListener('click',dgClick);
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.dg==='tgt'){e.preventDefault();dgClick({target:e.target})}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&(e.target.dataset.dg==='tgt'||e.target.dataset.dg==='dgtake')){e.preventDefault();dgClick({target:e.target})}});
