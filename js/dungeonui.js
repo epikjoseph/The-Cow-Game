@@ -121,11 +121,11 @@ function dgHud(run){
 }
 function dgMapHTML(run){
   return `<div class="panel dgshopbar"><div class="row">${dgKeeper(run)}<div class="grow"><h3 style="margin:0">Wandering Shop</h3><p class="mute" style="margin:2px 0 0">Open on every floor. Browsing never costs you the floor, and the stock changes on the next one. You have <b>${run.clovers}</b> Clovers.</p></div>${dbtn('dgshop','Visit the shop','','go')}</div></div>
-  <h2>Choose your path</h2><div class="dgnodes">${run.nodes.map((n,i)=>{
+  <h2>Choose your path</h2><div class="dgbans">${run.nodes.map((n,i)=>{
     const N=NODE[n.type],foes=Dg.preview(n,run.floor);
-    return `<div class="panel dgnode ${n.type}"><div class="row">${dgPart(n.type)}<div class="grow"><h3>${N.name}</h3><p class="mute" style="margin:2px 0 0">${N.text}</p></div></div>
+    return `<div class="dgban ${n.type}"><div class="dgbin">${dgPart(n.type)}<h3>${N.name}</h3><p>${N.text}</p>
     ${foes.length?`<div class="dgfoemin">${foes.map(dgFoeMini).join('')}</div>`:''}
-    <div class="row" style="margin-top:8px">${dbtn('dgtake',n.type==='boss'?'Face the boss':'Take this path',i,'go')}</div></div>`}).join('')}</div>`;
+    <div class="dgbbtn">${dbtn('dgtake',n.type==='boss'?'Face the boss':'Take this path',i,'go')}</div></div></div>`}).join('')}</div>`;
 }
 function dgFightIntro(run){
   const foes=Dg.preview(run.node,run.floor),N=NODE[run.node.type];
