@@ -225,3 +225,21 @@ details.dgrelwrap summary{cursor:pointer;font-weight:700;padding:4px 0}
 .dgcalls{gap:10px;margin:10px 0}
 .dglog{border-radius:16px;background:#fff}
 @media (max-width:640px){#dgArena.dgb{padding:12px 8px}.dgvs{margin:0 auto}.dgu{width:112px}.dgu .dgart{height:84px}.dgu .dgart svg{width:94px;height:72px}.dgu .nm{font-size:13px}.dgu.boss{width:150px}.dgu.boss .dgart{height:104px}.dgu.boss .dgart svg{width:124px;height:94px}}
+
+/* merged log + result pane, centred floor title, bigger text */
+.dghead{padding:10px 16px 12px}
+.dghfloor{text-align:center;font:700 26px/1.1 var(--disp);margin-bottom:6px}
+.dghd{text-align:left;font:700 17px var(--disp)}
+.dghead button{font-size:15px}
+.dgmerge{background:#fff;border-radius:18px;padding:14px 18px}
+.dgmerge .dglog{min-height:96px;font-size:16px;line-height:1.6;background:none;border:0;padding:0;box-shadow:none;text-align:left}
+.dgmerge .dgres{margin:14px 0 0;padding:14px 0 0;border:0;border-top:2px solid var(--line);border-radius:0;box-shadow:none;background:none;animation:none;text-align:left}
+.dgmerge .dgres.win{border-top-color:#4caf50}.dgmerge .dgres.lose{border-top-color:#d9534f}
+.dgmerge .dgres h2{font-size:24px}.dgmerge .dgres p{font-size:16px}
+/* cows and enemies 0.9x */
+.dgu{width:142px}.dgu .dgart{height:101px}.dgu .dgart svg{width:115px;height:88px}.dgu .dgart .em{font-size:61px}
+.dgu.boss{width:191px}.dgu.boss .dgart{height:130px}.dgu.boss .dgart svg{width:153px;height:115px}.dgu.boss .dgart .em{font-size:86px}.dgu.dgpre.boss{width:180px}
+@media (max-width:640px){.dgu{width:101px}.dgu .dgart{height:76px}.dgu .dgart svg{width:85px;height:65px}.dgu.boss{width:135px}.dgu.boss .dgart{height:94px}.dgu.boss .dgart svg{width:112px;height:85px}.dgmerge .dglog,.dgmerge .dgres p{font-size:15px}}
+/* health bar: pill-shaped damage trail, centred text */
+.hpb .gh{border-radius:99px;background:rgba(255,255,255,.7)}
+.dgu .hpb span{display:flex;align-items:center;justify-content:center;line-height:1;font-size:11px}

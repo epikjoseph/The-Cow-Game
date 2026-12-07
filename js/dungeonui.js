@@ -190,11 +190,12 @@ function dgBossIntro(){if(dgB&&dgB.units.some(x=>x.side&&DG_BOSSN.has(x.name))){
 function dgFightHTML(){
   const b=dgB,g=S.dg,run=dgRunFight?g.run:null,node=run&&run.node;
   const title=run?`Floor ${run.floor} · ${node?NODE[node.type].name:'Fight'} · ${dgActName(run.floor)}`:`Practice · Floor ${g.floor} · ${dgActName(g.floor)}`;
-  return `<div class="panel dghead"><div class="row"><b class="grow">${title} · <span id="dgT">${b.t.toFixed(0)}</span>s</b>
+  const fl=run?`Floor ${run.floor}`:`Floor ${g.floor}`,det=run?`${node?NODE[node.type].name:'Fight'} · ${dgActName(run.floor)}`:`Practice · ${dgActName(g.floor)}`;
+  return `<div class="panel dghead"><div class="dghfloor">${fl}</div><div class="row"><span class="grow dghd">${det} · <span id="dgT">${b.t.toFixed(0)}</span>s</span>
   ${[1,2,4].map(n=>dbtn('dgspeed','×'+n,n,dgSpeed===n?'go':'',b.over)).join('')}${dbtn('dgskip','Skip','','',b.over)}</div></div>
   ${dgBannerOn?dgBannerHTML():''}<div id="dgArena" class="dgb">${dgArenaInner()}</div>
   <div class="row dgcalls"><button id="dgRally" data-dg="rally" class="go">Rally</button><button id="dgFocus" data-dg="focus" aria-pressed="${dgArmed}">Focus</button><span class="mute" id="dgHint"></span></div>
-  <div id="dgLog" class="panel dglog">${dgLog.map(x=>`<div>${x}</div>`).join('')}</div><div id="dgRes">${b.over?dgResultHTML():''}</div>`;
+  <div class="panel dgmerge"><div id="dgLog" class="dglog">${dgLog.map(x=>`<div>${x}</div>`).join('')}</div><div id="dgRes">${b.over?dgResultHTML():''}</div></div>`;
 }
 function dgResultHTML(){
   const b=dgB,r=b.result(),mine=r.units.filter(u=>u.side===0&&!u.tmp),left=mine.reduce((a,u)=>a+u.hp,0),tot=mine.reduce((a,u)=>a+u.maxhp,0);
