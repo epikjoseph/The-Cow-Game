@@ -10,7 +10,9 @@
    squad    : [{id:'red', lv:1, star:0, fx:[]}]  (a cow of the player's)
    enemies  : [{name, emoji, role, el, ab, hp, atk, spd, boss?, passive?}]  (see enemies.js)
    opts     : {calls:[{t,type:'rally'|'focus',target}], auto:true (bot plays the Calls), runUsed:{} (once-per-run
-              flags, mutated), maxT}
+              flags, mutated), maxT, relics:['glass-crown',...] (run relics, see dungeon.js RELICS)}
+   squad entries may also carry run state: hpf (current HP as a fraction of max), mhp / matk (stat multipliers from
+   shop boosts), abUp (ability level 0 to 3: +15% effect and -8% cooldown per level).
    events   : [{t,k,...}] k = act hit dot counter reflect heal absorb status miss dodge down revive execute
               windup interrupt spawn call combo clovers end. uid values refer to battle.units[uid]. */
 
@@ -31,7 +33,8 @@ function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a
 function mkSpec(e){
   if(e.hp!==undefined)return e;
   const k=BY[e.id],d=cdata(e.id),s=combatStats(e.id,e.lv||1,e.star||0);
-  return {cow:e.id,name:k.name.replace(' cow',''),role:d.role,el:d.el,ab:d.ab,passive:d.passive||'',faction:d.faction,fx:e.fx||[],lv:e.lv||1,star:e.star||0,hp:s.hp,atk:s.atk,spd:s.spd};
+  const hp=Math.max(1,Math.round(s.hp*(e.mhp||1))),hpf=e.hpf===undefined?undefined:Math.max(.01,Math.min(1,e.hpf));
+  return {cow:e.id,name:k.name.replace(' cow',''),role:d.role,el:d.el,ab:d.ab,passive:d.passive||'',faction:d.faction,fx:e.fx||[],lv:e.lv||1,star:e.star||0,hp,hpf,abUp:e.abUp||0,atk:+(s.atk*(e.matk||1)).toFixed(1),spd:s.spd};
 }
 
 class Battle{
@@ -41,14 +44,22 @@ class Battle{
     this.downed=[false,false];this.lastAb=[null,null];this.fightUsed={};this.runUsed=opts.runUsed||{};
     this.clovers=0;this.focus=null;this.callCd={rally:0,focus:0};this.maxT=opts.maxT||FIGHT.MAXT;
     this.calls=(opts.calls||[]).slice().sort((a,b)=>a.t-b.t);this.auto=!!opts.auto;
+    this.rel=new Set(opts.relics||[]);
     squad.forEach(e=>this.add(0,mkSpec(e)));
     enemies.forEach(e=>this.add(1,mkSpec(e)));
     for(const u of this.units){u.bar=u.passive==='paradox'?100:this.rng()*30;u.cd=u.ab&&ABILITY[u.ab]?ABILITY[u.ab].cd*FIGHT.START_CD:0}
+    /* relics that change a unit before the fight starts (the rng is not touched, so seeds stay comparable) */
+    for(const u of this.units){
+      if(u.side!==0)continue;
+      if(this.rel.has('glass-crown')){u.atk*=1.5;u.maxhp*=.7;u.hp*=.7}
+      if(this.rel.has('rusty-bucket')&&u.el==='metal')u.rflect=.2;
+      if(this.rel.has('hay-bale')&&u.role==='tank')this.addShield(u,.3*u.maxhp,10);
+    }
   }
   /* ---------- small helpers ---------- */
   add(side,s,expires=0){
     const u={uid:this.units.length,side,name:s.name,cow:s.cow||'',emoji:s.emoji||'',role:s.role||'bruiser',el:s.el||'neutral',ab:s.ab||'',passive:s.passive||'',
-      faction:s.faction||[],fx:s.fx||[],lv:s.lv||1,star:s.star||0,maxhp:s.hp,hp:s.hp,atk:s.atk,spd:s.spd,boss:!!s.boss,tmp:!!expires,decoy:!!s.decoy,expires,
+      faction:s.faction||[],fx:s.fx||[],lv:s.lv||1,star:s.star||0,maxhp:s.hp,hp:s.hpf!==undefined?s.hp*s.hpf:s.hp,abUp:s.abUp||0,atk:s.atk,spd:s.spd,boss:!!s.boss,tmp:!!expires,decoy:!!s.decoy,expires,
       bar:0,cd:0,alive:true,s:{},shield:null,windup:null,acts:0,kills:0,cyc:0,dmgLog:[]};
     this.units.push(u);return u;
   }
@@ -62,7 +73,7 @@ class Battle{
   rand(a){return a[Math.floor(this.rng()*a.length)]}
   atkOf(u){
     let m=1;
-    if(this.has(u,'atkUp'))m+=.2;
+    const au=this.get(u,'atkUp');if(au)m+=au.v||.2;
     if(this.has(u,'weaken'))m-=.25;
     if(u.passive==='ruby'&&u.hp<u.maxhp*.5)m+=.3;
     if(u.passive==='fallen'&&u.hp<u.maxhp*.25)m+=.6;
@@ -81,8 +92,9 @@ class Battle{
     if(u.passive==='prize-heifer'&&!this.downed[u.side])m+=.25;
     return u.spd*Math.max(.3,m);
   }
-  dmgMult(u){return this.passiveOn(u.side,'sovereign')?1.1:1}
-  cdMult(u){return this.passiveOn(u.side,'time')?.9:1}
+  dmgMult(u){return (this.passiveOn(u.side,'sovereign')?1.1:1)*(u.side===0&&this.rel.has('cursed-cowbell')?1.3:1)}
+  cdMult(u){return (this.passiveOn(u.side,'time')?.9:1)*(u.side===0&&this.rel.has('overclocked-udder')?.75:1)*(1-.08*(u.abUp||0))}
+  dotMult(uid){const s=this.units[uid];return s&&s.side===0&&this.rel.has('cursed-cowbell')?1.3:1}
   status(u,k,dur,p={}){
     if(!u.alive)return;
     const old=this.get(u,k),o=Object.assign({until:this.t+dur},p);
@@ -146,13 +158,15 @@ class Battle{
       if(rf)back+=a*rf.v;
       if(bo){back+=a;delete tgt.s.boing}
       if(this.passiveOn(tgt.side,'mirror'))back+=a*.1;
+      if(tgt.rflect)back+=a*tgt.rflect;
       if(back>0)this.hurt(tgt,src,back,{kind:'reflect',pierce:true});
     }
     if(tgt.alive&&src.alive&&tgt.fx.includes('crashout'))this.hurt(tgt,src,this.atkOf(tgt)*.5,{kind:'counter',el:tgt.el});
     return a;
   }
   heal(src,tgt,amt){
-    if(!tgt.alive||tgt.decoy)return;
+    if(!tgt||!tgt.alive||tgt.decoy)return;
+    if(tgt.side===0&&this.rel.has('cursed-cowbell'))amt*=.5;
     const h=Math.min(amt,tgt.maxhp-tgt.hp);if(h<=0)return;
     tgt.hp+=h;this.emit({k:'heal',u:src?src.uid:-1,to:tgt.uid,amt:h});
   }
@@ -164,6 +178,9 @@ class Battle{
   die(u,src){
     if(!u.alive)return;
     u.alive=false;u.hp=0;u.s={};u.shield=null;u.windup=null;
+    if(u.side===0&&!u.tmp&&!u.decoy&&this.rel.has('second-wind')&&!this.runUsed['second-wind']){
+      this.runUsed['second-wind']=1;u.alive=true;u.hp=u.maxhp*.3;u.bar=0;this.emit({k:'revive',to:u.uid});return;
+    }
     if(!u.tmp&&!u.decoy)this.downed[u.side]=true;
     this.emit({k:'down',to:u.uid,u:src?src.uid:-1});
     if(src&&src.alive&&src.side!==u.side)src.kills++;
@@ -188,8 +205,10 @@ class Battle{
     if(!tgt||!tgt.alive)return;
     switch(el){
       case 'fire':{
-        if(this.get(tgt,'chill')){delete tgt.s.chill;this.status(tgt,'stun',1.5*(this.passiveOn(src.side,'elemental')?1.5:1));this.emit({k:'combo',to:tgt.uid,c:'steam'})}
+        if(this.get(tgt,'chill')){delete tgt.s.chill;this.status(tgt,'stun',1.5*(this.passiveOn(src.side,'elemental')?1.5:1));this.emit({k:'combo',to:tgt.uid,c:'steam'});
+          if(src.side===0&&this.rel.has('steam-engine'))for(const f of this.alive(1))if(f!==tgt)this.status(f,'stun',1.5)}
         this.status(tgt,'burn',4,{dps:.3*this.atkOf(src),src:src.uid});
+        if(src.side===0&&this.rel.has('ghost-pepper'))for(const n of this.neighbors(tgt))if(!this.get(n,'burn'))this.status(n,'burn',4,{dps:.3*this.atkOf(src),src:src.uid});
         if(this.alive(src.side).some(a=>this.has(a,'tailwind'))){const n=this.neighbors(tgt)[0];if(n&&!this.get(n,'burn')){this.status(n,'burn',4,{dps:.3*this.atkOf(src),src:src.uid});this.emit({k:'combo',to:n.uid,c:'wildfire'})}}
         break}
       case 'ice':this.status(tgt,'chill',5);break;
@@ -293,7 +312,7 @@ class Battle{
         this.finishCast(u,id,m,o.tgt?o.tgt.uid:-1);break}
       case 'gravity-well':for(const T of foes){this.applyEl(u,T,'cosmic');this.status(T,'gravity',5)}break;
       case 'gust':for(const a of allies)this.status(a,'tailwind',4);break;
-      case 'moo-roar':for(const a of allies)this.status(a,'atkUp',6);break;
+      case 'moo-roar':{const amp=u.side===0&&this.rel.has('moo-amp');for(const a of allies)this.status(a,'atkUp',amp?8:6,amp?{v:.4}:{})}break;
       case 'rally-chant':for(const a of allies)this.status(a,'spdUp',5);break;
       case 'dance-floor':for(const a of allies)this.status(a,'spdUp',5);for(const f of foes)f.bar=Math.max(0,f.bar-10);break;
       case 'milk-splash':{const T=lowest();if(T)this.heal(u,T,.25*T.maxhp*m)}break;
@@ -343,9 +362,12 @@ class Battle{
     const A=u.ab?ABILITY[u.ab]:null;
     let id='';
     if(A&&!TRIGGER[u.ab]&&u.cd<=0&&this.useful(u,u.ab))id=u.ab;
-    this.emit({k:'act',u:u.uid,ab:id||'nudge'});
-    if(id){this.cast(u,id,1);u.cd=A.cd?A.cd*this.cdMult(u):1}
-    else{const T=this.pick(u);if(T){this.strike(u,T,NUDGE.power,{ab:'nudge'});if(T.alive)this.imbue(u,T)}}
+    let boot=false;
+    if(!id&&u.side===0&&this.rel.has('stampede-boots')){u.nudges=(u.nudges||0)+1;boot=u.nudges%4===0}
+    this.emit({k:'act',u:u.uid,ab:id||(boot?'stampede':'nudge')});
+    if(id){this.cast(u,id,1+.15*(u.abUp||0));u.cd=A.cd?A.cd*this.cdMult(u):1}
+    else if(boot)this.cast(u,'stampede',1);
+    else{const T=this.pick(u);if(T){this.strike(u,T,NUDGE.power*(u.side===0&&this.rel.has('overclocked-udder')?.85:1),{ab:'nudge'});if(T.alive)this.imbue(u,T)}}
     u.acts++;
     if(u.passive==='galaxy'&&u.acts%5===0)for(const T of this.alive(1-u.side))this.hurt(u,T,this.atkOf(u)*.6,{el:u.el,ab:'galaxy'});
     if(!extra&&u.alive&&u.passive==='glitched'&&!u.windup&&this.rng()<.1)this.act(u,true);
@@ -382,8 +404,8 @@ class Battle{
     /* once a second: damage over time, regen, Sapphire */
     if(this.tick%10===0)for(const u of this.units){
       if(!u.alive)continue;
-      const b=this.get(u,'burn');if(b)this.hurt(null,u,b.dps,{kind:'dot',el:'fire',pierce:true});
-      const p=this.get(u,'poison');if(p&&u.alive)this.hurt(null,u,p.dps*p.n*(this.get(u,'soak')?1.5:1),{kind:'dot',el:'nature',pierce:true});
+      const b=this.get(u,'burn');if(b)this.hurt(null,u,b.dps*this.dotMult(b.src),{kind:'dot',el:'fire',pierce:true});
+      const p=this.get(u,'poison');if(p&&u.alive)this.hurt(null,u,p.dps*p.n*(this.get(u,'soak')?1.5:1)*this.dotMult(p.src),{kind:'dot',el:'nature',pierce:true});
       const r=this.get(u,'regen');if(r&&u.alive)this.heal(null,u,r.pct*u.maxhp);
       if(u.alive&&u.passive==='sapphire'&&Math.round(this.t)%5===0)this.cleanse(u,1);
     }

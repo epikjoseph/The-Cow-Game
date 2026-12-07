@@ -1,182 +1,313 @@
-/* Cow Dungeon, milestone 2: the practice fight screen.
-   Pick up to 3 of your cows, pick a floor, fight one battle against that floor's enemies and watch it play out.
-   Practice fights cost nothing and give no rewards (the run map, Hay and rewards arrive in milestones 3 to 5).
-   The screen only DRAWS a Battle from combat.js; all rules live there. Clicks use data-dg so events.js ignores them. */
-let dgB=null,dgSeed=0,dgSpeed=1,dgAcc=0,dgLog=[],dgBuilt=0,dgArmed=false;
-const DG_KINDS=[['fight','Fight'],['elite','Elite'],['boss','Boss']];
-const DG_ST={burn:'🔥',chill:'❄️',shock:'⚡',soak:'💧',poison:'☠️',weaken:'⬇️',stun:'💫',sleep:'💤',taunt:'🎯',armor:'🛡️',atkUp:'⬆️',tailwind:'🌬️',spdUp:'⏩',rally:'📣',regen:'💚',dodge:'👻',reflect:'🪞',boing:'🪀',starmark:'⭐',miss:'🌫️',gravity:'🕳️'};
-const DG_SHOW=new Set(['burn','chill','shock','soak','poison','weaken','stun','sleep','shield','armor','dodge','angel','immortal','starmark','stagger']);
-const DG_NAME={burn:'Burn',chill:'Chill',shock:'Shock',soak:'Soak',poison:'Poison',weaken:'Weaken',stun:'Stun',sleep:'Asleep',shield:'Shield',armor:'Armor',dodge:'Phase',angel:'Guardian!',immortal:'Deathless!',starmark:'Starmark',stagger:'Stagger'};
-const DG_COMBO={steam:'STEAM!',shatter:'SHATTER!',conduct:'CONDUCT!',fracture:'FRACTURE!',wildfire:'WILDFIRE!',blackhole:'BLACK HOLE!'};
+/* Cow Dungeon, milestones 3 to 5: the run, as pure logic.
+   NO DOM, NO save data, NO Math.random, NO Date: every random choice comes from a seed and the clock is passed in,
+   so a run (and the daily run) is reproducible and the whole thing can be played by a bot in Node (tools/simulate-run.js).
+   Needs data.js, cowdata.js, combat.js and enemies.js loaded first. The screen lives in dungeonui.js.
 
-/* like btn() in core.js, but with data-dg so that events.js leaves these clicks alone */
-const dbtn=(act,label,arg='',cls='',off=false)=>`<button data-dg="${act}" data-arg="${arg}" class="${cls}"${off?' disabled':''}>${label}</button>`;
-const dgSquad=()=>(S.dg.squad=S.dg.squad.filter(id=>S.cows[id]&&BY[id]).slice(0,3));
-const dgEntry=id=>({id,lv:S.cows[id].lv,star:S.cows[id].star,fx:S.cows[id].fx||[]});
-const dgEnemies=()=>encounter(S.dg.floor,S.dg.kind,mulberry32((dgSeed^0x9e3779b9)>>>0));
-const dgNewSeed=()=>{dgSeed=(Math.floor(Math.random()*4e9)+1)>>>0};
-dgNewSeed();
-const dgPct=(a,b)=>Math.max(0,Math.min(100,a/b*100));
-const dgChips=id=>{const d=cdata(id);return `<span class="dgchip">${ROLE[d.role].name}</span><span class="dgchip el-${d.el}">${EL[d.el].name}</span>`};
+   A run lives in S.dg.run:
+     {v, seed, daily, floor, stage, squad[], relics[], used{}, clovers, nodes[], node, shop, event, pick, trail[], bosses[], seen[], stats{}}
+     stage: map (choose a path) | fight | pick (choose a relic) | shop | rest | event
+   Meta progress lives next to it in S.dg: {best, runs, hay, hayAt, relics[] (unlocked), daily, dailyLast, bossKills{}, bellPaid, recap}.
+   Flow:  Dg.start -> [Dg.take -> (fight: Dg.battle + Dg.fightDone) | shop | rest | event] -> Dg.advance -> ... -> Dg.end.
+   Dg.end pays everything out in one go and returns a recap; the caller applies berries, tickets, bells and cows to the save. */
 
-/* ---------- setup screen ---------- */
-function dgCowCard(id){
-  const c=S.cows[id],k=BY[id],d=cdata(id),s=combatStats(id,c.lv,c.star),on=dgSquad().includes(id),full=dgSquad().length>=3;
-  const A=ABILITY[d.ab],P=d.passive&&PASSIVE[d.passive];
-  return `<div class="cow dgcow${on?' sel':''}">${art(k)}<h3>${k.name}</h3><span class="r r${k.r}">${R[k.r]}</span>
-  <div class="dgchips">${dgChips(id)}</div>
-  <small>Level ${c.lv} · ${c.star}★ · HP ${Math.round(s.hp)} · ATK ${s.atk.toFixed(1)} · SPD ${Math.round(s.spd)}</small>
-  <small class="dgab"><b>${A.name}</b> · ${A.text}</small>${P?`<small class="dgab"><b>${P.name}</b> · ${P.text}</small>`:''}
-  ${dbtn('dgpick',on?'In squad (remove)':'Add to squad',id,on?'go':'',!on&&full)}</div>`;
-}
-function dgEnemyCard(e){
-  return `<div class="dgu foe dgpre"><div class="dgart"><span class="em">${e.emoji}</span></div><b class="nm">${e.name}</b>${e.boss?'<span class="dgchip boss">Boss</span>':e.elite?'<span class="dgchip boss">Elite</span>':''}
-  <div class="dgchips"><span class="dgchip">${ROLE[e.role].name}</span><span class="dgchip el-${e.el}">${EL[e.el].name}</span></div>
-  <small>HP ${e.hp} · ATK ${e.atk} · SPD ${Math.round(e.spd)}</small><small class="dgab"><b>${ABILITY[e.ab].name}</b></small></div>`;
-}
-function dgSetupHTML(){
-  const g=S.dg,sq=dgSquad(),owned=best(),act=actOf(g.floor),en=dgEnemies();
-  const slots=[0,1,2].map(i=>sq[i]?`<div class="dgslot on">${art(BY[sq[i]])}<b>${BY[sq[i]].name.replace(' cow','')}</b></div>`:`<div class="dgslot"><span class="mute">Empty</span></div>`).join('');
-  return `<div class="panel"><h2 style="margin:0 0 6px">Cow Dungeon <span class="dgchip boss">Practice</span></h2>
-  <p class="mute">Choose up to three cows and a floor, then fight one battle. Cows act when their speed bar fills. Use <b>Rally</b> (everyone acts sooner) and <b>Focus</b> (everyone hits one enemy) during the fight. Practice fights cost nothing and give no rewards yet.</p></div>
-  <h2>1. Your squad</h2><div class="dgslots">${slots}</div>
-  <div class="row" style="margin:8px 0">${dbtn('dgbest','Pick my best three','','',!owned.length)}${sq.length?dbtn('dgclear','Clear squad'):''}</div>
-  <div class="grid">${owned.map(dgCowCard).join('')}</div>
-  <h2>2. The floor</h2>
-  <div class="panel"><div class="row"><b class="grow">Floor ${g.floor} · ${ACT_NAME[act]}${g.floor>24?' (endless, +12% per floor)':''}</b>${dbtn('dgfloor','−10','-10','',g.floor<=10)}${dbtn('dgfloor','−1','-1','',g.floor<=1)}${dbtn('dgfloor','+1','1','',g.floor>=99)}${dbtn('dgfloor','+10','10','',g.floor>=90)}</div>
-  <div class="row" style="margin-top:8px">${DG_KINDS.map(([k,n])=>dbtn('dgkind',n,k,g.kind===k?'go':'')).join('')}${dbtn('dgseed','Reroll enemies')}</div></div>
-  <div class="dgfoes">${en.map(dgEnemyCard).join('')}</div>
-  <div class="row" style="margin-top:14px">${dbtn('dgstart','Start fight','','go',!sq.length)}${sq.length?'':'<span class="mute">Add at least one cow first.</span>'}</div>`;
-}
+const DG_TUNE={
+  hayMax:5, hayEvery:20*60*1000,            // Hay: 5 max, +1 every 20 minutes
+  graze:.12, downHp:.15,                     // after a won fight living cows heal 12%; a cow that fainted gets back up at 15%
+  cloverBase:5, cloverPerFloor:.6, eliteMult:1.8, bossMult:2.2, relicChance:.12,
+  restHeal:.4, bossHeal:.25, abMax:3,
+  berryBase:3, berryPer:1/8, dailyMult:1.5,  // berries at the end of a run = depth x (3 + depth/8), x1.5 for the daily run
+  relicPrice:45, relicPerFloor:2, healPrice:14, healPerFloor:.7, boostPrice:24, boostPerFloor:1, trainMult:1.8, boostMax:5,
+  nonEuclid:.15, emeraldDisc:.9
+};
 
-/* ---------- the arena ---------- */
-function dgUnitHTML(u){
-  const b=dgB,A=u.ab&&ABILITY[u.ab];
-  return `<div class="dgu${u.side?' foe':''}${u.alive?'':' down'}${b.focus&&b.focus.uid===u.uid&&b.focus.until>b.t?' focused':''}${u.tmp?' tmp':''}" id="dgu${u.uid}" ${u.side&&u.alive?`data-dg="tgt" data-arg="${u.uid}" role="button" tabindex="0" aria-label="Focus ${u.name}"`:''}>
-  <div class="fl"></div><div class="dgart">${u.cow?art(BY[u.cow]):`<span class="em">${u.emoji}</span>`}</div>
-  <b class="nm">${u.name}</b>
-  <div class="hpb"><i style="width:${dgPct(u.hp,u.maxhp)}%"></i><span>${Math.ceil(u.hp)} / ${Math.ceil(u.maxhp)}</span></div>
-  <div class="barb"><i style="width:${Math.min(100,u.bar)}%"></i></div>
-  <div class="stt"></div><small class="abn">${A?A.name:'Nudge'}</small></div>`;
-}
-const dgArenaInner=()=>{const us=dgB.units.filter(u=>!(u.tmp&&!u.alive));
-  return `<div class="dgside">${us.filter(u=>!u.side).map(dgUnitHTML).join('')}</div><div class="dgvs">VS</div><div class="dgside">${us.filter(u=>u.side).map(dgUnitHTML).join('')}</div>`};
-function dgFightHTML(){
-  const b=dgB,g=S.dg;
-  return `<div class="panel"><div class="row"><b class="grow">Floor ${g.floor} · ${ACT_NAME[actOf(g.floor)]} · <span id="dgT">${b.t.toFixed(0)}</span>s</b>
-  ${[1,2,4].map(n=>dbtn('dgspeed','×'+n,n,dgSpeed===n?'go':'',b.over)).join('')}${dbtn('dgskip','Skip','','',b.over)}</div></div>
-  <div id="dgArena" class="dgb">${dgArenaInner()}</div>
-  <div class="row dgcalls"><button id="dgRally" data-dg="rally" class="go">Rally</button><button id="dgFocus" data-dg="focus" aria-pressed="${dgArmed}">Focus</button><span class="mute" id="dgHint"></span></div>
-  <div id="dgLog" class="panel dglog">${dgLog.map(x=>`<div>${x}</div>`).join('')}</div><div id="dgRes">${b.over?dgResultHTML():''}</div>`;
-}
-function dgResultHTML(){
-  const b=dgB,r=b.result(),mine=r.units.filter(u=>u.side===0&&!u.tmp),left=mine.reduce((a,u)=>a+u.hp,0),tot=mine.reduce((a,u)=>a+u.maxhp,0);
-  const down=mine.filter(u=>!u.alive).length;
-  return `<div class="panel dgres ${r.win?'win':'lose'}"><h2 style="margin:0">${r.win?'Victory!':b.t>=b.maxT?'Out of time':'Defeat'}</h2>
-  <p>${r.win?'Your squad cleared the floor':'Your squad was beaten'} in <b>${r.t.toFixed(1)}</b> seconds. ${r.win?`Health left: <b>${Math.round(left/tot*100)}%</b>, cows down: <b>${down}</b>.`:''}${r.clovers?` Clovers found: <b>${r.clovers}</b>.`:''} <span class="mute">Practice fight: no rewards.</span></p>
-  <div class="row">${dbtn('dgagain','Replay this fight','','go')}${dbtn('dgnew','New enemies')}${dbtn('dgback','Back to squad')}</div></div>`;
-}
-function dungeonHTML(){return dgB?dgFightHTML():dgSetupHTML()}
+/* ---------- relics (milestone 4) ---------- */
+/* unlock = the depth record needed. fits(squad) = true when this squad has a cow the relic works with (makes it likelier in offers). */
+const RELICS={
+  'hay-bale':{name:'Hay Bale Armor',emoji:'🌾',unlock:0,text:'Tanks start every fight with a shield worth 30% of their max HP for 10 seconds.',fits:s=>s.some(c=>cdata(c.id).role==='tank')},
+  'moo-amp':{name:'Moo Amplifier',emoji:'📣',unlock:0,text:'Moo Roar triggers twice: its ATK bonus doubles (+40%) and lasts 2 seconds longer.',fits:s=>s.some(c=>cdata(c.id).ab==='moo-roar')},
+  'rusty-bucket':{name:'Rusty Bucket',emoji:'🪣',unlock:0,text:'Metal cows reflect 20% of the damage they take.',fits:s=>s.some(c=>cdata(c.id).el==='metal')},
+  'midas-touch':{name:'Midas Touch',emoji:'💰',unlock:0,text:'Cows with the Midas effect earn double Clovers.',fits:s=>s.some(c=>(c.fx||[]).includes('midas'))},
+  'overclocked-udder':{name:'Overclocked Udder',emoji:'🥛',unlock:0,text:'Ability cooldowns are 25% shorter, but basic attacks are 15% weaker.'},
+  'lucky-clover':{name:'Lucky Clover',emoji:'🍀',unlock:0,text:'Every shop offers one extra relic.'},
+  'stampede-boots':{name:'Stampede Boots',emoji:'🥾',unlock:8,text:'Every 4th basic attack a cow makes is a free Stampede instead.'},
+  'ghost-pepper':{name:'Ghost Pepper',emoji:'🌶️',unlock:8,text:'Burn also spreads to the enemies next to the one you set alight.',fits:s=>s.some(c=>['fire','cycle'].includes(cdata(c.id).el))},
+  'steam-engine':{name:'Steam Engine',emoji:'🚂',unlock:16,text:'When Fire hits a Chilled enemy, the Steam stun hits the whole enemy row.',fits:s=>s.some(c=>cdata(c.id).el==='fire')&&s.some(c=>cdata(c.id).el==='ice')},
+  'cursed-cowbell':{name:'Cursed Cowbell',emoji:'🔔',unlock:16,text:'All damage your cows deal is +30%, but all healing they receive is halved.'},
+  'glass-crown':{name:'Glass Cannon Crown',emoji:'👑',unlock:24,text:'Your cows get +50% ATK but −30% max HP.'},
+  'second-wind':{name:'Second Wind',emoji:'💨',unlock:24,text:'Once per run, a cow that faints gets back up at 30% HP.'}
+};
+const RELIC_ORDER=Object.keys(RELICS);
 
-/* ---------- drawing a running fight ---------- */
-function dgFloat(uid,text,cls){
-  const el=document.querySelector('#dgu'+uid+' .fl');if(!el)return;
-  while(el.childNodes.length>4)el.removeChild(el.firstChild);
-  const s=document.createElement('span');s.className=cls;s.textContent=text;el.appendChild(s);setTimeout(()=>s.remove(),1100);
-}
-function dgFlash(uid,cls){const el=document.getElementById('dgu'+uid);if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
-function dgSay(t){dgLog.push(t);if(dgLog.length>7)dgLog.shift()}
-function dgEvents(evs,animate=true){
-  const b=dgB,nm=i=>i>=0&&b.units[i]?b.units[i].name:'Someone';
-  for(const e of evs){
-    switch(e.k){
-      case 'act':if(e.ab!=='nudge'){const u=b.units[e.u];if(animate)dgFloat(e.u,ABILITY[e.ab].name,'abil');dgSay(`${u.name} uses ${ABILITY[e.ab].name}.`);if(animate&&!u.side&&typeof moo==='function'&&Math.random()<.35)moo()}break;
-      case 'hit':case 'dot':case 'counter':case 'reflect':
-        if(e.amt>=.5){if(animate){dgFloat(e.to,'−'+Math.round(e.amt),'dmg'+(b.units[e.to].side?' e':''));dgFlash(e.to,'hit');if(typeof sfx==='function'&&e.k==='hit')sfx('plop',{gap:160,rate:.8+Math.random()*.4})}}
-        break;
-      case 'heal':if(animate&&e.amt>=.5)dgFloat(e.to,'+'+Math.round(e.amt),'heal');break;
-      case 'absorb':if(animate)dgFloat(e.to,'Blocked','st');break;
-      case 'miss':if(animate)dgFloat(e.to,'Miss','st');break;
-      case 'dodge':if(animate)dgFloat(e.to,'Dodge','st');break;
-      case 'status':if(animate&&DG_SHOW.has(e.s))dgFloat(e.to,DG_NAME[e.s]||e.s,'st');break;
-      case 'combo':if(animate)dgFloat(e.to,DG_COMBO[e.c]||e.c,'combo');dgSay(`${DG_COMBO[e.c]||e.c} on ${nm(e.to)}`);break;
-      case 'windup':if(animate)dgFloat(e.u,'Winding up…','abil');dgSay(`${nm(e.u)} is winding up ${ABILITY[e.ab].name}!`);break;
-      case 'interrupt':if(animate)dgFloat(e.u,'Interrupted!','combo');dgSay(`${nm(e.u)} was interrupted!`);break;
-      case 'execute':dgSay(`${nm(e.to)} was executed.`);break;
-      case 'down':if(!e.expire)dgSay(`${nm(e.to)} is down.`);break;
-      case 'revive':dgSay(`${nm(e.to)} is back on its hooves!`);break;
-      case 'spawn':dgSay(`${nm(e.to)} joins the fight.`);break;
-      case 'call':dgSay(e.c==='rally'?'Rally! Your cows speed up.':`Focus! Everyone targets ${nm(e.to)}.`);if(animate&&typeof sfx==='function')sfx('whoosh',{gap:300});break;
-      case 'clovers':dgSay(`+${e.n} Clovers`);break;
-      case 'end':dgSay(e.win?'Victory!':'Your squad has fallen.');if(typeof sfx==='function'&&e.win)sfx('victory',{solo:1});break;
+/* ---------- nodes ---------- */
+const NODE={
+  fight:{name:'Fight',emoji:'⚔️',text:'Enemies stand in your way. Win for Clovers and a small chance at a relic.'},
+  elite:{name:'Elite',emoji:'💀',text:'A tougher fight. Win and you always get to pick a relic.'},
+  shop:{name:'Shop',emoji:'🛒',text:'Spend Clovers on relics, healing or a boost for one cow.'},
+  rest:{name:'Rest',emoji:'🏕️',text:'Heal your herd, or train one cow\'s ability for the rest of the run.'},
+  event:{name:'Event',emoji:'❓',text:'Something strange on the path. A risk, a reward, or both.'},
+  boss:{name:'Boss',emoji:'👑',text:'The boss of this part of the farm. Win and you pick a relic.'}
+};
+const NODE_W={fight:5,elite:1.6,shop:1.4,rest:1.6,event:1.6};
+/* the three act bosses give a first-time reward: an Epic pull ticket and a cow only the Dungeon hands out */
+const BOSS_COW={mudlord:'hollow-mudlord',thistle:'thistle-queen',gruber:'prize-heifer'};
+const BOSS_NAME={mudlord:'Hollow Mudlord',thistle:'Thistle Queen',gruber:'Old Man Gruber'};
+
+/* ---------- events (milestone 4) ----------
+   go(x) gets x = {run, rng, dg, hurt(p), heal(p), cow(), relicOffer()} and returns the message to show.
+   An option with need: N is disabled below N Clovers. The rng is seeded from the node and the option, so reloading never rerolls an outcome. */
+const EVENTS=[
+ {id:'goat',min:10,name:'Gambling Goat',emoji:'🐐',text:'A goat in a tiny waistcoat rattles a cup of beans. "Double or nothing, friend?"',opts:[
+  {label:'Bet 10 Clovers',need:10,go:x=>x.rng()<.5?(x.run.clovers+=20,'The goat groans. You win 20 Clovers.'):(x.run.clovers-=10,'The beans say no. You lose 10 Clovers.')},
+  {label:'Bet everything',need:20,go:x=>{const n=x.run.clovers;return x.rng()<.5?(x.run.clovers+=n,`Jackpot! Your ${n} Clovers become ${n*2}.`):(x.run.clovers=0,`The goat grins. All ${n} Clovers are gone.`)}},
+  {label:'Walk away',go:()=>'You tip your hat and leave. The goat shrugs.'}]},
+ {id:'trough',name:'Cursed Trough',emoji:'🪵',text:'The water in this trough glows faintly green. It smells like a bad decision.',opts:[
+  {label:'Drink deeply',go:x=>{x.heal(.6);const c=x.cow();c.cur++;return `Everyone feels wonderful, but ${BY[c.id].name.replace(' cow','')} cow feels hollow. Its max HP is 15% lower for the rest of the run.`}},
+  {label:'Leave it',go:()=>'You wisely keep walking.'}]},
+ {id:'scarecrow',name:"Scarecrow's Bargain",emoji:'🎃',text:'"Spare a little blood and I will spare you a little luck," it rasps, though it has no mouth.',opts:[
+  {label:'Bleed for a relic',go:x=>{x.hurt(.3);x.relicOffer();return 'Your cows lose 30% of their max HP. The scarecrow holds out three trinkets.'}},
+  {label:'Decline',go:()=>'The scarecrow slumps back into the field.'}]},
+ {id:'mushroom',name:'Mushroom Ring',emoji:'🍄',text:'A perfect circle of red mushrooms. Several cows are already drooling.',opts:[
+  {label:'Eat a red one',go:x=>{const r=x.rng(),c=x.cow(),n=BY[c.id].name.replace(' cow','');
+    if(r<.4){c.atkB++;return `${n} cow bellows and bulges. +15% ATK for the rest of the run.`}
+    if(r<.65){c.hpB++;return `${n} cow feels sturdy. +20% max HP for the rest of the run.`}
+    if(r<.85){x.hurt(.2);return 'Oh no. Everyone has a stomach ache and loses 20% max HP.'}
+    x.run.clovers+=15;return 'A mushroom turns out to be a bag of 15 Clovers. Lucky.'}},
+  {label:'Walk around it',go:()=>'You walk around the ring. Boring, but safe.'}]},
+ {id:'calf',name:'Lost Calf',emoji:'🐮',text:'A tiny calf bawls beside the path. Fox tracks circle it.',opts:[
+  {label:'Carry it home',go:x=>x.rng()<.65?(x.heal(.3),x.run.clovers+=10,'Its mother is grateful. Everyone heals 30% and you get 10 Clovers.'):(x.hurt(.2),'It was a trap! Foxes burst from the grass. Everyone loses 20% max HP.')},
+  {label:'Leave it',go:()=>'You hope it finds its way. It probably will.'}]},
+ {id:'well',min:15,name:'Wishing Well',emoji:'⛲',text:'Coins glitter at the bottom. A bucket hangs from a rope.',opts:[
+  {label:'Toss in 15 Clovers',need:15,go:x=>{x.run.clovers-=15;const r=x.rng();
+    if(r<.45){const c=x.run.squad.filter(k=>k.abUp<DG_TUNE.abMax);if(c.length){const k=c[Math.floor(x.rng()*c.length)];k.abUp++;return `The well glows. ${BY[k.id].name.replace(' cow','')} cow's ability is now level ${k.abUp}.`}x.heal(.3);return 'The well glows and heals everyone 30%.'}
+    if(r<.75){x.relicOffer();return 'The well hums and offers three relics.'}
+    return 'The well stays silent. Your Clovers sink out of sight.'}},
+  {label:'Drink from the bucket',go:x=>{const c=x.run.squad.slice().sort((a,b)=>a.hpf-b.hpf)[0];c.hpf=1;return `${BY[c.id].name.replace(' cow','')} cow drinks and is fully healed.`}},
+  {label:'Walk on',go:()=>'You leave the well to its secrets.'}]}
+];
+
+const Dg={
+  /* ----- seeds ----- */
+  hash(...a){let h=2166136261>>>0;const s=a.join('|');for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0},
+  rng(...a){return mulberry32(Dg.hash(...a))},
+  dailySeed(today){return Dg.hash('daily',today)},
+
+  /* ----- Hay (milestone 5): 5 max, +1 every 20 minutes, also while the game is closed ----- */
+  hay(dg,now){
+    const M=DG_TUNE.hayMax,E=DG_TUNE.hayEvery;
+    dg.hay=Math.max(0,Math.min(M,Math.floor(+dg.hay)||0));
+    if(!(dg.hayAt>0)||dg.hayAt>now)dg.hayAt=now;                       // first visit, or the clock was set backwards
+    if(dg.hay>=M){dg.hayAt=now;return dg.hay}
+    const n=Math.floor((now-dg.hayAt)/E);
+    if(n>0){dg.hay=Math.min(M,dg.hay+n);dg.hayAt+=n*E;if(dg.hay>=M)dg.hayAt=now}
+    return dg.hay;
+  },
+  hayIn(dg,now){return dg.hay>=DG_TUNE.hayMax?0:Math.max(0,DG_TUNE.hayEvery-(now-dg.hayAt))},
+
+  /* ----- unlocks (milestone 5): the relic pool grows with the depth record ----- */
+  unlock(dg){
+    const had=new Set(dg.relics=(Array.isArray(dg.relics)?dg.relics:[]).filter(id=>RELICS[id])),fresh=[];
+    for(const id of RELIC_ORDER)if(!had.has(id)&&dg.best>=RELICS[id].unlock){dg.relics.push(id);if(RELICS[id].unlock>0)fresh.push(id)}
+    return fresh;
+  },
+
+  /* ----- squad as the engine wants it ----- */
+  entries(run){return run.squad.map(c=>({id:c.id,lv:c.lv,star:c.star,fx:c.fx,hpf:c.hpf,abUp:c.abUp,mhp:Math.max(.3,(1+.2*c.hpB)*(1-.15*c.cur)),matk:1+.15*c.atkB}))},
+  enemiesFor(node,floor){return encounter(floor,node.type==='elite'?'elite':node.type==='boss'?'boss':'fight',mulberry32((node.seed^0x9e3779b9)>>>0))},
+  /* the Battle for the node the run is standing on. runUsed is a copy: it is only committed in fightDone */
+  battle(run,o={}){return new Battle(Dg.entries(run),Dg.enemiesFor(run.node,run.floor),run.node.seed,Object.assign({relics:run.relics,runUsed:Object.assign({},run.used)},o))},
+
+  /* ----- starting a run ----- */
+  canStart(dg,now,today,daily){
+    if(dg.run)return 'A run is already going.';
+    if(daily)return dg.daily===today?'You already did today\'s daily run.':'';
+    return Dg.hay(dg,now)>=1?'':'No Hay left.';
+  },
+  start(dg,cows,ids,seed,daily,now,today){
+    const err=Dg.canStart(dg,now,today,daily);if(err)return {err};
+    ids=ids.filter((id,i)=>BY[id]&&cows[id]&&ids.indexOf(id)===i).slice(0,3);
+    if(!ids.length)return {err:'Pick at least one cow.'};
+    Dg.unlock(dg);
+    if(daily)dg.daily=today;else dg.hay--;
+    const run={v:1,seed:seed>>>0,daily:!!daily,floor:1,stage:'map',
+      squad:ids.map(id=>({id,lv:cows[id].lv,star:cows[id].star,fx:(cows[id].fx||[]).slice(),hpf:1,abUp:0,hpB:0,atkB:0,cur:0})),
+      relics:[],used:{},clovers:0,nodes:[],node:null,shop:null,event:null,pick:null,trail:[],bosses:[],seen:[],
+      stats:{fights:0,clovers:0,relics:0}};
+    run.nodes=Dg.choices(run);dg.run=run;return {run};
+  },
+
+  /* ----- the map: every floor offers 2 or 3 paths, the 8th floor of each act is the boss ----- */
+  choices(run){
+    const f=run.floor,r=Dg.rng(run.seed,'map',f),pos=(f-1)%8+1;
+    const mk=(t,i)=>({type:t,seed:Dg.hash(run.seed,'node',f,i)});
+    if(isBossFloor(f))return [mk('boss',0)];
+    if(pos===1)return [mk('fight',0),mk('fight',1)];                    // the first floor of an act: two fights, different enemies
+    const allowed=t=>t==='fight'||(t==='elite'&&pos>=3)||(t==='shop'&&pos>=4)||(t==='event'&&pos>=2)||(t==='rest'&&pos>=3);
+    const pool=Object.keys(NODE_W).filter(allowed),n=Math.min(pool.length,pos>=3&&r()<.5?3:2),types=[];
+    while(types.length<n){
+      const left=pool.filter(t=>!types.includes(t));let x=r()*left.reduce((a,t)=>a+NODE_W[t],0),pick=left[left.length-1];
+      for(const t of left){x-=NODE_W[t];if(x<0){pick=t;break}}
+      types.push(pick);
     }
-  }
-}
-function dgUpdate(){
-  const b=dgB;if(!b||tab!=='Dungeon')return;
-  const arena=$('#dgArena');if(!arena)return;
-  /* a unit appeared, or one came back from the dead: redraw the board */
-  const shown=arena.querySelectorAll('.dgu').length,want=b.units.filter(u=>!(u.tmp&&!u.alive)).length;
-  if(shown!==want||b.units.some(u=>u.alive&&document.getElementById('dgu'+u.uid)&&document.getElementById('dgu'+u.uid).classList.contains('down'))){arena.innerHTML=dgArenaInner()}
-  for(const u of b.units){
-    const el=document.getElementById('dgu'+u.uid);if(!el)continue;
-    el.classList.toggle('down',!u.alive);el.classList.toggle('windup',!!u.windup);
-    el.classList.toggle('focused',!!(b.focus&&b.focus.uid===u.uid&&b.focus.until>b.t&&u.alive));
-    el.querySelector('.hpb i').style.width=dgPct(u.hp,u.maxhp)+'%';el.querySelector('.hpb span').textContent=Math.ceil(u.hp)+' / '+Math.ceil(u.maxhp);
-    el.querySelector('.barb i').style.width=(u.windup?dgPct(b.t-(u.windup.until-ABILITY[u.windup.id].windup),ABILITY[u.windup.id].windup):Math.min(100,u.bar))+'%';
-    let s='';for(const k in DG_ST)if(b.get(u,k))s+=DG_ST[k];if(u.shield&&u.shield.until>b.t&&u.shield.amt>0)s+='🔰';
-    el.querySelector('.stt').textContent=s;
-  }
-  const T=$('#dgT');if(T)T.textContent=b.t.toFixed(0);
-  const r=$('#dgRally'),f=$('#dgFocus'),h=$('#dgHint');
-  if(r){const c=b.callCd.rally;r.disabled=b.over||c>0;r.textContent=c>0&&!b.over?`Rally ${Math.ceil(c)}s`:'Rally'}
-  if(f){const c=b.callCd.focus;f.disabled=b.over||c>0;f.setAttribute('aria-pressed',dgArmed);f.textContent=c>0&&!b.over?`Focus ${Math.ceil(c)}s`:dgArmed?'Tap an enemy':'Focus'}
-  if(h)h.textContent=b.over?'':b.callCd.focus<=0?'Tap an enemy to Focus it.':'';
-  const L=$('#dgLog');if(L)L.innerHTML=dgLog.map(x=>`<div>${x}</div>`).join('');
-  if(b.over&&$('#dgRes')&&!$('#dgRes').innerHTML){$('#dgRes').innerHTML=dgResultHTML()}
-}
-function dgStart(seed){
-  const sq=dgSquad();if(!sq.length)return;
-  if(seed!==undefined)dgSeed=seed;
-  dgB=new Battle(sq.map(dgEntry),dgEnemies(),dgSeed,{});
-  dgLog=[];dgAcc=0;dgArmed=false;dgSay('The fight begins!');
-}
-function dgSkip(){
-  const b=dgB;if(!b||b.over)return;let n=0;const from=b.events.length;
-  while(!b.over&&n++<2000)b.step();
-  dgEvents(b.events.slice(from),false);
-  render();dgUpdate();
-}
-/* one real-time tick: advance the battle by (50 ms x speed) of fight time */
-setInterval(()=>{
-  const b=dgB;if(!b||b.over||tab!=='Dungeon'||document.hidden)return;
-  dgAcc+=.05*dgSpeed;let evs=[];
-  while(dgAcc>=FIGHT.DT&&!b.over){dgAcc-=FIGHT.DT;evs=evs.concat(b.step())}
-  if(evs.length)dgEvents(evs);
-  dgUpdate();
-},50);
+    const combat=t=>t==='fight'||t==='elite';
+    if(pos<=6&&!types.some(combat))types[Math.floor(r()*types.length)]='fight';   // there is always something to fight, so Clovers keep coming
+    if(pos===7&&!types.includes('rest')){                                          // the floor before a boss always has a Rest
+      let i=types.findIndex(t=>!combat(t));if(i<0)i=types.indexOf('elite');if(i<0)i=types.length-1;types[i]='rest';
+    }
+    return types.map((t,i)=>mk(t,i));
+  },
+  preview(node,floor){return ['fight','elite','boss'].includes(node.type)?Dg.enemiesFor(node,floor):[]},
 
-/* ---------- clicks ---------- */
-function dgClick(e){
-  const t=e.target.closest('[data-dg]');if(!t)return;
-  if(t.tagName!=='BUTTON'&&t.dataset.dg!=='tgt')return;
-  const a=t.dataset.dg,x=t.dataset.arg,g=S.dg;
-  if(a==='tgt'){if(dgB&&!dgB.over&&dgB.call('focus',+x)){dgArmed=false;dgEvents(dgB.events.slice(-1));dgUpdate()}return}
-  if(a==='rally'){if(dgB&&dgB.call('rally')){dgEvents(dgB.events.slice(-1));dgUpdate()}return}
-  if(a==='focus'){dgArmed=!dgArmed;dgUpdate();return}
-  if(a==='dgpick'){const sq=dgSquad(),i=sq.indexOf(x);if(i>=0)sq.splice(i,1);else if(sq.length<3)sq.push(x)}
-  if(a==='dgbest')g.squad=best().slice(0,3);
-  if(a==='dgclear')g.squad=[];
-  if(a==='dgfloor')g.floor=Math.max(1,Math.min(99,g.floor+(+x)));
-  if(a==='dgkind'){g.kind=x;if(x==='boss')g.floor=Math.ceil(g.floor/8)*8}
-  if(a==='dgseed')dgNewSeed();
-  if(a==='dgstart')dgStart();
-  if(a==='dgagain')dgStart(dgB?dgB.seed:undefined);
-  if(a==='dgnew'){dgNewSeed();dgStart()}
-  if(a==='dgback'){dgB=null;dgNewSeed()}
-  if(a==='dgspeed')dgSpeed=+x;
-  if(a==='dgskip'){dgSkip();return}
-  save();render();dgUpdate();
-}
-document.addEventListener('click',dgClick);
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.dg==='tgt'){e.preventDefault();dgClick({target:e.target})}});
+  /* choosing a path */
+  take(run,i,dg){
+    const node=run.nodes[i];if(run.stage!=='map'||!node)return false;
+    run.node=node;run.nodes=[];
+    if(node.type==='shop'){run.shop=Dg.shopFor(run,node,dg);run.stage='shop'}
+    else if(node.type==='rest')run.stage='rest';
+    else if(node.type==='event'){
+      const r=Dg.rng(run.seed,'event',run.floor);const can=e=>!e.min||run.clovers>=e.min;      // no point meeting the Goat or the Well with empty pockets
+      let pool=EVENTS.filter(e=>can(e)&&!run.seen.includes(e.id));if(!pool.length){run.seen=run.seen.filter(id=>!can(EVENTS.find(e=>e.id===id)));pool=EVENTS.filter(can)}
+      const e=pool[Math.floor(r()*pool.length)];run.seen.push(e.id);run.event={id:e.id,done:false,msg:''};run.stage='event';
+    }else run.stage='fight';
+    return true;
+  },
+  advance(run){
+    const wasBoss=run.node&&run.node.type==='boss';
+    if(wasBoss)Dg.healAll(run,DG_TUNE.bossHeal);
+    run.trail.push(run.node?run.node.type:'fight');if(run.trail.length>40)run.trail.shift();
+    run.floor++;run.node=null;run.shop=null;run.event=null;run.pick=null;run.stage='map';run.nodes=Dg.choices(run);
+  },
+  healAll(run,p){for(const c of run.squad)c.hpf=Math.min(1,c.hpf+p)},
+  hurtAll(run,p){for(const c of run.squad)c.hpf=Math.min(c.hpf,Math.max(.1,c.hpf-p))},
+
+  /* ----- fights ----- */
+  clovers(run,kind){
+    let n=DG_TUNE.cloverBase+DG_TUNE.cloverPerFloor*run.floor;
+    if(kind==='elite')n*=DG_TUNE.eliteMult;if(kind==='boss')n*=DG_TUNE.bossMult;
+    let m=0;for(const c of run.squad)if((c.fx||[]).includes('midas'))m+=2+Math.floor(c.star/3);
+    if(run.relics.includes('midas-touch'))m*=2;
+    n+=m;if(run.squad.some(c=>cdata(c.id).passive==='emerald'))n*=1.25;
+    return Math.round(n);
+  },
+  /* the fight is over: carry HP, pay Clovers, maybe offer a relic. Returns a summary for the screen. */
+  fightDone(run,b,dg){
+    const kind=run.node.type,sum={win:b.win,kind,clovers:0,relicOffer:false,t:Math.round(b.t*10)/10,hp:[]};
+    Object.assign(run.used,b.runUsed);run.stats.fights++;
+    run.squad.forEach((c,i)=>{const u=b.units[i];if(!u)return;c.hpf=u.alive?Math.min(1,u.hp/u.maxhp+(b.win?DG_TUNE.graze:0)):DG_TUNE.downHp;sum.hp.push(c.hpf)});
+    if(!b.win){run.stage='over';return sum}
+    sum.clovers=Dg.clovers(run,kind)+b.clovers;run.clovers+=sum.clovers;run.stats.clovers+=sum.clovers;
+    if(kind==='boss'){const id=bossOf(run.floor);if(!run.bosses.includes(id))run.bosses.push(id);sum.boss=id}
+    const r=Dg.rng(run.seed,'reward',run.floor);
+    if(kind==='elite'||kind==='boss'||r()<DG_TUNE.relicChance){const o=Dg.offer(run,dg,kind,r);sum.relicOffer=o===true;if(o==='clovers')sum.fallback=20}
+    if(run.pick)run.stage='pick';else Dg.advance(run);
+    return sum;
+  },
+
+  /* ----- relics: pick 1 of 3 (offers lean towards what your squad can use) ----- */
+  weight(run,id){const R=RELICS[id];return R.fits?(R.fits(run.squad)?5:1):2.5},
+  offerList(run,dg,n,r){
+    const pool=(dg.relics||[]).filter(id=>RELICS[id]&&!run.relics.includes(id)),out=[];
+    while(out.length<n&&pool.length){const w=pool.map(id=>Dg.weight(run,id));let x=r()*w.reduce((a,b)=>a+b,0),i=0;for(;i<pool.length-1;i++){x-=w[i];if(x<0)break}out.push(pool.splice(i,1)[0])}
+    return out;
+  },
+  /* sets run.pick and returns true; if every relic is already owned you get 20 Clovers instead and this returns 'clovers' */
+  offer(run,dg,from,r){
+    const opts=Dg.offerList(run,dg,3,r);
+    if(!opts.length){run.clovers+=20;return 'clovers'}
+    run.pick={opts,from};return true;
+  },
+  choose(run,i){
+    if(run.stage!=='pick'||!run.pick||!run.pick.opts[i])return false;
+    run.relics.push(run.pick.opts[i]);run.stats.relics++;run.pick=null;
+    Dg.advance(run);return true;
+  },
+
+  /* ----- shop ----- */
+  discount(run){
+    const ne=run.squad.reduce((a,c)=>a+((c.fx||[]).includes('noneuc')?1:0),0),em=run.squad.some(c=>cdata(c.id).passive==='emerald');
+    return Math.max(.4,(1-DG_TUNE.nonEuclid*ne)*(em?DG_TUNE.emeraldDisc:1));
+  },
+  shopFor(run,node,dg){
+    const r=Dg.rng(run.seed,'shop',run.floor),d=Dg.discount(run),f=run.floor,T=DG_TUNE,P=base=>Math.max(1,Math.ceil(base*d));
+    const items=Dg.offerList(run,dg,2+(run.relics.includes('lucky-clover')?1:0),r).map(id=>({k:'relic',id,price:P(T.relicPrice+T.relicPerFloor*f),sold:false}));
+    items.push({k:'heal',price:P(T.healPrice+T.healPerFloor*f),sold:false});
+    items.push({k:'feed',price:P(T.boostPrice+T.boostPerFloor*f),sold:false});
+    items.push({k:'horns',price:P(T.boostPrice+T.boostPerFloor*f),sold:false});
+    items.push({k:'train',price:P((T.boostPrice+T.boostPerFloor*f)*T.trainMult),sold:false});
+    return {items,disc:d};
+  },
+  needsTarget(it){return it.k==='feed'||it.k==='horns'||it.k==='train'},
+  /* a boost can be bought at most 5 times per cow, an ability can be trained to level 3 */
+  canTarget(run,it,t){const c=run.squad[t];if(!c)return false;return it.k==='feed'?c.hpB<DG_TUNE.boostMax:it.k==='horns'?c.atkB<DG_TUNE.boostMax:c.abUp<DG_TUNE.abMax},
+  buy(run,i,target){
+    const it=run.stage==='shop'&&run.shop&&run.shop.items[i];if(!it||it.sold||run.clovers<it.price)return false;
+    if(Dg.needsTarget(it)&&!Dg.canTarget(run,it,target))return false;
+    if(it.k==='relic'&&run.relics.includes(it.id))return false;
+    run.clovers-=it.price;it.sold=true;
+    if(it.k==='relic'){run.relics.push(it.id);run.stats.relics++}
+    if(it.k==='heal')Dg.healAll(run,.4);
+    if(it.k==='feed')run.squad[target].hpB++;
+    if(it.k==='horns')run.squad[target].atkB++;
+    if(it.k==='train')run.squad[target].abUp++;
+    return true;
+  },
+
+  /* ----- rest ----- */
+  rest(run,choice,target){
+    if(run.stage!=='rest')return false;
+    if(choice==='heal')Dg.healAll(run,DG_TUNE.restHeal);
+    else if(choice==='train'){const c=run.squad[target];if(!c||c.abUp>=DG_TUNE.abMax)return false;c.abUp++}
+    else return false;
+    Dg.advance(run);return true;
+  },
+
+  /* ----- events ----- */
+  eventOf(run){return run.event&&EVENTS.find(e=>e.id===run.event.id)},
+  eventPick(run,i,dg){
+    const e=Dg.eventOf(run),o=e&&e.opts[i];if(run.stage!=='event'||!o||run.event.done)return false;
+    if(o.need&&run.clovers<o.need)return false;
+    const rng=Dg.rng(run.seed,'event',run.floor,i);
+    const x={run,rng,dg,hurt:p=>Dg.hurtAll(run,p),heal:p=>Dg.healAll(run,p),cow:()=>run.squad[Math.floor(rng()*run.squad.length)],
+      relicOffer:()=>{const v=Dg.offer(run,dg,'event',rng);if(v==='clovers')x.fell=1;return v}};
+    run.event.msg=o.go(x)+(x.fell?' You already own every relic, so you get 20 Clovers instead.':'');run.event.done=true;return true;
+  },
+  /* leave an event, a shop or a finished event: goes to a relic pick first if one is waiting */
+  leave(run){
+    if(run.stage==='event'){if(!run.event.done)return false;if(run.pick){run.stage='pick';return true}Dg.advance(run);return true}
+    if(run.stage==='shop'){Dg.advance(run);return true}
+    return false;
+  },
+
+  /* ----- the end of a run (milestone 5): everything is paid out here, once ----- */
+  depth(run){return Math.max(0,run.floor-1)},
+  berries(depth,daily){return Math.round(depth*(DG_TUNE.berryBase+depth*DG_TUNE.berryPer)*(daily?DG_TUNE.dailyMult:1))},
+  end(dg,run,today){
+    const depth=Dg.depth(run),prev=dg.best,rec={depth,prevBest:prev,daily:run.daily,berries:Dg.berries(depth,run.daily),tickets:0,bells:0,cows:[],bosses:[],newBest:false,unlocked:[],
+      relics:run.relics.slice(),clovers:run.stats.clovers,fights:run.stats.fights,squad:run.squad.map(c=>c.id)};
+    if(depth>dg.best){dg.best=depth;rec.newBest=true}
+    const tiers=Math.floor(dg.best/10);if(tiers>(dg.bellPaid||0)){rec.bells=tiers-(dg.bellPaid||0);dg.bellPaid=tiers}
+    dg.bossKills=dg.bossKills&&typeof dg.bossKills==='object'?dg.bossKills:{};
+    for(const b of run.bosses){rec.bosses.push(b);if(!dg.bossKills[b]){dg.bossKills[b]=1;rec.tickets++;if(BOSS_COW[b])rec.cows.push(BOSS_COW[b])}}
+    rec.unlocked=Dg.unlock(dg);
+    dg.runs=(dg.runs||0)+1;if(run.daily)dg.dailyLast={day:today||'',depth};
+    dg.run=null;dg.recap=rec;return rec;
+  },
+
+  /* ----- loading a save: keep a good run, drop a broken one ----- */
+  clean(run){
+    if(!run||typeof run!=='object'||run.v!==1||!Array.isArray(run.squad)||!run.squad.length||run.squad.length>3)return null;
+    if(!['map','fight','pick','shop','rest','event','over'].includes(run.stage))return null;
+    const num=(v,d,lo,hi)=>Math.max(lo,Math.min(hi,Number.isFinite(+v)?+v:d));
+    run.squad=run.squad.filter(c=>c&&BY[c.id]);if(!run.squad.length)return null;
+    for(const c of run.squad){c.lv=num(c.lv,1,1,1e6);c.star=num(c.star,0,0,10);c.fx=Array.isArray(c.fx)?c.fx:[];c.hpf=num(c.hpf,1,.01,1);c.abUp=num(c.abUp,0,0,DG_TUNE.abMax);c.hpB=num(c.hpB,0,0,99);c.atkB=num(c.atkB,0,0,99);c.cur=num(c.cur,0,0,99)}
+    run.seed=num(run.seed,1,0,4294967295)>>>0;run.floor=Math.floor(num(run.floor,1,1,9999));run.clovers=Math.floor(num(run.clovers,0,0,1e9));
+    run.relics=(Array.isArray(run.relics)?run.relics:[]).filter(id=>RELICS[id]);run.used=run.used&&typeof run.used==='object'?run.used:{};
+    for(const k of ['trail','bosses','seen','nodes'])if(!Array.isArray(run[k]))run[k]=[];
+    run.stats=Object.assign({fights:0,clovers:0,relics:0},run.stats&&typeof run.stats==='object'?run.stats:{});
+    if(run.stage==='map'&&!run.nodes.length)run.nodes=Dg.choices(run);
+    if(['fight','shop','rest','event'].includes(run.stage)&&!(run.node&&run.node.type))return null;
+    if(run.stage==='shop'&&!(run.shop&&Array.isArray(run.shop.items)))return null;
+    if(run.stage==='event'&&!Dg.eventOf(run))return null;
+    if(run.stage==='pick'&&!(run.pick&&Array.isArray(run.pick.opts)&&run.pick.opts.length))return null;
+    return run;
+  }
+};

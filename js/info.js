@@ -30,8 +30,7 @@ function infoHTML(id){
   +irow('Basic attack',`${NUDGE.name}<br><small>${NUDGE.text}, while the ability recharges</small>`)
   +(ps?irow('Passive',`<b>${ps.name}</b><br>${ps.text}`):'')
   +irow('Factions',factions)
-  +irow(c?`Stats at Lv ${lv}, ${stars} ${stars===1?'star':'stars'}`:'Stats at Lv 1',`HP ${fmt(cs.hp)} · ATK ${cs.atk} · SPD ${cs.spd}<br><small>Acts about every ${(100/cs.spd).toFixed(1)} s</small>`)
-  +'<p class="mute" style="margin:8px 0 0"><small>Preview only. The Dungeon is not playable yet.</small></p>';
+  +irow(c?`Stats at Lv ${lv}, ${stars} ${stars===1?'star':'stars'}`:'Stats at Lv 1',`HP ${fmt(cs.hp)} · ATK ${cs.atk} · SPD ${cs.spd}<br><small>Acts about every ${(100/cs.spd).toFixed(1)} s</small>`);
  return `<div class="ic" role="dialog" aria-modal="true" aria-label="${k.name} info" style="--c:${RC[r]}"><header><h2>${k.name}</h2><button class="x" data-close aria-label="Close">✕</button></header>
  <div class="icols"><div><div class="iart">${art(k)}<span class="lv">${c?'LV '+lv:'NOT OWNED'}</span>${c?`<span class="st" aria-label="${stars} of 10 stars">${'★'.repeat(stars)}${'☆'.repeat(10-stars)}</span>`:''}</div>
  <p class="idesc">${DESC[id]||'No description yet.'}</p>${isec('about','Information',about)}</div>
