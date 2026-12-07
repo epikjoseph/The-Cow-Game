@@ -21,6 +21,7 @@ const dgKeeper=run=>`<span class="dgpart keeper" aria-hidden="true">${typeof kee
 const dgSnd=(n,o)=>typeof sfx==='function'?sfx(n,o):null;
 const dgRnd=(a,b)=>a+Math.random()*(b-a);
 /* enemy art: a drawn SVG when enemyart.js has one, the cow sprite for cow-bosses, else the old emoji */
+const dgRC=id=>{try{const c=BY[id];return c&&typeof RC!=='undefined'?RC[c.r]:''}catch(e){return ''}};
 const dgArtOf=e=>e.cow?art(BY[e.cow]):((typeof enemyArt==='function'&&enemyArt(e.name))||`<span class="em">${e.emoji}</span>`);
 const dgMini=e=>e.cow?`<span class="dgmini">${art(BY[e.cow])}</span>`:(typeof enemyArt==='function'&&enemyArt(e.name)?`<span class="dgmini">${enemyArt(e.name)}</span>`:`<span class="em">${e.emoji||'🐮'}</span>`);
 
@@ -107,7 +108,7 @@ function dgPracticeHTML(){
 
 /* ---------- the run ---------- */
 function dgSquadStatus(run){
-  return `<div class="dgsq">${run.squad.map(c=>{const mx=dgHpMax(c),lv=c.hpf<.35?' low':c.hpf<.65?' mid':'';const tags=[`Ability Lv ${c.abUp+1}`,c.hpB?`+${c.hpB*20}% HP`:'',c.atkB?`+${c.atkB*15}% ATK`:'',c.cur?'Cursed':''].filter(Boolean);return `<div class="dgsqc${lv}"><div class="dgart">${art(BY[c.id])}</div><b>${dgNm(c.id)}</b>
+  return `<div class="dgsq">${run.squad.map(c=>{const mx=dgHpMax(c),lv=c.hpf<.35?' low':c.hpf<.65?' mid':'';const tags=[`Ability Lv ${c.abUp+1}`,c.hpB?`+${c.hpB*20}% HP`:'',c.atkB?`+${c.atkB*15}% ATK`:'',c.cur?'Cursed':''].filter(Boolean);return `<div class="dgsqc${lv}" style="--rc:${dgRC(c.id)||'#b9dd8f'}"><div class="dgart">${art(BY[c.id])}</div><b>${dgNm(c.id)}</b>
   <div class="hpb"><i style="width:${c.hpf*100}%"></i><span>${Math.ceil(c.hpf*mx)} / ${mx}</span></div>
   <div class="dgtags">${tags.map((t,i)=>`<span class="${t==='Cursed'?'cur':i?'up':''}">${t}</span>`).join('')}</div></div>`}).join('')}</div>`;
 }
@@ -129,7 +130,7 @@ function dgMapHTML(run){
 }
 function dgFightIntro(run){
   const foes=Dg.preview(run.node,run.floor),N=NODE[run.node.type];
-  return `<div class="panel"><div class="row">${dgPart(run.node.type)}<div class="grow"><h2 style="margin:0">${N.name}</h2><p class="mute" style="margin:2px 0 0">${dgSum?'':'This fight was in progress. It starts again from the beginning with the same enemies.'}</p></div></div>
+  return `<div class="panel dgintro"><div class="row">${dgPart(run.node.type)}<div class="grow"><h2 style="margin:0">${N.name}</h2><p class="mute" style="margin:2px 0 0">${dgSum?'':'This fight was in progress. It starts again from the beginning with the same enemies.'}</p></div></div>
   <div class="dgfoes">${foes.map(dgEnemyCard).join('')}</div><div class="row" style="margin-top:12px">${dbtn('dgbegin','Begin fight','','go')}</div></div>`;
 }
 function dgPickHTML(run){
@@ -173,7 +174,8 @@ function dgRunHTML(){
 /* ---------- the arena ---------- */
 function dgUnitHTML(u){
   const b=dgB,A=u.ab&&ABILITY[u.ab],pc=dgPct(u.hp,u.maxhp);
-  return `<div class="dgu${u.side?' foe':''}${u.side&&DG_BOSSN.has(u.name)?' boss':''}${u.alive?'':' down'}${b.focus&&b.focus.uid===u.uid&&b.focus.until>b.t?' focused':''}${u.tmp?' tmp':''}" id="dgu${u.uid}" style="--bd:${(1+u.uid*.83%2.4).toFixed(2)}s" ${u.side&&u.alive?`data-dg="tgt" data-arg="${u.uid}" role="button" tabindex="0" aria-label="Focus ${u.name}"`:''}>
+  const rc=!u.side&&u.cow?dgRC(u.cow):'';
+  return `<div class="dgu${rc?' cw':''}${u.side?' foe':''}${u.side&&DG_BOSSN.has(u.name)?' boss':''}${u.alive?'':' down'}${b.focus&&b.focus.uid===u.uid&&b.focus.until>b.t?' focused':''}${u.tmp?' tmp':''}" id="dgu${u.uid}" style="--bd:${(1+u.uid*.83%2.4).toFixed(2)}s${rc?';--rc:'+rc:''}" ${u.side&&u.alive?`data-dg="tgt" data-arg="${u.uid}" role="button" tabindex="0" aria-label="Focus ${u.name}"`:''}>
   <div class="fl"></div><div class="dgart">${dgArtOf(u)}</div>
   <b class="nm">${u.name}</b>
   <div class="hpb"><em class="gh" style="width:${pc}%"></em><i style="width:${pc}%"></i><span>${Math.ceil(u.hp)} / ${Math.ceil(u.maxhp)}</span></div>
@@ -188,7 +190,7 @@ function dgBossIntro(){if(dgB&&dgB.units.some(x=>x.side&&DG_BOSSN.has(x.name))){
 function dgFightHTML(){
   const b=dgB,g=S.dg,run=dgRunFight?g.run:null,node=run&&run.node;
   const title=run?`Floor ${run.floor} · ${node?NODE[node.type].name:'Fight'} · ${dgActName(run.floor)}`:`Practice · Floor ${g.floor} · ${dgActName(g.floor)}`;
-  return `<div class="panel"><div class="row"><b class="grow">${title} · <span id="dgT">${b.t.toFixed(0)}</span>s</b>
+  return `<div class="panel dghead"><div class="row"><b class="grow">${title} · <span id="dgT">${b.t.toFixed(0)}</span>s</b>
   ${[1,2,4].map(n=>dbtn('dgspeed','×'+n,n,dgSpeed===n?'go':'',b.over)).join('')}${dbtn('dgskip','Skip','','',b.over)}</div></div>
   ${dgBannerOn?dgBannerHTML():''}<div id="dgArena" class="dgb">${dgArenaInner()}</div>
   <div class="row dgcalls"><button id="dgRally" data-dg="rally" class="go">Rally</button><button id="dgFocus" data-dg="focus" aria-pressed="${dgArmed}">Focus</button><span class="mute" id="dgHint"></span></div>
