@@ -14,10 +14,10 @@ el.innerHTML=`<header><b>COW FM</b><span class="rd-dots"><i></i><i></i><i></i></
 <div class="rd-lcd"><div class="rd-vis">${'<i></i>'.repeat(9)}</div><div class="rd-txt"><div class="rd-name"><span>Loading&hellip;</span></div><div class="rd-sub"><em class="rd-cat">MIX</em><em class="rd-fv" hidden>&hearts; FAV</em></div></div><div class="rd-time"><b>-0:00</b><small>0:00</small></div></div>
 <input id="rdSeek" class="rd-seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
 <div class="rd-ctl"><button type="button" data-r="prev" aria-label="Previous song">${I.prev}</button><button type="button" data-r="play" class="rd-play" aria-label="Play or pause">${I.play}</button><button type="button" data-r="next" aria-label="Next song">${I.next}</button><button type="button" data-r="fav" class="rd-heart" aria-label="Favourite" title="Favourites play 3x as often">${I.heart}</button>
-<select id="rdCat" aria-label="Music type"><option value="all">Mix</option><option value="ambient">Ambient</option><option value="edm">EDM</option></select></div>
+<select id="rdCat" aria-label="Music type"><option value="all">Mix</option><option value="ambient">Ambient</option><option value="edm">EDM</option><option value="fav">Favourites</option></select></div>
 <label class="rd-vol">${I.vol}<input id="musvol" type="range" min="0" max="100" value="${Math.round(musVol*100)}" aria-label="Volume"></label>`;
 document.body.append(btn,el);
-const q=s=>el.querySelector(s),seek=q('#rdSeek');let drag=false,open=false;
+const q=s=>el.querySelector(s),seek=q('#rdSeek'),vol=q('#musvol');vol.addEventListener('input',()=>vol.style.setProperty('--p',vol.value+'%'));let drag=false,open=false;
 try{open=localStorage.getItem('cowRadio')==='1'}catch(e){}
 const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function setOpen(o){open=o;el.hidden=!o;btn.classList.toggle('on',o);try{localStorage.setItem('cowRadio',o?'1':'0')}catch(e){}if(o)radioSync()}
@@ -29,6 +29,7 @@ window.radioSync=function(k){
  q('.rd-time b').textContent='-'+fmt(d?d-t:0);q('.rd-time small').textContent=fmt(d);
  if(!drag)seek.value=d?Math.round(t/d*1000):0;
  seek.style.setProperty('--p',(seek.value/10)+'%');
+ vol.style.setProperty('--p',vol.value+'%');
  if(k==='t')return;
  el.classList.toggle('playing',!!playing);
  q('[data-r=play]').innerHTML=playing?I.pause:I.play;
