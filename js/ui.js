@@ -50,7 +50,7 @@ function render(){
  if(tab==='Dungeon')h+=dungeonHTML();
  if(tab==='Charity')h+=charityHTML();
  if(tab==='Settings'){
-  h+=`<div class="panel"><h3>Music and sound</h3><div class="row">${btn('mus','Music: '+(musOn?'on':'off'))}${btn('amb','Ambience: '+(ambOn?'on':'off'))}${btn('snd','Sound effects: '+(sndOn?'on':'off'))}</div><p class="mute"><label>Music volume <input id="musvol" type="range" min="0" max="100" value="${Math.round(musVol*100)}" style="vertical-align:middle;width:150px;accent-color:var(--accent)"></label></p><p class="mute"><label>Ambience volume <input id="ambvol" type="range" min="0" max="100" value="${Math.round(ambVol*100)}" style="vertical-align:middle;width:150px;accent-color:var(--accent)"></label></p><p class="mute">♪ ${TRACKS[musI].name}</p></div>
+  h+=`<div class="panel"><h3>Sound</h3><div class="row">${btn('amb','Ambience: '+(ambOn?'on':'off'))}${btn('snd','Sound effects: '+(sndOn?'on':'off'))}</div><p class="mute"><label>Ambience volume <input id="ambvol" type="range" min="0" max="100" value="${Math.round(ambVol*100)}" style="vertical-align:middle;width:150px;accent-color:var(--accent)"></label></p><p class="mute">Music lives in the ♪ Radio, bottom right.</p></div>
   <div class="panel"><h3>Save backup</h3><p class="mute">The game saves on this device by itself. Export a code now and then and keep it somewhere safe.</p>
   <div class="row">${btn('export','Export save')}${btn('copy','Copy code')}</div>
   <p><textarea id="out" readonly placeholder="Your save code appears here" aria-label="Exported save code"></textarea></p>
