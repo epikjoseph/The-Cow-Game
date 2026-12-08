@@ -47,3 +47,4 @@
 body.musicOn #farm .walker .body{animation:cowbop .7s ease-in-out infinite alternate}
 @keyframes cowbop{0%{translate:0 0;rotate:-3deg}100%{translate:0 -5px;rotate:3deg}}
 @media(prefers-reduced-motion:reduce){body.musicOn #farm .walker .body{animation:none}}
+#radio.locked button:disabled,#radio.locked select:disabled{opacity:.4;cursor:not-allowed}

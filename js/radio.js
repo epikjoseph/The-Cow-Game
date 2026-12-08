@@ -23,6 +23,7 @@ const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(
 function setOpen(o){open=o;el.hidden=!o;btn.classList.toggle('on',o);try{localStorage.setItem('cowRadio',o?'1':'0')}catch(e){}if(o)radioSync()}
 window.radioSync=function(k){
  const playing=musOn&&mus&&!mus.paused;
+ const lock=musDun();['[data-r=prev]','[data-r=next]','[data-r=fav]','#rdCat'].forEach(x=>{q(x).disabled=lock});el.classList.toggle('locked',lock);
  btn.classList.toggle('playing',!!playing);
  if(!open)return;
  const d=mus&&isFinite(mus.duration)?mus.duration:0,t=mus?mus.currentTime:0;
@@ -45,8 +46,8 @@ btn.onclick=()=>setOpen(!open);
 q('.rd-x').onclick=()=>setOpen(false);
 el.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=b.dataset.r;
  if(r==='play')musToggle();
- if(r==='next'){musOn=true;musSave();musNext()}
- if(r==='prev'){musOn=true;musSave();musPrev()}
+ if(r==='next'){if(musDun())return;musOn=true;musSave();musNext()}
+ if(r==='prev'){if(musDun())return;musOn=true;musSave();musPrev()}
  if(r==='fav')musFav()});
 q('#rdCat').onchange=e=>musSetCategory(e.target.value);
 seek.addEventListener('input',()=>{drag=true;seek.style.setProperty('--p',(seek.value/10)+'%')});

@@ -27,16 +27,20 @@ let ALL_TRACKS=[],cur=null,mus=null,musOn=true,musVol=.5,musCat='all',musFail=0,
 try{musOn=localStorage.getItem('cowMus')!=='0';const v=parseFloat(localStorage.getItem('cowVol'));if(v>=0&&v<=1)musVol=v;musCat=localStorage.getItem('cowCat')||'all';favs=JSON.parse(localStorage.getItem('cowFavs')||'[]')}catch(e){}
 const radioEv=k=>{if(typeof radioSync==='function')radioSync(k)};
 function musSave(){try{localStorage.setItem('cowMus',musOn?'1':'0');localStorage.setItem('cowVol',String(musVol));localStorage.setItem('cowCat',musCat);localStorage.setItem('cowFavs',JSON.stringify(favs))}catch(e){}}
-const musPool=()=>{const A=ALL_TRACKS;if(musCat==='fav'){const f=A.filter(t=>favs.includes(t.id));if(f.length)return f}return A.filter(t=>musCat==='all'||musCat==='fav'||t.cat===musCat)};
+/* Dungeon tab: radio is locked to dungeon songs only. Every other tab: dungeon songs are never played. */
+const musDun=()=>typeof tab!=='undefined'&&tab==='Dungeon';
+const musPool=()=>{if(musDun())return ALL_TRACKS.filter(t=>t.cat==='dungeon');const A=ALL_TRACKS.filter(t=>t.cat!=='dungeon');if(musCat==='fav'){const f=A.filter(t=>favs.includes(t.id));if(f.length)return f}return A.filter(t=>musCat==='all'||musCat==='fav'||t.cat===musCat)};
+let musWasDun=false;
+function musTabSync(){const d=musDun();if(d===musWasDun)return;musWasDun=d;if(!ALL_TRACKS.length)return;if(!cur||(cur.cat==='dungeon')!==d){hist=[];musNext()}else radioEv()}
 /* weighted random: favourites are 3x as likely, and the song that just played is skipped */
 function musPick(){const p=musPool();if(!p.length)return null;const w=p.map(t=>t===cur&&p.length>1?0:(favs.includes(t.id)?3:1));let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<p.length;i++){r-=w[i];if(r<0)return p[i]}return p[0]}
 function musLoad(t,back){if(!t)return;const first=!cur;if(cur&&!back){hist.push(cur);if(hist.length>50)hist.shift()}cur=t;musInit();mus.src=t.src;musPlay();radioEv();if(!first&&musOn&&typeof toast==='function')toast('♪ Now playing: '+t.name)}
 function musNext(){musLoad(musPick())}
-function musPrev(){if(mus&&mus.currentTime>3){mus.currentTime=0;return}const t=hist.pop();if(t)musLoad(t,true);else if(mus)mus.currentTime=0}
+function musPrev(){if(musDun())return;if(mus&&mus.currentTime>3){mus.currentTime=0;return}const t=hist.pop();if(t)musLoad(t,true);else if(mus)mus.currentTime=0}
 function musToggle(on){musOn=on===undefined?!musOn:on;musSave();if(musOn){if(cur&&mus&&mus.src)musPlay();else musNext()}else if(mus)mus.pause();radioEv()}
-function musFav(){if(!cur)return;const i=favs.indexOf(cur.id);if(i>=0)favs.splice(i,1);else favs.push(cur.id);musSave();radioEv()}
+function musFav(){if(!cur||musDun())return;const i=favs.indexOf(cur.id);if(i>=0)favs.splice(i,1);else favs.push(cur.id);musSave();radioEv()}
 /* category: 'all' | 'edm' | 'ambient' */
-function musSetCategory(cat){musCat=cat||'all';if(musCat==='fav'&&!favs.length){musCat='all';if(typeof toast==='function')toast('No favourites yet. Tap the heart on a song first.')}musSave();if(!ALL_TRACKS.length)return;if(!cur||(musCat==='fav'?!favs.includes(cur.id):musCat!=='all'&&cur.cat!==musCat)){hist=[];musOn=true;musSave();musNext()}else radioEv()}
+function musSetCategory(cat){if(musDun()){radioEv();return}musCat=cat||'all';if(musCat==='fav'&&!favs.length){musCat='all';if(typeof toast==='function')toast('No favourites yet. Tap the heart on a song first.')}musSave();if(!ALL_TRACKS.length)return;if(!cur||(musCat==='fav'?!favs.includes(cur.id):musCat!=='all'&&cur.cat!==musCat)){hist=[];musOn=true;musSave();musNext()}else radioEv()}
 function musInit(){if(mus)return;mus=new Audio();mus.preload='auto';mus.onended=musNext;mus.onplaying=()=>{musFail=0;radioEv()};mus.onpause=()=>radioEv();mus.onerror=()=>{if(++musFail<5)musNext()};mus.ontimeupdate=()=>radioEv('t');mus.onloadedmetadata=()=>radioEv('t')}
 const musTarget=()=>musOn?Math.min(1,musVol*.5*(pullBusy?.35:1)):0;
 function musVolume(){if(mus)mus.volume=musTarget();if(typeof ambVolume==='function')ambVolume()}

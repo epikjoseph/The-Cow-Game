@@ -72,6 +72,7 @@ function render(){
  infoDraw();
  farmSync();
  tipDraw();achTipDraw();
+ if(typeof musTabSync==='function')musTabSync();
 }
 function top_(){$('#vPoo').textContent=fmt(Math.floor(S.poo));$('#vRate').textContent='+'+fmt(rate())+'/s';$('#vMoney').textContent=S.money;$('#vBrate').textContent=midasRate()>0?'+'+fmt(midasRate()*60)+'/min':'';$('#vBell').textContent=S.bells}
 /* enable buttons as resources grow, without rebuilding the page */
