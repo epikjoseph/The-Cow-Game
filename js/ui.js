@@ -6,7 +6,7 @@ const sellVal=id=>Math.round(.75*BELT[BY[id].r]*(1+FXBUMP*(S.cows[id].fx||[]).le
 function sellCow(id){if(!S.cows[id]||Object.keys(S.cows).length<2)return;const v=sellVal(id),n=BY[id].name;delete S.cows[id];S.barn=S.barn.filter(x=>x!==id);if(S.guard===id)S.guard='';if(picked===id)picked='';S.money+=v;sfx('coins');toast('Sold '+n+' for '+v+' berries.')}
 function card(id,mode){const c=S.cows[id],k=BY[id],inB=S.barn.includes(id);
  const sel=mode==='raid'&&picked===id;
- let h=`<div class="cow${sel?' sel':''}${inB?'':' rest'}${c.st<3?' hurt':''}${c.st<1?' tired':''}" data-rar="${k.r}" ${tap(id)}>${cowHead(k,sel?'<span class="c-chk">'+ico('check')+'<span class="sr">Chosen raider</span></span>':'')}<h3>${k.name}</h3>${cowFx(c,id)}${cowStats(id,c,inB)}`;
+ let h=`<div class="cow${sel?' sel':''}${inB?'':' rest'}${c.st<3?' hurt':''}${c.st<1?' tired':''}" data-rar="${k.r}" ${tap(id)}>${cowHead(k,fxSmoke(c)+(sel?'<span class="c-chk">'+ico('check')+'<span class="sr">Chosen raider</span></span>':''))}<h3>${k.name}</h3>${cowFx(c,id)}${cowStats(id,c,inB)}`;
  if(mode==='raid')h+=btn('pick',picked===id?'Chosen raider':'Choose',id,picked===id?'go':'',c.st<1);
  else h+=btn('up','Upgrade<span class="bc">'+fmtS(upCost(id))+' poo</span>',id,'go',S.poo<upCost(id))+btn('up10','Upgrade x10<span class="bc">'+fmtS(upCost10(id))+' poo</span>',id,'go',S.poo<upCost10(id))+btn('move',inB?'Send to pasture':'Move into barn',id,'',!inB&&S.barn.length>=CAP[S.tier])+(inB?btn('guard',S.guard===id?'Stop guarding':'Make guard',id):'')+(Object.keys(S.cows).length<2?'':sellId===id?`<div class="row"><b>Sell for ${sellVal(id)} berries?</b>`+btn('sell2','Yes, sell',id,'go')+btn('cancel','Cancel')+'</div>':btn('sell','Sell<span class="bc">'+sellVal(id)+' berries</span>',id));
  return h+'</div>'}
@@ -70,14 +70,13 @@ function render(){
  if(tab==='Settings'){
   const sw=(act,label,on)=>`<div class="swrow"><span>${label}</span><button type="button" role="switch" class="sw" data-act="${act}" aria-checked="${on}" aria-label="${label}"><i></i><em>${on?'On':'Off'}</em></button></div>`;
   const hd=(ic,t)=>`<div class="shd"><span class="sic">${ico(ic)}</span><h3>${t}</h3></div>`;
-  h+=`<div class="panel sset">${hd('sound','Sound')}${sw('amb','Ambience',ambOn)}${sw('snd','Sound effects',sndOn)}<label class="swrow"><span>Ambience volume</span><input id="ambvol" type="range" class="rng" min="0" max="100" value="${Math.round(ambVol*100)}"></label><p class="mute">Music lives in the ♪ Radio, bottom right.</p></div>
+  h+=`<div class="panel sset">${hd('sound','Sound')}${sw('amb','Ambience',ambOn)}${sw('snd','Sound effects',sndOn)}<label class="swrow"><span>Effects volume</span><input id="sfxvol" type="range" class="rng" min="0" max="100" value="${Math.round(sfxVol*100)}" aria-label="Sound effects volume"></label><label class="swrow"><span>Ambience volume</span><input id="ambvol" type="range" class="rng" min="0" max="100" value="${Math.round(ambVol*100)}"></label><p class="mute">Music lives in the ♪ Radio, bottom right.</p></div>
   <div class="panel sset">${hd('display','Display')}<p class="mute">Theme. Auto follows your device.</p><div class="row">${['auto','light','dark'].map(k=>`<button data-act="theme" data-arg="${k}" class="swatch ${k}" aria-pressed="${document.documentElement.dataset.pref===k}"><i></i>${{auto:'Auto',light:'Light',dark:'Dark'}[k]}</button>`).join('')}</div></div>
   <div class="panel sset">${hd('save','Save backup')}<p class="mute">The game saves on this device by itself. Export a code now and then and keep it somewhere safe.</p>
   <div class="term"><div class="tbar"><span>save code</span><span class="tbtn">${btn('export','Export')}${btn('copy',ico('copy')+' Copy')}</span></div><textarea id="out" readonly spellcheck="false" placeholder="$ your save code appears here" aria-label="Exported save code"></textarea></div></div>
   <div class="panel sset danger">${hd('warn','Danger zone')}<p class="mute">These replace your current game. Export a code first.</p>
   <div class="term"><div class="tbar"><span>import code</span></div><textarea id="in" spellcheck="false" placeholder="$ paste a save code here" aria-label="Save code to import"></textarea></div>
-  <div class="row" style="margin-top:10px">${confirmWhat==='imp'?'<b>Replace your current game?</b>'+btn('imp2','Yes, replace','','danger')+btn('cancel','Cancel','','ghost'):btn('imp','Import save','','danger')}</div>
-  <div class="row" style="margin-top:10px">${confirmWhat==='wipe'?'<b>Erase everything and start over?</b>'+btn('wipe2','Yes, erase','','danger')+btn('cancel','Cancel','','ghost'):btn('wipe','Wipe save','','danger')}</div></div>`;
+  <div class="row" style="margin-top:10px">${confirmWhat==='imp'?'<b>Replace your current game?</b>'+btn('imp2','Yes, replace','','danger')+btn('cancel','Cancel','','ghost'):btn('imp','Import save','','danger')}</div></div>`;
  }
  if(tab==='Farm'){
   const n=bellsNow();

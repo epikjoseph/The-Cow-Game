@@ -13,10 +13,10 @@ const SFX={
 const sfxBase={},sfxLast={},sfxLive={};
 const sfxEl=n=>sfxBase[n]||(sfxBase[n]=Object.assign(new Audio(SFX[n][0]),{preload:'auto'}));
 function sfx(n,o={}){
- if(!sndOn||!SFX[n])return null;
+ if(!sndOn||!sfxVol||!SFX[n])return null;
  const now=performance.now();if(o.gap&&now-(sfxLast[n]||0)<o.gap)return null;sfxLast[n]=now;
  try{
-  const a=sfxEl(n).cloneNode(true);a.volume=Math.min(1,(o.vol==null?1:o.vol)*SFX[n][1]);
+  const a=sfxEl(n).cloneNode(true);a.volume=Math.min(1,(o.vol==null?1:o.vol)*SFX[n][1]*sfxVol);
   if(o.rate){a.preservesPitch=a.mozPreservesPitch=a.webkitPreservesPitch=!!o.keepPitch;a.playbackRate=o.rate}
   if(o.solo){const p=sfxLive[n];if(p)p.pause();sfxLive[n]=a}
   const p=a.play();if(p&&p.catch)p.catch(()=>{});return a;

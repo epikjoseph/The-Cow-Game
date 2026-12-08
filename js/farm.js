@@ -114,7 +114,7 @@ function farmSync(){
  for(const [id,w] of walkers)if(!ids.includes(id)){clearTimeout(w.timer);w.el.remove();walkers.delete(id)}
  if(!farmWas){const a=field();for(const w of walkers.values()){clearTimeout(w.timer);w.el.classList.remove('walking');place(w,rnd(a.l,a.r),rnd(a.t,Math.max(a.t,a.b)),0);w.timer=setTimeout(()=>wander(w),rnd(500,3000))}}
  farmWas=true;
- ids.forEach(id=>{if(!walkers.has(id))addWalker(id);const w=walkers.get(id);w.el.dataset.fx=(S.cows[id].fx||[]).join(',');w.el.classList.toggle('resting',!S.barn.includes(id))});
+ ids.forEach(id=>{if(!walkers.has(id))addWalker(id);const w=walkers.get(id);{const fx=S.cows[id].fx||[];w.el.dataset.fx=fx.join(',');w.el.style.setProperty('--f1',fx[0]?FX[fx[0]].c:'transparent');w.el.style.setProperty('--f2',fx[1]?FX[fx[1]].c:fx[0]?FX[fx[0]].c:'transparent')}w.el.classList.toggle('resting',!S.barn.includes(id))});
  skyTick();
 }
 setInterval(skyTick,1000);

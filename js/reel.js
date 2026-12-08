@@ -1,6 +1,6 @@
 /* pull animation: a horizontal slot reel, bigger and flashier for epic pulls */
 const RC=['#c9c9bd','#7ed957','#4aa8ff','#b25cff','#ffc933','#ff5fa2'];
-function ping(f,g,d,type,when){if(!sndOn||!AC)return;try{const t=AC.currentTime+(when||0),o=AC.createOscillator(),v=AC.createGain();o.type=type||'sine';o.frequency.value=f;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.005);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function ping(f,g,d,type,when){if(!sndOn||!AC)return;try{const t=AC.currentTime+(when||0),o=AC.createOscillator(),v=AC.createGain();o.type=type||'sine';o.frequency.value=f;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g*sfxVol,t+.005);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 function chime(r,epic){const sc=[523,587,659,784,880,1047,1175,1319],n=Math.min(8,Math.round(2+r*(epic?1.3:1)));for(let i=0;i<n;i++)ping(sc[i],.07,.7,i%2?'triangle':'sine',i*.09)}
 let reelClose=null,reelSkip=null;
 function playReel(kind,pulls){

@@ -52,7 +52,9 @@ h2,h3{letter-spacing:.01em}
 textarea{background:var(--well);color:var(--fg);border-color:var(--line)}
 
 /* ---------- 3. HUD ---------- */
-header.bar{background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:0;padding:6px 0 12px}
+/* the bar repeats the page background with fixed attachment, so it lines up with the body and no rectangle shows */
+header.bar{background-color:var(--bg);background-image:radial-gradient(120% 55% at 50% -8%,color-mix(in srgb,var(--tab) var(--washa),transparent),transparent 70%),radial-gradient(var(--dot) 1px,transparent 1.6px);background-size:auto,24px 24px;background-attachment:fixed,fixed;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0;padding:6px 0 12px}
+@supports (-webkit-touch-callout:none){header.bar{background:transparent;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}}
 header.bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:4px;background:linear-gradient(90deg,transparent,var(--tab),transparent)}
 .res{gap:8px}
 .hud{--c:#d9892b;display:flex;align-items:center;gap:8px;flex:1 1 150px;min-width:0;padding:5px 14px 5px 6px;border-radius:999px;border:3px solid var(--c);background:linear-gradient(color-mix(in srgb,var(--c) 30%,var(--raised)),color-mix(in srgb,var(--c) 10%,var(--card)));box-shadow:0 3px 0 color-mix(in srgb,var(--c) 40%,#050a12),inset 0 1px 0 rgba(255,255,255,.22)}

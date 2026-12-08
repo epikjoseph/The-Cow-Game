@@ -213,3 +213,5 @@ h2+.dgbans,.dgmain+*>h2{margin-top:14px}
 @media (max-width:640px){.dgtrail span:not(.dgnow),.dgnow{width:30px;height:30px}.dgn-em{width:44px;height:44px;font-size:24px}.dgn-em svg{width:28px;height:28px}.dgmain h2,.dgintro h2{font-size:25px}.loot .lt{min-width:68px}}
 @media (prefers-reduced-motion:reduce){.dgmerge .dgres.win::before,.dgmerge .dgres,.loot .lt{animation:none!important}}
 body.fxoff .dgmerge .dgres.win::before{animation:none}
+
+body[data-tab=Dungeon] header.bar{background-image:radial-gradient(120% 55% at 50% -8%,color-mix(in srgb,var(--tab) var(--washa),transparent),transparent 70%),radial-gradient(1.5px 1.5px at 20px 30px,rgba(255,255,255,.5),transparent),radial-gradient(1px 1px at 90px 70px,rgba(255,255,255,.35),transparent),radial-gradient(1.5px 1.5px at 150px 120px,rgba(200,170,255,.45),transparent);background-size:auto,180px 160px,180px 160px,180px 160px;background-attachment:fixed,fixed,fixed,fixed}

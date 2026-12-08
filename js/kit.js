@@ -46,6 +46,7 @@ const lockHTML=(req,cls='')=>`<span class="lockreq${cls?' '+cls:''}">${ico('lock
 /* ---- cow card pieces (used by the Barn, Raids and Dungeon squad picker) ---- */
 const SPARKS=[0,0,0,1,2,3];                       /* corner sparkles by rarity: Epic 1, Legendary 2, Mythic 3 */
 const cowHead=(k,extra='')=>`<span class="c-rib">${R[k.r]}</span><span class="c-inf" aria-hidden="true">${ico('info')}</span>${[...Array(SPARKS[k.r])].map((_,i)=>`<i class="c-sp s${i+1}"></i>`).join('')}<div class="c-art">${art(k)}${extra}</div>`;
+const fxSmoke=c=>{const f=(c.fx||[]);return f.length?`<span class="c-smoke" aria-hidden="true">${[0,1,2,3].map(i=>`<i style="--fx:${FX[f[i%f.length]].c};--i:${i}"></i>`).join('')}</span>`:''};
 const cowFx=(c,id)=>{const f=(c.fx||[]).map(k=>`<b class="c-chip" style="--fx:${FX[k].c}">${FX[k].name}</b>`).join('')+(S.guard===id?`<b class="c-chip guard">${ico('shield')}On guard</b>`:'');return f?`<div class="c-fx">${f}</div>`:''};
 function cowStats(id,c,inB){
  const lv=c.lv,goal=(Math.floor(lv/25)+1)*25;

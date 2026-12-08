@@ -132,3 +132,17 @@ button.hold span{position:relative}
 .afilt{margin-bottom:10px}
 @media (prefers-reduced-motion:reduce){.moohero .sun{animation:none}button.hold.holding i{transition:none}}
 body.fxoff .moohero .sun{animation:none}
+
+/* ---------- effect smoke: coloured puffs rise from cows that carry Midas, Non-Euclidian or Crashout ---------- */
+.c-smoke{position:absolute;inset:0;z-index:0;pointer-events:none}
+.c-art>svg{position:relative;z-index:1}
+.c-smoke i{position:absolute;bottom:10%;left:calc(8% + var(--i)*24%);width:38px;height:38px;border-radius:50%;opacity:0;filter:blur(4px);
+ background:radial-gradient(circle,var(--fx) 0,color-mix(in srgb,var(--fx) 45%,transparent) 42%,transparent 72%);animation:smk 3s ease-out infinite;animation-delay:calc(var(--i)*-.75s);--dx:8px}
+.c-smoke i:nth-child(even){--dx:-8px;width:30px;height:30px}
+@keyframes smk{0%{transform:translateY(10px) scale(.5);opacity:0}20%{opacity:.9}100%{transform:translate(var(--dx),-64px) scale(1.8);opacity:0}}
+.walker[data-fx]:not([data-fx=""]) .body{position:relative}
+.walker[data-fx]:not([data-fx=""]) .body::before,.walker[data-fx]:not([data-fx=""]) .body::after{content:"";position:absolute;z-index:-1;bottom:34%;width:46px;height:46px;border-radius:50%;pointer-events:none;opacity:0;filter:blur(5px);animation:smk 3.2s ease-out infinite}
+.walker[data-fx]:not([data-fx=""]) .body::before{left:12%;background:radial-gradient(circle,var(--f1) 0,color-mix(in srgb,var(--f1) 45%,transparent) 42%,transparent 72%);--dx:10px}
+.walker[data-fx]:not([data-fx=""]) .body::after{right:12%;background:radial-gradient(circle,var(--f2) 0,color-mix(in srgb,var(--f2) 45%,transparent) 42%,transparent 72%);animation-delay:-1.6s;--dx:-10px}
+@media (prefers-reduced-motion:reduce){.c-smoke i,.walker .body::before,.walker .body::after{animation:none!important;opacity:.4;transform:translateY(-14px)}}
+body.fxoff .c-smoke i,body.fxoff .walker .body::before,body.fxoff .walker .body::after{animation:none;opacity:.4;transform:translateY(-14px)}
