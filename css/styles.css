@@ -66,7 +66,7 @@ textarea{width:100%;box-sizing:border-box;height:90px;background:var(--bg);color
 #reel.reveal .vig{animation:vigin .9s ease-out forwards,vigpulse 1.6s ease-in-out .9s infinite}
 #reel.reveal.v5 .vig{animation:vigin .9s ease-out forwards,vigpulse 1.6s ease-in-out .9s infinite,vighue 3s linear infinite}
 #reel .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
-#reel.reveal.fl .flash{animation:flash .8s ease-out}
+#reel.reveal.rfl .flash{animation:flash .8s ease-out}
 #reel.shake{animation:shake .6s}
 #reel .pt{position:absolute;left:50%;top:50%;width:11px;height:11px;border-radius:3px;pointer-events:none;animation:pt 1.6s cubic-bezier(.1,.7,.3,1) forwards}
 #reel .rout{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;overflow:auto;padding:16px;box-sizing:border-box}

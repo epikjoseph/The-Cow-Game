@@ -13,7 +13,7 @@ function playReel(kind,pulls){
  const col=RC[win.r],o=document.createElement('div');o.id='reel';o.className=epic?'epic':'';o.setAttribute('role','dialog');o.setAttribute('aria-label','Pull animation');
  o.style.setProperty('--vc',col);
  if(epic){o.style.setProperty('--vb',(18+win.r*2)+'vmin');o.style.setProperty('--vs',(8+win.r*1.5)+'vmin')}else{o.style.setProperty('--vb',(12+win.r*2)+'vmin');o.style.setProperty('--vs',(3+win.r*1.5)+'vmin')}
- o.classList.add('v'+win.r);if(epic||win.r>=4)o.classList.add('fl');
+ o.classList.add('v'+win.r);if(epic||win.r>=4)o.classList.add('rfl');
  o.innerHTML=`<div class="rbg"></div><div class="rays"></div><div class="rtitle">${epic?'EPIC PULL!':'Pulling…'}</div><div class="rwin"><div class="rstrip" style="width:${N*W}px">${items.map(k=>`<div class="ri" style="width:${W}px;--c:${RC[k.r]}"><div class="rin">${art(k)}<b>${k.name}</b><span class="r r${k.r}">${R[k.r]}</span></div></div>`).join('')}</div></div><div class="rmark"></div><div class="vig"></div><div class="flash"></div><div class="rout"></div><button class="rskip">Skip</button>`;
  if(!rm){
   for(let i=0;i<(epic?46:20);i++){const s=document.createElement('span');s.className='st';s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*1.4}s;transform:scale(${.5+Math.random()})${epic&&Math.random()<.4?';background:#ffe066':''}`;o.insertBefore(s,o.querySelector('.rtitle'))}

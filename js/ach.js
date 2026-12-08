@@ -101,6 +101,6 @@ function ribbonPump(){
  const end=()=>{clearTimeout(tm);r.classList.add('out');setTimeout(()=>{r.remove();ribbonOn=false;ribbonPump()},350)};
  const tm=setTimeout(end,6500);
  r.onclick=()=>{if(tab!=='Farm'){tab='Farm';confirmWhat='';sellId='';render()}end()};
- document.body.append(r);
+ document.body.append(r);sfx('pie');
 }
 setInterval(ribbonPump,500);

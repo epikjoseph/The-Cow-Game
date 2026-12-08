@@ -2,7 +2,7 @@
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.sec;if(k&&e.target.isConnected)infoShut[k]=!e.target.open},true);
 let pieT;
 function schedulePie(){setTimeout(()=>{if(!document.hidden&&!pullBusy&&rate()>0){const p=$('#pie');p.style.left=(10+Math.random()*80)+'%';p.style.top=(12+Math.random()*76)+'%';p.hidden=false;pieT=setTimeout(()=>$('#pie').hidden=true,20000)}schedulePie()},(180+Math.random()*300)*1000)}
-$('#pie').onclick=()=>{sfx('pie');const n=rate()*120;earn(n);$('#pie').hidden=true;clearTimeout(pieT);toast('+'+fmt(n)+' poo');save();refresh()};
+$('#pie').onclick=()=>{sfx('pie');const n=rate()*600;earn(n);$('#pie').hidden=true;clearTimeout(pieT);toast('+'+fmt(n)+' poo');save();refresh()};
 try{const t=localStorage.getItem(KEY);if(t)S=load(t)}catch(e){storageOK=false}
 const got=tick();achCheck();render();if(got>=1)toast('While you were away your cows made '+fmt(got)+' poo.');
 let sig='';

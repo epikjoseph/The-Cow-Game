@@ -1,0 +1,215 @@
+/* dungeon2.css: Cow Arcade Dungeon (UI rehaul, Phase 3). Loaded after tabs.css so it wins.
+   Sections 0-6 (3.5 checkpoint): stage, units, HP bars + shield, windup ring, floating numbers, log + head + calls.
+   Sections 7-14 (Phase 3 complete): dark tab surfaces + starfield, spell cards + cooldown ring, boss name plate,
+   results + loot grid, node-map trail, run HUD + squad cards, home/relic/shop/rest/event panels, icon medallions. */
+
+/* ---------- 0. dungeon-only tokens (the stage is always dark stone, in both themes) ---------- */
+body[data-tab=Dungeon]{
+ --stone0:#120a1f;--stone1:#1b1030;--stone2:#271848;--torch:#ff9a3c;--foe:#ff5a4a;--stext:#eef2ff;--smute:rgba(238,242,255,.72);
+}
+
+/* ---------- 1. stage: violet stone, torch vignette, lit floor strip ---------- */
+#dgArena.dgb{
+ position:relative;isolation:isolate;overflow:hidden;gap:14px;padding:22px 12px 30px;border:3px solid color-mix(in srgb,var(--tab) 70%,#fff);border-radius:22px;color:var(--stext);
+ background:
+  radial-gradient(ellipse 60% 50% at 6% 0,color-mix(in srgb,var(--torch) 38%,transparent),transparent 70%),
+  radial-gradient(ellipse 60% 50% at 94% 0,color-mix(in srgb,var(--torch) 38%,transparent),transparent 70%),
+  repeating-linear-gradient(90deg,transparent 0 78px,rgba(255,255,255,.045) 78px 80px),
+  repeating-linear-gradient(0deg,transparent 0 38px,rgba(0,0,0,.28) 38px 40px),
+  linear-gradient(var(--stone2),var(--stone0));
+ box-shadow:0 0 0 1.5px rgba(255,255,255,.22) inset,0 0 26px var(--glow),0 6px 0 color-mix(in srgb,var(--tab) 40%,#000);
+}
+/* lit floor strip under the units */
+#dgArena.dgb::before{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse 70% 100% at 50% 100%,color-mix(in srgb,var(--torch) 30%,transparent),transparent 72%),linear-gradient(transparent,rgba(0,0,0,.45));
+ border-top:2px solid rgba(255,255,255,.08)}
+/* torch flicker: one looping effect in this region (opacity only) */
+#dgArena.dgb::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+ background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(0,0,0,.55));animation:dgtorch 3.4s ease-in-out infinite alternate}
+@keyframes dgtorch{0%{opacity:.85}45%{opacity:1}60%{opacity:.9}100%{opacity:.78}}
+/* the boss intro flash from dungeon.css uses ::after, so give it priority while it runs */
+#dgArena.dgb.bflash::after{animation:dgbflash .8s ease-out forwards;background:radial-gradient(circle,transparent 35%,rgba(255,50,30,.6))}
+.dgvs{background:linear-gradient(color-mix(in srgb,var(--torch) 70%,#fff),var(--torch) 45%,#b8481c);color:#2a1004;text-shadow:0 1px 0 rgba(255,255,255,.4);box-shadow:0 3px 0 #5a2208,0 0 16px color-mix(in srgb,var(--torch) 55%,transparent);border:2px solid #fff3d6}
+
+/* ---------- 2. units: element-coloured frame (foes get a darker, redder one) ---------- */
+.dgu{--el:#fff;--fc:var(--el);position:relative;color:var(--stext);border:3px solid var(--fc);
+ background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--fc) 26%,var(--stone2)),var(--stone1) 72%);
+ box-shadow:0 0 0 1.5px rgba(255,255,255,.18) inset,0 0 16px -2px color-mix(in srgb,var(--fc) 60%,transparent),0 4px 0 color-mix(in srgb,var(--fc) 35%,#000)}
+.dgu.foe{--fc:color-mix(in srgb,var(--foe) 62%,var(--el));background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--foe) 28%,#2a0f1c),#190a14 72%)}
+.dgu.cw{border-color:var(--fc);box-shadow:0 0 0 1.5px rgba(255,255,255,.18) inset,0 0 16px -2px color-mix(in srgb,var(--fc) 60%,transparent),0 4px 0 color-mix(in srgb,var(--fc) 35%,#000)}
+/* rarity is no longer the frame, it is a quiet pennant strip under the art */
+.dgu.cw .dgart{border-bottom:3px solid var(--rc,var(--fc))}
+.dgu .dgart,.dgu.foe .dgart{border-radius:14px 14px 0 0;background:radial-gradient(circle at 50% 66%,color-mix(in srgb,var(--fc) 34%,#fff) 0,color-mix(in srgb,var(--fc) 30%,var(--stone2)) 46%,var(--stone0) 100%)}
+.dgu.foe .dgart{border-bottom:3px solid color-mix(in srgb,var(--foe) 55%,#000)}
+.dgu .dgart svg{filter:drop-shadow(0 4px 5px rgba(0,0,0,.55))}
+.dgu .nm{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5);letter-spacing:.02em}
+.dgu small,.dgu small.abn{color:var(--smute)}
+.dgu.foe[data-dg]:hover,.dgu.focused{border-color:#fff;box-shadow:0 0 0 1.5px rgba(255,255,255,.4) inset,0 0 0 3px var(--fc),0 0 24px color-mix(in srgb,var(--fc) 80%,transparent)}
+.dgu.focused::after{content:"\1F3AF";position:absolute;top:-12px;right:-8px;font-size:20px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
+.dgu.down{opacity:.4}
+.dgu.boss{border-width:4px;box-shadow:0 0 0 1.5px rgba(255,255,255,.22) inset,0 0 26px color-mix(in srgb,var(--foe) 70%,transparent),0 5px 0 #3a0a10}
+/* element dot: shape + colour (never colour alone: the title attribute and the dgchip carry the name) */
+.eld{position:absolute;top:6px;left:6px;z-index:2;width:14px;height:14px;border-radius:50%;background:var(--el);border:2px solid rgba(0,0,0,.55);box-shadow:0 0 8px var(--el)}
+.dgu[data-el=cycle] .eld{background:conic-gradient(#ff9a7a,#8fd8ff,#ffe94a,#5aa8ff,#ff9a7a)}
+/* element chips on dark: coloured edge, dark fill */
+.dgchip{background:rgba(0,0,0,.35);color:var(--fg);border:1.5px solid var(--line)}
+.dgu .dgchip,.dgban .dgchip,.dgintro .dgchip{color:#fff;border-color:rgba(255,255,255,.35)}
+.dgchip.boss{background:var(--foe);color:#fff;border-color:#ffb3aa}
+.dgchip[class*=el-]{background:color-mix(in srgb,var(--c) 28%,#10081e);color:#fff;border-color:var(--c);text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.dgchip.el-fire{--c:#ff7a2a}.dgchip.el-ice{--c:#8fd8ff}.dgchip.el-lightning{--c:#ffe94a}.dgchip.el-water{--c:#5aa8ff}.dgchip.el-nature{--c:#6cc04a}.dgchip.el-shadow{--c:#8a5fd0}
+.dgchip.el-light{--c:#fff3a0}.dgchip.el-metal{--c:#c8cdd4}.dgchip.el-earth{--c:#b88a50}.dgchip.el-air{--c:#bfeeea}.dgchip.el-cosmic{--c:#a58bff}.dgchip.el-cycle{--c:#fff}
+.dgchip.el-cycle{background:linear-gradient(90deg,#7a3a2a,#2a5a7a,#7a6a1a,#2a3a7a);}
+.dgchip.el-light,.dgchip.el-lightning,.dgchip.el-metal,.dgchip.el-air{color:#fff}
+
+/* ---------- 3. HP bars: chunky, segmented, ghost trail, shield overlay, green/amber/red ---------- */
+.dgu .hpb{height:20px;border-radius:99px;border:2px solid rgba(0,0,0,.6);background:#0a0612;box-shadow:inset 0 2px 4px rgba(0,0,0,.7)}
+.dgu .hpb i{background:linear-gradient(#9af09a,#3fb84a 55%,#2a8a38);border-radius:99px}
+.dgu .hpb[data-lv=mid] i{background:linear-gradient(#ffe08a,#f2b134 55%,#c98606)}
+.dgu .hpb[data-lv=low] i{background:linear-gradient(#ff9a8a,#e0453a 55%,#a82a22)}
+.dgu.foe .hpb i{filter:saturate(.95)}
+.dgu .hpb .gh{background:rgba(255,255,255,.75);transition:width .55s .35s}
+/* segment notches every 20% */
+.dgu .hpb::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:99px;
+ background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 2px),rgba(0,0,0,.55) calc(20% - 2px) 20%),linear-gradient(rgba(255,255,255,.28),transparent 45%)}
+/* shield: a blue strip along the top edge, width = shield as a share of max HP */
+.hpb .shd{position:absolute;left:0;top:0;height:5px;width:0;z-index:2;border-radius:99px;background:linear-gradient(#bfe6ff,#4aa8ff);box-shadow:0 0 6px #4aa8ff;transition:width .2s}
+.dgu .hpb span{z-index:3;font:600 12px var(--disp);text-shadow:0 1px 0 #000,0 0 3px #000;font-variant-numeric:tabular-nums}
+.dgu .barb{background:#0a0612;border:1.5px solid rgba(0,0,0,.6);height:9px}
+.dgu .barb i{background:linear-gradient(#ffe08a,#f2b134)}
+
+/* ---------- 4. windup: a pulsing orange ring + an icon, readable at a glance ---------- */
+.wring{position:absolute;inset:-7px;z-index:1;border-radius:22px;border:3px solid var(--torch);pointer-events:none;opacity:0;box-shadow:0 0 18px var(--torch),inset 0 0 12px color-mix(in srgb,var(--torch) 60%,transparent)}
+.dgu.windup{border-color:var(--torch)}
+.dgu.windup .wring{opacity:1;animation:dgwring .5s ease-in-out infinite alternate}
+.dgu.windup::before{content:"\26A0";position:absolute;top:-14px;left:50%;translate:-50% 0;z-index:3;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--torch);color:#2a1004;font:700 15px/1 var(--disp);border:2px solid #fff3d6;box-shadow:0 2px 0 #5a2208;animation:dgwpop .5s ease-in-out infinite alternate}
+.dgu.windup .barb i{background:linear-gradient(#ffc27a,#ff7a1a)}
+.dgu.cw.windup{box-shadow:0 0 0 1.5px rgba(255,255,255,.18) inset,0 0 18px var(--torch)}
+@keyframes dgwring{from{transform:scale(1);opacity:.75}to{transform:scale(1.035);opacity:1}}
+@keyframes dgwpop{from{transform:scale(.9)}to{transform:scale(1.12)}}
+
+/* ---------- 5. floating numbers: dark outline (the old white outline only worked on light cards) ---------- */
+.fl span{font:600 17px var(--disp);-webkit-text-stroke:3px #0a0612;paint-order:stroke fill;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+.fl .dmg{color:#ff8a7a}.fl .dmg.e{color:#ffd24a}
+.fl .dmg.s1{font-size:16px}.fl .dmg.s2{font-size:22px}.fl .dmg.s3{font-size:30px;text-shadow:0 0 10px #ff5a3a,0 2px 0 rgba(0,0,0,.6)}
+.fl .dmg.e.s1{font-size:18px}.fl .dmg.e.s2{font-size:24px}.fl .dmg.e.s3{font-size:32px;text-shadow:0 0 12px #ffd24a,0 2px 0 rgba(0,0,0,.6)}
+.fl .heal{color:#8bf5a0}.fl .st{color:#e8eef8}.fl .abil{color:#e2bcff}.fl .combo{color:#ffb347;font-size:21px}
+/* crits shake as they pop */
+.fl .dmg.e{animation:dgpop 1.15s ease-out forwards,dgcrit .3s .05s 2}
+@keyframes dgcrit{25%{rotate:-6deg}75%{rotate:6deg}}
+
+/* ---------- 6. head bar, call buttons, log ---------- */
+.dghead{background:linear-gradient(color-mix(in srgb,var(--tab) 22%,var(--stone2)),var(--stone1));color:var(--stext);border:3px solid var(--edge);box-shadow:0 0 0 1.5px rgba(255,255,255,.2) inset,0 0 18px var(--glow)}
+.dghead .dghfloor{font:400 28px/1.1 var(--disp2);letter-spacing:.06em;text-transform:uppercase;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.5),0 0 16px color-mix(in srgb,var(--tab) 70%,transparent)}
+.dghead .dghd{color:var(--smute);font:600 15px var(--disp)}
+.dgcalls #dgRally{background:linear-gradient(#ffc27a,var(--torch) 45%,#c9570f);color:#2a1004;border-color:#5a2208}
+.dgcalls #dgRally:not(:disabled){animation:dgready 1.6s ease-in-out infinite alternate}
+@keyframes dgready{to{box-shadow:0 3px 0 #5a2208,0 0 18px var(--torch)}}
+.dgmerge{background:linear-gradient(var(--stone1),var(--stone0));color:var(--stext);border:3px solid color-mix(in srgb,var(--tab) 45%,var(--stone2));box-shadow:0 0 0 1.5px rgba(255,255,255,.12) inset}
+.dgmerge .dglog{background:none;color:var(--stext);display:flex;flex-direction:column;gap:2px}
+.dglog div{position:relative;padding:3px 8px 3px 34px;border-radius:8px;color:var(--smute);font-size:15px;line-height:1.45}
+.dglog div::before{content:"\2694";position:absolute;left:8px;top:3px;width:20px;text-align:center;font-size:14px;opacity:.9}
+.dglog .lg-heal::before{content:"\2764";color:#8bf5a0}.dglog .lg-st::before{content:"\2728";color:#e2bcff}.dglog .lg-wu::before{content:"\26A0";color:var(--torch)}
+.dglog .lg-kd::before{content:"\2620";color:#ff8a7a}.dglog .lg-ev::before{content:"\2605";color:var(--gold)}
+/* newest line stands out */
+.dgmerge .dglog div:last-child{font-weight:700;color:#fff;background:linear-gradient(90deg,color-mix(in srgb,var(--tab) 32%,transparent),transparent)}
+.dgmerge .dgres{border-top-color:color-mix(in srgb,var(--tab) 60%,transparent);color:var(--stext)}
+.dgmerge .dgres h2{color:#fff}
+.dgmerge .dgres .mute,.dgmerge .dgres p{color:var(--smute)}
+
+/* ---------- mobile, motion, effects ---------- */
+@media (max-width:640px){#dgArena.dgb{padding:16px 8px 22px}.dghead .dghfloor{font-size:22px}.dglog div{font-size:14px;padding-left:30px}.eld{width:12px;height:12px}.fl .dmg.s3,.fl .dmg.e.s3{font-size:26px}}
+@media (prefers-reduced-motion:reduce){#dgArena.dgb::after,.dgu.windup .wring,.dgu.windup::before,.dgcalls #dgRally:not(:disabled),.fl .dmg.e{animation:none!important}.dgu.windup .wring{opacity:1}}
+body.fxoff #dgArena.dgb::after,body.fxoff .dgcalls #dgRally:not(:disabled){animation:none}
+
+/* ---------- 7. the whole tab is dark stone (both themes) + a still starfield ---------- */
+body[data-tab=Dungeon]{
+ --bg:#0e0818;--card:#1b1030;--raised:#271848;--well:#0f0820;--fg:#eef2ff;--mute:rgba(238,242,255,.72);--line:#3b2a66;--edgebase:#fff;--glowa:55%;--washa:34%;
+ background-image:radial-gradient(120% 55% at 50% -8%,color-mix(in srgb,var(--tab) var(--washa),transparent),transparent 70%),radial-gradient(1.5px 1.5px at 20px 30px,rgba(255,255,255,.5),transparent),radial-gradient(1px 1px at 90px 70px,rgba(255,255,255,.35),transparent),radial-gradient(1.5px 1.5px at 150px 120px,rgba(200,170,255,.45),transparent);
+ background-size:auto,180px 160px,180px 160px,180px 160px;background-attachment:fixed,fixed,fixed,fixed}
+.dgmain h2,.dgintro h2,.dgrecap h2{font:400 30px/1.1 var(--disp2);letter-spacing:.03em;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.5),0 0 16px color-mix(in srgb,var(--tab) 60%,transparent)}
+h2+.dgbans,.dgmain+*>h2{margin-top:14px}
+
+/* ---------- 8. spell cards (ability text) + the in-fight cooldown ring ---------- */
+.dgab[data-el=fire]{--ec:#ff7a2a}.dgab[data-el=ice]{--ec:#8fd8ff}.dgab[data-el=lightning]{--ec:#ffe94a}.dgab[data-el=water]{--ec:#5aa8ff}.dgab[data-el=nature]{--ec:#6cc04a}.dgab[data-el=shadow]{--ec:#8a5fd0}
+.dgab[data-el=light]{--ec:#fff3a0}.dgab[data-el=metal]{--ec:#c8cdd4}.dgab[data-el=earth]{--ec:#b88a50}.dgab[data-el=air]{--ec:#bfeeea}.dgab[data-el=cosmic]{--ec:#a58bff}.dgab[data-el=cycle]{--ec:#fff}.dgab[data-el=neutral]{--ec:#fff}
+.dgab.spell{--ec:#fff;position:relative;display:block;margin-top:4px;padding:6px 10px 6px 12px;border-radius:10px;border:2px solid var(--ec);text-align:left;line-height:1.35;color:var(--stext,#eef2ff);
+ background:linear-gradient(100deg,color-mix(in srgb,var(--ec) 34%,#150a28),#150a28 80%);box-shadow:0 0 10px -2px color-mix(in srgb,var(--ec) 60%,transparent),inset 0 1px 0 rgba(255,255,255,.2)}
+.dgab.spell b{font:600 13px var(--disp);letter-spacing:.04em;text-transform:uppercase;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.dgab[data-el=cycle]{background:linear-gradient(100deg,#6a3a2a,#2a5a7a,#6a5a1a,#150a28)}
+.dgu .abn{display:inline-flex;align-items:center;justify-content:center;gap:5px;max-width:100%;padding:2px 9px 2px 4px;border-radius:99px;background:rgba(0,0,0,.4);border:1.5px solid color-mix(in srgb,var(--fc) 70%,transparent);color:#fff;font:700 12px var(--body)}
+.dgu .cdr{--cd:0;position:relative;flex:none;width:16px;height:16px;border-radius:50%;background:conic-gradient(var(--fc) calc(var(--cd)*1%),rgba(255,255,255,.18) 0)}
+.dgu .cdr::after{content:"";position:absolute;inset:3.5px;border-radius:50%;background:#150a28}
+.dgu.windup .cdr{background:conic-gradient(var(--torch) 100%,transparent 0)}
+
+/* ---------- 9. boss name plate + HP (cosmetic thirds) ---------- */
+.dgplate{margin:10px 0 -2px;padding:8px 14px 10px;border-radius:16px 16px 4px 4px;border:3px solid var(--foe);border-bottom:0;color:#fff;
+ background:linear-gradient(#4a1420,#2a0a14);box-shadow:0 0 20px color-mix(in srgb,var(--foe) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.25)}
+.dgplate .pn{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.dgplate .pn b{font:400 clamp(20px,5vw,28px)/1.1 var(--disp2);letter-spacing:.06em;text-transform:uppercase;text-shadow:0 3px 0 rgba(0,0,0,.55),0 0 14px var(--foe)}
+.dgplate .pbar{position:relative;height:22px;margin-top:6px;border-radius:99px;overflow:hidden;background:#0a0612;border:2px solid rgba(0,0,0,.6);box-shadow:inset 0 2px 4px rgba(0,0,0,.7)}
+.dgplate .pbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#ff9a8a,#e0453a 55%,#8a1a1a);transition:width .12s}
+.dgplate .pbar .gh{position:absolute;inset:0 auto 0 0;background:rgba(255,255,255,.75);transition:width .55s .35s}
+.dgplate .pbar::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent calc(33.3% - 1.5px),rgba(0,0,0,.7) calc(33.3% - 1.5px) calc(33.3% + 1.5px),transparent calc(33.3% + 1.5px) calc(66.6% - 1.5px),rgba(0,0,0,.7) calc(66.6% - 1.5px) calc(66.6% + 1.5px),transparent 0),linear-gradient(rgba(255,255,255,.28),transparent 45%)}
+.dgplate .pbar span{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;font:600 13px var(--disp);text-shadow:0 1px 0 #000,0 0 3px #000;font-variant-numeric:tabular-nums}
+.dgplate.down{filter:grayscale(1);opacity:.6}
+.dgplate+#dgArena.dgb{border-top-left-radius:4px;border-top-right-radius:4px}
+
+/* ---------- 10. results: gold-on-purple win, wine-red lose, loot grid ---------- */
+.dgmerge .dgres{position:relative;isolation:isolate;overflow:hidden;margin:14px 0 0;padding:16px 16px 14px;border-radius:18px;text-align:center;border:3px solid var(--g,var(--gold));color:#fff;animation:dgpopin .4s var(--ease-pop);
+ background:radial-gradient(circle at 50% 0,var(--b1,#5b2aa8),var(--b2,#1b0a38) 75%);box-shadow:0 0 0 1.5px rgba(255,255,255,.25) inset,0 0 26px color-mix(in srgb,var(--g,var(--gold)) 55%,transparent)}
+.dgmerge .dgres.win::before{content:"";position:absolute;left:50%;top:-110%;z-index:-1;width:260%;aspect-ratio:1;translate:-50% 0;pointer-events:none;
+ background:repeating-conic-gradient(from 0deg,rgba(255,226,120,.22) 0 8deg,transparent 8deg 24deg);animation:dgrays 28s linear infinite;-webkit-mask:radial-gradient(circle,#000 20%,transparent 62%);mask:radial-gradient(circle,#000 20%,transparent 62%)}
+@keyframes dgrays{to{rotate:360deg}}
+.dgmerge .dgres.lose{--g:var(--foe);--b1:#5a1424;--b2:#1c0710;animation:dgpopin .4s var(--ease-pop),dgshk2 .34s .1s}
+.dgmerge .dgres h2{display:inline-block;margin:0 0 6px;padding:4px 30px;font:400 clamp(26px,7vw,38px)/1.1 var(--disp2);letter-spacing:.06em;text-transform:uppercase;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.5);
+ background:linear-gradient(color-mix(in srgb,var(--g,var(--gold)) 75%,#fff),var(--g,var(--gold)) 45%,color-mix(in srgb,var(--g,var(--gold)) 65%,#000));clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,14px 50%);color:#2a1004;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.dgmerge .dgres.lose h2{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+.dgmerge .dgres p{text-align:center;color:rgba(255,255,255,.9)}
+.dgmerge .dgres .row{justify-content:center}
+.loot{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0}
+.loot .lt{display:flex;flex-direction:column;align-items:center;min-width:78px;padding:6px 12px 7px;border-radius:12px;border:2px solid var(--gold);background:rgba(0,0,0,.4);box-shadow:0 0 12px rgba(255,210,74,.35),inset 0 1px 0 rgba(255,255,255,.2);animation:dgpopin .35s var(--ease-pop) backwards}
+.loot .lt:nth-child(2){animation-delay:.08s}.loot .lt:nth-child(3){animation-delay:.16s}.loot .lt:nth-child(4){animation-delay:.24s}
+.loot .lt i{font-style:normal;font-size:24px;line-height:1.1}.loot .lt b{font:600 20px var(--disp);color:var(--gold);text-shadow:0 2px 0 rgba(0,0,0,.5);font-variant-numeric:tabular-nums}.loot .lt small{font:700 11px var(--body);color:rgba(255,255,255,.82)}
+.dgrecap{border-color:var(--edge);background:linear-gradient(color-mix(in srgb,var(--tab) 18%,var(--raised)),var(--card))}.dgrecap.rec{box-shadow:0 0 0 3px var(--gold),0 0 26px rgba(255,210,74,.5)}
+
+/* ---------- 11. node-map trail + run HUD ---------- */
+.dghud{background:linear-gradient(color-mix(in srgb,var(--tab) 20%,var(--raised)),var(--card));border:3px solid var(--edge);box-shadow:0 0 0 1.5px rgba(255,255,255,.2) inset,0 0 18px var(--glow);color:var(--fg)}
+.dghud>.row>b.grow{font:400 22px var(--disp2);letter-spacing:.04em;text-transform:uppercase;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+.dgclv{background:rgba(0,0,0,.4);border:2px solid #6cc04a;color:#e6ffd8;box-shadow:0 0 10px rgba(108,192,74,.4)}.dgclv b{font:600 18px var(--disp);color:#fff}
+.dgtrail{position:relative;gap:0;margin:12px 0 6px;padding:2px 0;overflow-x:auto}
+.dgtrail span:not(.dgnow){position:relative;width:34px;height:34px;padding:5px;box-sizing:border-box;flex:none;border-radius:50%;background:#150a28;border:2.5px solid var(--nc,var(--line));margin-right:14px;box-shadow:0 0 8px color-mix(in srgb,var(--nc,transparent) 60%,transparent)}
+.dgtrail span:not(.dgnow)::after{content:"";position:absolute;left:100%;top:50%;width:14px;height:3px;translate:0 -50%;background:linear-gradient(90deg,var(--nc,var(--line)),var(--line))}
+.dgtrail span svg{width:100%;height:100%}
+.dgtrail span[data-t=fight]{--nc:#ff7a59}.dgtrail span[data-t=elite]{--nc:#c27bff}.dgtrail span[data-t=rest]{--nc:#5fd68a}.dgtrail span[data-t=event]{--nc:#4aa8ff}.dgtrail span[data-t=boss]{--nc:#ffcf4a}.dgtrail span[data-t=shop]{--nc:#ff7ac8}
+.dgnow{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--torch);color:#2a1004;font-size:14px;border:2.5px solid #fff3d6;box-shadow:0 0 14px var(--torch);margin:0}
+.dgsqc,.dgsqc.low{background:linear-gradient(var(--raised),var(--card));border:3px solid var(--rc,#b9dd8f);box-shadow:0 0 0 1.5px rgba(255,255,255,.15) inset,0 0 12px -2px color-mix(in srgb,var(--rc,#b9dd8f) 55%,transparent),0 3px 0 color-mix(in srgb,var(--rc,#b9dd8f) 35%,#000);color:var(--fg)}
+.dgsqc .dgart,.dgsqc.low .dgart{background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--rc,#b9dd8f) 40%,#fff) 0,color-mix(in srgb,var(--rc,#b9dd8f) 30%,var(--raised)) 50%,#0f0820 100%);border-bottom:3px solid var(--rc,#b9dd8f)}
+.dgsqc b{color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.dgsqc .hpb{height:20px;background:#0a0612;border:2px solid rgba(0,0,0,.6);box-shadow:inset 0 2px 4px rgba(0,0,0,.7)}
+.dgsqc .hpb i{background:linear-gradient(#9af09a,#3fb84a 55%,#2a8a38)}.dgsqc.mid .hpb i{background:linear-gradient(#ffe08a,#f2b134 55%,#c98606)}.dgsqc.low .hpb i{background:linear-gradient(#ff9a8a,#e0453a 55%,#a82a22)}
+.dgsqc.low{animation:none}.dgsqc.low .hpb span::after{content:" \26A0"}
+.dgtags span{background:rgba(0,0,0,.4);color:var(--mute);border:1px solid var(--line)}.dgtags .up{background:rgba(255,210,74,.16);border-color:#f0d27a;color:#ffe9a0}.dgtags .cur{background:rgba(194,123,255,.2);border-color:#c27bff;color:#e6c8ff}
+
+/* ---------- 12. home, intro, relics, shop, rest, event, pick ---------- */
+.dgstats b{font:600 26px var(--disp);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5);font-variant-numeric:tabular-nums}.dgstats small{font:700 11px var(--body);letter-spacing:.08em;text-transform:uppercase}
+.dgpip{border-color:#05020c;background:#2a1c48;box-shadow:inset 0 2px 3px rgba(0,0,0,.6)}.dgpip.on{background:radial-gradient(circle at 35% 30%,#fff3b0,#f2b134 60%,#b8741a);box-shadow:0 0 10px rgba(242,177,52,.8)}
+.dgbk.on{color:var(--gold)}
+.dgslot{background:rgba(0,0,0,.3);border:2px dashed var(--line);color:var(--fg)}.dgslot.on{border:3px solid var(--edge);background:var(--surface);box-shadow:0 0 12px var(--glow)}
+.dgcow.sel{border-color:var(--edge);box-shadow:0 0 0 3px var(--edge),0 0 18px var(--glow)}
+.dgintro{background:linear-gradient(color-mix(in srgb,var(--foe) 14%,var(--raised)),var(--card));border:3px solid color-mix(in srgb,var(--foe) 60%,#fff);box-shadow:0 0 0 1.5px rgba(255,255,255,.18) inset,0 0 20px color-mix(in srgb,var(--foe) 40%,transparent);color:var(--fg)}
+.dgrelc{background:rgba(0,0,0,.32);border:2px solid color-mix(in srgb,var(--gold) 60%,var(--line));color:var(--fg)}.dgrelc b{color:#fff}.dgrelc.lock{opacity:1;border-style:dashed;border-color:var(--line);filter:saturate(.3)}
+.dgnode{background:linear-gradient(var(--raised),var(--card));border:3px solid var(--bedge);color:var(--fg)}
+.dgnode.elite{border-color:#c27bff}.dgnode.boss{border-color:var(--gold);box-shadow:0 0 18px rgba(255,210,74,.45)}.dgnode.relic{border-color:var(--gold);box-shadow:0 0 16px rgba(255,210,74,.3)}.dgnode.event{border-color:var(--info)}
+.dgnode h3{font:600 19px var(--disp);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.dgshopbar{background:linear-gradient(#3a1240,#1b0a28);border:3px solid #ff7ac8;box-shadow:0 0 20px rgba(255,122,200,.4);color:var(--fg)}
+.dgprice{display:inline-flex;align-items:center;gap:4px;padding:2px 12px;border-radius:99px;background:rgba(0,0,0,.4);border:2px solid var(--gold);color:var(--gold);font:600 18px var(--disp);font-variant-numeric:tabular-nums}
+.dgnode.shopi.sold{opacity:.45;filter:grayscale(.8)}
+.dgresult{border-top:2px dashed var(--line)}
+.dgsay{color:#ffd6f0}
+/* icon medallions: one consistent look for sprites and emoji alike */
+.dgn-em{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:50%;font-size:28px;line-height:1;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--tab) 40%,var(--raised)),#150a28 75%);border:3px solid var(--edge);box-shadow:0 0 12px var(--glow),inset 0 1px 0 rgba(255,255,255,.3);font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.dgn-em svg{width:34px;height:34px}.dgshopbar .dgn-em{width:44px;height:44px;font-size:24px}
+.dgprac>summary,.dgrelwrap>summary{font:600 16px var(--disp);color:#fff}
+@media (max-width:640px){.dgtrail span:not(.dgnow),.dgnow{width:30px;height:30px}.dgn-em{width:44px;height:44px;font-size:24px}.dgn-em svg{width:28px;height:28px}.dgmain h2,.dgintro h2{font-size:25px}.loot .lt{min-width:68px}}
+@media (prefers-reduced-motion:reduce){.dgmerge .dgres.win::before,.dgmerge .dgres,.loot .lt{animation:none!important}}
+body.fxoff .dgmerge .dgres.win::before{animation:none}
