@@ -1,0 +1,132 @@
+/* theme.css: Cow Arcade foundation (UI rehaul, Phase 0). Loaded last so it wins.
+   Tokens live here. Light theme is the default; dark is :root[data-theme=dark].
+   index.html sets data-theme (Auto / Light / Dark, chosen in Settings). */
+
+/* ---------- 1. tokens ---------- */
+:root{
+ color-scheme:light;
+ --disp2:'Lilita One','Fredoka',system-ui,sans-serif;
+ --bg:#cfeaff;--card:#dff5e8;--raised:#ece4ff;--well:#eaf6ff;
+ --fg:#10283a;--mute:#3e5a70;--line:#8fcdb5;--on:#1d1206;--poo:#8a4f1d;
+ --edgebase:#0d2a3f;--glowa:30%;--washa:38%;--dot:rgba(16,40,58,.07);
+ --gold:#ffd24a;--good:#2f9e4f;--bad:#d9382b;--info:#2a7fd4;--epic:#9a3fe0;
+ --tab:#ffb347;
+ --ease-pop:cubic-bezier(.2,1.5,.4,1);--t1:90ms;--t2:180ms;--t3:320ms;--t4:600ms;
+}
+:root[data-theme=dark]{
+ color-scheme:dark;
+ --bg:#0b1620;--card:#112334;--raised:#183049;--well:#08121c;
+ --fg:#eaf4ff;--mute:#9db3c7;--line:#27415c;--on:#1d1206;--poo:#e0a35a;
+ --edgebase:#fff;--glowa:55%;--washa:30%;--dot:rgba(255,255,255,.05);
+ --good:#7be08a;--bad:#ff6a5a;--info:#4aa8ff;--epic:#c27bff;
+}
+/* tab identity colours (reuse colours already in the game) */
+body[data-tab=Barn]{--tab:#ffb347}
+body[data-tab=Conveyor]{--tab:#4ac0ff}
+body[data-tab=Pulls]{--tab:#ff5fa2}
+body[data-tab=Raids]{--tab:#ff6a5a}
+body[data-tab=Dungeon]{--tab:#9a3fe0;--on:#fff}
+body[data-tab=Farm]{--tab:#72d84a}
+body[data-tab=Charity]{--tab:#ffd24a}
+body[data-tab=Settings]{--tab:#3fe0c0}
+/* derived tokens: declared where --tab can change (body, and each nav key) */
+body,nav button{
+ --edge:color-mix(in srgb,var(--tab) 78%,var(--edgebase));
+ --glow:color-mix(in srgb,var(--tab) var(--glowa),transparent);
+ --accent:var(--edge);
+ --ink:color-mix(in srgb,var(--tab) 30%,#050a12);
+ --bedge:color-mix(in srgb,var(--tab) 55%,var(--card));
+ --surface:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--tab) 22%,var(--raised)),var(--card) 72%);
+}
+
+/* ---------- 2. page ---------- */
+body{
+ background-color:var(--bg);color:var(--fg);
+ background-image:radial-gradient(120% 55% at 50% -8%,color-mix(in srgb,var(--tab) var(--washa),transparent),transparent 70%),radial-gradient(var(--dot) 1px,transparent 1.6px);
+ background-size:auto,24px 24px;background-attachment:fixed,fixed;
+}
+h1{display:flex;align-items:center;gap:10px;font:400 clamp(28px,7vw,40px)/1 var(--disp2);letter-spacing:.02em;padding:14px 0 6px}
+h1 .hm{width:40px;height:40px;flex:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3))}
+h1 span{text-shadow:none;background:linear-gradient(180deg,#fff7c2,var(--gold) 45%,#ff9a3c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4)) drop-shadow(0 0 14px color-mix(in srgb,var(--tab) 55%,transparent))}
+h2,h3{letter-spacing:.01em}
+textarea{background:var(--well);color:var(--fg);border-color:var(--line)}
+
+/* ---------- 3. HUD ---------- */
+header.bar{background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:0;padding:6px 0 12px}
+header.bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:4px;background:linear-gradient(90deg,transparent,var(--tab),transparent)}
+.res{gap:8px}
+.hud{--c:#d9892b;display:flex;align-items:center;gap:8px;flex:1 1 150px;min-width:0;padding:5px 14px 5px 6px;border-radius:999px;border:3px solid var(--c);background:linear-gradient(color-mix(in srgb,var(--c) 30%,var(--raised)),color-mix(in srgb,var(--c) 10%,var(--card)));box-shadow:0 3px 0 color-mix(in srgb,var(--c) 40%,#050a12),inset 0 1px 0 rgba(255,255,255,.22)}
+.hud.m{--c:#ff5f8f}.hud.b{--c:#ffc933}
+.hud .hi{width:32px;height:32px;flex:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+.hud .hv{display:flex;flex-direction:column;min-width:0;line-height:1.05}
+.hud .hl{font:700 10px var(--body);font-style:normal;text-transform:uppercase;letter-spacing:.09em;color:var(--mute)}
+.hud .hn{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.res .hud b{font:600 22px/1 var(--disp);color:var(--fg);text-shadow:0 2px 0 rgba(0,0,0,.2);display:inline-block}
+.hud small{font:700 11px var(--body);color:var(--mute)}
+.hud.b .hi{animation:hshine 3.2s ease-in-out infinite}
+.hud b.bump{animation:hbump .38s var(--ease-pop)}
+@keyframes hbump{40%{transform:scale(1.3);filter:brightness(1.4)}}
+@keyframes hshine{0%,70%,100%{filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}85%{filter:drop-shadow(0 2px 0 rgba(0,0,0,.35)) brightness(1.5)}}
+
+/* ---------- 4. buttons ---------- */
+button{font:700 14px var(--body);color:var(--fg);background:linear-gradient(var(--raised),var(--card));border:3px solid var(--bedge);box-shadow:0 4px 0 var(--ink),inset 0 1px 0 rgba(255,255,255,.22);transition:transform .06s,box-shadow .06s,filter var(--t2)}
+button:not(:disabled):hover{filter:brightness(1.1);border-color:var(--edge)}
+/* primary (.go), cash (.cash), danger (.danger) share one gradient recipe */
+button.go{--bc:var(--tab)}
+button.cash{--bc:#ffc933;--on:#2b1b00}
+button.danger,button[data-act=sell],button[data-act=sell2],button[data-act=wipe],button[data-act=wipe2],button[data-act=imp2]{--bc:#e03d32;--on:#fff}
+button.go,button.cash,button.danger,button[data-act=sell],button[data-act=sell2],button[data-act=wipe],button[data-act=wipe2],button[data-act=imp2]{
+ --ink:color-mix(in srgb,var(--bc) 45%,#000);color:var(--on);border-color:color-mix(in srgb,var(--bc) 55%,#000);
+ background:linear-gradient(color-mix(in srgb,var(--bc) 55%,#fff),var(--bc) 50%,color-mix(in srgb,var(--bc) 80%,#000));
+ text-shadow:0 1px 0 rgba(255,255,255,.3);box-shadow:0 4px 0 var(--ink),0 0 14px color-mix(in srgb,var(--bc) 50%,transparent),inset 0 1px 0 rgba(255,255,255,.55)}
+button.danger,button[data-act=sell],button[data-act=sell2],button[data-act=wipe],button[data-act=wipe2],button[data-act=imp2]{text-shadow:0 1px 0 rgba(0,0,0,.3)}
+button.ghost,button[data-act=cancel]{background:none;border-color:transparent;box-shadow:none;color:var(--edge);text-decoration:underline;text-underline-offset:3px}
+button:disabled,button.go:disabled,button.cash:disabled,button.danger:disabled{cursor:not-allowed;filter:saturate(.35) brightness(.85);color:var(--mute);text-shadow:none;
+ background:repeating-linear-gradient(135deg,rgba(255,255,255,.06) 0 6px,transparent 6px 12px),linear-gradient(var(--card),var(--card));border-color:var(--line);box-shadow:0 4px 0 var(--ink)}
+button[aria-pressed="true"]{border-color:var(--edge);color:var(--edge)}
+
+/* ---------- 5. nav keycaps ---------- */
+nav{gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px;margin-top:6px}
+nav::-webkit-scrollbar{display:none}
+nav button{position:relative;flex:1 0 58px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 5px;border-radius:14px;font:700 11px/1.1 var(--body);letter-spacing:.02em;color:color-mix(in srgb,var(--tab) 60%,var(--fg));background:linear-gradient(var(--raised),var(--card));border:3px solid color-mix(in srgb,var(--tab) 32%,var(--card))}
+nav button .ni{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-pressed="true"]{color:var(--on);background:linear-gradient(color-mix(in srgb,var(--tab) 60%,#fff),var(--tab) 55%,color-mix(in srgb,var(--tab) 80%,#000));border-color:var(--edge);box-shadow:0 4px 0 var(--ink),0 0 18px var(--glow);transform:translateY(-2px)}
+nav button.gear{flex:none;width:46px;height:auto;min-height:46px;padding:0;border-radius:14px}
+nav .ndot{position:absolute;top:3px;right:6px;margin:0;width:10px;height:10px;border:2px solid var(--card);box-sizing:border-box;animation:ndotp 1.4s ease-in-out infinite}
+@keyframes ndotp{50%{transform:scale(1.35);box-shadow:0 0 8px #ff4d4d}}
+@media (max-width:520px){nav button{padding:6px 2px 5px;font-size:10px}}
+
+/* ---------- 6. panels ---------- */
+.panel{position:relative;padding:16px 14px 14px;border:2px solid color-mix(in srgb,var(--tab) 40%,var(--line));border-radius:16px;
+ background:linear-gradient(90deg,var(--tab),color-mix(in srgb,var(--tab) 40%,var(--epic))) 0 0/100% 5px no-repeat,var(--surface);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.panel h3{font:600 17px var(--disp);color:var(--edge)}
+.panel.hero{padding:18px 16px;border:4px solid var(--edge);border-radius:22px;box-shadow:0 0 22px var(--glow),inset 0 1px 0 rgba(255,255,255,.2);
+ background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--tab) 45%,var(--raised)),color-mix(in srgb,var(--tab) 12%,var(--card)) 75%)}
+.panel.hero::before{content:"";position:absolute;inset:6px;border:1.5px solid rgba(255,255,255,.25);border-radius:15px;pointer-events:none}
+.panel.hero h2,.panel.hero h3{font:400 24px var(--disp2);color:var(--fg);text-shadow:0 2px 0 rgba(0,0,0,.3);letter-spacing:.02em}
+.well{background:var(--well);border:2px solid var(--line);border-radius:12px;padding:10px;box-shadow:inset 0 2px 6px rgba(0,0,0,.25)}
+.cow{background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--tab) 26%,var(--raised)),var(--card) 75%)}
+.cow[data-cow]:hover{box-shadow:0 6px 0 rgba(0,0,0,.25),0 0 16px var(--glow)}
+.swatch i{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);vertical-align:-4px;margin-right:6px}
+.swatch.light i{background:linear-gradient(135deg,#cfeaff,#dff5e8,#ece4ff)}
+.swatch.dark i{background:linear-gradient(135deg,#0b1620,#183049,#9a3fe0)}
+.swatch.auto i{background:linear-gradient(90deg,#cfeaff 50%,#0b1620 50%)}
+
+/* ---------- 7. toast and alarm ---------- */
+#toast{left:50%;transform:none;translate:-50% 0;display:flex;align-items:center;gap:10px;padding:10px 16px 13px 12px;border-radius:14px;overflow:hidden;font-weight:700;text-align:left;
+ color:var(--fg);background:linear-gradient(var(--raised),var(--card));border:3px solid var(--edge);border-left-width:8px;box-shadow:0 6px 0 var(--ink),0 0 22px var(--glow)}
+#toast::before{content:"\2605";flex:none;font-size:18px;color:var(--gold);text-shadow:0 0 8px var(--gold),0 1px 0 rgba(0,0,0,.4)}
+#toast::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--edge);transform-origin:left;animation:toastlife 3.5s linear forwards}
+#toast:not([hidden]){animation:toastin .32s var(--ease-pop)}
+#toast[data-k=bad]{--edge:#ff6a5a;--glow:rgba(255,106,90,.5)}#toast[data-k=bad]::before{content:"!";color:#ff6a5a;text-shadow:none;font-family:var(--disp)}
+#toast[data-k=good]{--edge:#5fd36a;--glow:rgba(95,211,106,.5)}#toast[data-k=good]::before{content:"\2713";color:#5fd36a;text-shadow:none}
+@keyframes toastin{from{opacity:0;transform:translateY(16px) scale(.92)}}
+@keyframes toastlife{to{transform:scaleX(0)}}
+#alarm{background:linear-gradient(var(--raised),var(--card));border:3px solid var(--bad);box-shadow:0 0 22px color-mix(in srgb,var(--bad) 50%,transparent)}
+
+/* ---------- 8. dungeon: minimum fixes so the new surfaces read well (full rework is Phase 3) ---------- */
+.dgu.foe{border-color:#a8444d}
+.fl span{text-shadow:0 0 3px #000,0 0 3px #000,0 2px 0 #000}
+.fl .dmg{color:#ff7566}.fl .dmg.e{color:#ff4d3d}.fl .heal{color:#6bf08a}.fl .st{color:#d5dde8}.fl .abil{color:#d9acff}.fl .combo{color:#ffb347}
+
+@media (prefers-reduced-motion:reduce){.hud.b .hi,.hud b.bump,nav .ndot,#toast,#toast::after{animation:none!important}}

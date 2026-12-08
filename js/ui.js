@@ -1,3 +1,6 @@
+const NAVIC={Barn:'<path d="M3 11 12 4l9 7v9H3zM9 20v-5h6v5"/>',Conveyor:'<rect x="3" y="14" width="18" height="5" rx="2.5"/><path d="M8 10h8m-3-3 3 3-3 3"/>',Pulls:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',Raids:'<path d="M5 19 17 7m0 0V3h4v4h-4M7 17l-3 3m2-6 4 4"/>',Dungeon:'<path d="M5 21V10a7 7 0 0 1 14 0v11zM9 21v-7a3 3 0 0 1 6 0v7"/>',Farm:'<path d="M12 21V8M12 13c-3.5 0-5-2.3-5-5 3.5 0 5 2.3 5 5zM12 17c3.5 0 5-2.3 5-5-3.5 0-5 2.3-5 5z"/>',Charity:'<path d="M12 20S4 15 4 9.5A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.5C20 15 12 20 12 20z"/>'};
+const NAVC={Barn:'#ffb347',Conveyor:'#4ac0ff',Pulls:'#ff5fa2',Raids:'#ff6a5a',Dungeon:'#9a3fe0;--on:#fff',Farm:'#72d84a',Charity:'#ffd24a'};
+function bump(s,v){const e=$(s);if(!e||e.textContent===String(v))return;const had=e.textContent!=='';e.textContent=v;if(had){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}}
 const btn=(act,label,arg='',cls='',off=false)=>`<button data-act="${act}" data-arg="${arg}" class="${cls}"${off?' disabled':''}>${label}</button>`;
 const sellVal=id=>Math.round(.75*BELT[BY[id].r]*(1+FXBUMP*(S.cows[id].fx||[]).length));
 function sellCow(id){if(!S.cows[id]||Object.keys(S.cows).length<2)return;const v=sellVal(id),n=BY[id].name;delete S.cows[id];S.barn=S.barn.filter(x=>x!==id);if(S.guard===id)S.guard='';if(picked===id)picked='';S.money+=v;sfx('coins');toast('Sold '+n+' for '+v+' berries.')}
@@ -10,6 +13,7 @@ const resetIn=()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'America/To
 const pstat=p=>{const c=S.cows[p.c.id];if(!c)return'';if(/^Max/.test(p.note))return'+'+REFUND[p.c.r]+' berries';const d=p.nw?rate1(p.c.id):rate1(p.c.id)/(1+c.star);return'+'+fmt(d)+' poo/s'+(S.barn.includes(p.c.id)?'':' once in the barn')};
 function pullUi(){document.querySelectorAll('[data-reset]').forEach(e=>e.textContent=resetIn());document.querySelectorAll('[data-cur]').forEach(e=>{const k=e.dataset.cur,v=k==='money'?S.money:k==='epic'?S.epic:S.bells;e.querySelector('b').textContent=v;e.classList.toggle('ready',(k==='money'&&v>=50)||(k==='epic'&&v>=1))});document.querySelectorAll('[data-afford]').forEach(e=>{const n=Math.floor(S.money/50);e.textContent=n+(n===1?' pull':' pulls')})}
 function render(){
+ document.body.dataset.tab=tab;
  const v=$('#view'),owned=best();let h='';
  if(tab==='Barn')h+=shopHTML(owned);
  if(tab==='Pulls'){
@@ -51,6 +55,7 @@ function render(){
  if(tab==='Charity')h+=charityHTML();
  if(tab==='Settings'){
   h+=`<div class="panel"><h3>Sound</h3><div class="row">${btn('amb','Ambience: '+(ambOn?'on':'off'))}${btn('snd','Sound effects: '+(sndOn?'on':'off'))}</div><p class="mute"><label>Ambience volume <input id="ambvol" type="range" min="0" max="100" value="${Math.round(ambVol*100)}" style="vertical-align:middle;width:150px;accent-color:var(--accent)"></label></p><p class="mute">Music lives in the ♪ Radio, bottom right.</p></div>
+  <div class="panel"><h3>Display</h3><p class="mute">Theme. Auto follows your device.</p><div class="row">${['auto','light','dark'].map(k=>`<button data-act="theme" data-arg="${k}" class="swatch ${k}" aria-pressed="${document.documentElement.dataset.pref===k}"><i></i>${{auto:'Auto',light:'Light',dark:'Dark'}[k]}</button>`).join('')}</div></div>
   <div class="panel"><h3>Save backup</h3><p class="mute">The game saves on this device by itself. Export a code now and then and keep it somewhere safe.</p>
   <div class="row">${btn('export','Export save')}${btn('copy','Copy code')}</div>
   <p><textarea id="out" readonly placeholder="Your save code appears here" aria-label="Exported save code"></textarea></p>
@@ -67,13 +72,14 @@ function render(){
  const keep=['out','in'].map(i=>$('#'+i)?.value);
  v.innerHTML=h;
  ['out','in'].forEach((i,x)=>{if(keep[x]&&$('#'+i))$('#'+i).value=keep[x]});
- $('#nav').innerHTML=['Barn','Conveyor','Pulls','Raids','Dungeon','Farm','Charity','Settings'].map(t=>t==='Settings'?`<button data-tab="Settings" class="gear" aria-label="Settings" title="Settings" aria-pressed="${tab==='Settings'}"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="12" cy="12" r="7"/><rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(0 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(45 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(90 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(135 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(180 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(225 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(270 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(315 12 12)"/></g><circle cx="12" cy="12" r="3" fill="var(--card)"/></svg></button>`:`<button data-tab="${t}" aria-pressed="${t===tab}">${t}${t==='Farm'&&tab!=='Farm'&&S.achNew.length?'<i class="ndot"></i>':''}</button>`).join('');
+ $('#nav').innerHTML=['Barn','Conveyor','Pulls','Raids','Dungeon','Farm','Charity','Settings'].map(t=>t==='Settings'?`<button data-tab="Settings" class="gear" style="--tab:#3fe0c0" aria-label="Settings" title="Settings" aria-pressed="${tab==='Settings'}"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="12" cy="12" r="7"/><rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(0 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(45 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(90 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(135 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(180 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(225 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(270 12 12)"/><rect x="10" y="1.5" width="4" height="5" rx="1" transform="rotate(315 12 12)"/></g><circle cx="12" cy="12" r="3" fill="var(--card)"/></svg></button>`:`<button data-tab="${t}" aria-pressed="${t===tab}" style="--tab:${NAVC[t]}"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true">${NAVIC[t]}</svg><span>${t}</span>${t==='Farm'&&tab!=='Farm'&&S.achNew.length?'<i class="ndot"></i>':''}</button>`).join('');
+ {const n=$('#nav'),a=n.querySelector('[aria-pressed=true]');if(a)n.scrollLeft=a.offsetLeft-n.clientWidth/2+a.offsetWidth/2}
  top_();
  infoDraw();
  farmSync();
  tipDraw();achTipDraw();
  if(typeof musTabSync==='function')musTabSync();
 }
-function top_(){$('#vPoo').textContent=fmt(Math.floor(S.poo));$('#vRate').textContent='+'+fmt(rate())+'/s';$('#vMoney').textContent=S.money;$('#vBrate').textContent=midasRate()>0?'+'+fmt(midasRate()*60)+'/min':'';$('#vBell').textContent=S.bells}
+function top_(){$('#vPoo').textContent=fmt(Math.floor(S.poo));$('#vRate').textContent='+'+fmt(rate())+'/s';bump('#vMoney',S.money);$('#vBrate').textContent=midasRate()>0?'+'+fmt(midasRate()*60)+'/min':'';bump('#vBell',S.bells)}
 /* enable buttons as resources grow, without rebuilding the page */
 function refresh(){top_();pullUi();tipDraw();achTipDraw();document.querySelectorAll('[data-act]').forEach(b=>{const a=b.dataset.act,x=b.dataset.arg;if(a==='up')b.disabled=S.poo<upCost(x);if(a==='up10')b.disabled=S.poo<upCost10(x);if(a==='upn')b.disabled=S.poo<upCostN(x,upAmt);if(a==='barn')b.disabled=S.poo<PRICE[S.tier+1];if(a==='cloud')b.disabled=S.poo<CLOUDP;if(a==='pull'&&x==='normal')b.disabled=S.money<50;if(a==='pull'&&x==='normal10')b.disabled=S.money<500;if(a==='buy'){const o=belt.find(k=>k.key==x);b.disabled=!o||S.money<o.price}if(a==='moo')b.disabled=bellsNow()<1})}

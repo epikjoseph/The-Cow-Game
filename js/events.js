@@ -30,6 +30,7 @@ document.addEventListener('click',e=>{
  if(a==='cloud'&&!S.cloud&&S.poo>=CLOUDP){S.poo-=CLOUDP;S.cloud=1;nextHw=0;toast('The Cloud Highway is open!')}
  if(a==='bview'){beltView=beltView==='belt'?'field':'belt';try{localStorage.setItem('cowBeltView',beltView)}catch(e){}}
  if(a==='mus'){musOn=!musOn;musSave();if(musOn)musPlay();else if(mus)mus.pause()}
+ if(a==='theme'){setTheme(x);return}
  if(a==='amb'){ambOn=!ambOn;try{localStorage.setItem('cowAmb',ambOn?'1':'0')}catch(e){}ambSync()}
  if(a==='snd'){sndOn=!sndOn;try{localStorage.setItem('cowSnd',sndOn?'1':'0')}catch(e){}}
  if(a==='moo2'){if(bellsNow()>=1){blackHole(()=>{mooving();confirmWhat='';achCheck();save();render()});return}mooving();confirmWhat=''}

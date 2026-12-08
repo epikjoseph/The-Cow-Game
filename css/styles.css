@@ -1,12 +1,9 @@
 /* base page reset */
-:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 
 /* game styles */
 /* Layout: sticky resource bar, four tabs, cow cards in a wrapping grid */
-:root{--ink:#23301f;--bg:#e9f3df;--card:#fff;--fg:#23301f;--mute:#5b6b55;--line:#c5d8b8;--accent:#a8362a;--on:#fff;--poo:#7a4b22;
---disp:'Fredoka',system-ui,sans-serif;--body:'Nunito',system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#162016;--card:#212e21;--fg:#eaf2e4;--mute:#a7b8a0;--line:#3a4c38;--accent:#e8786a;--on:#1b0d0b;--poo:#d9a066;--ink:#0b120b;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#162016;--card:#212e21;--fg:#eaf2e4;--mute:#a7b8a0;--line:#3a4c38;--accent:#e8786a;--on:#1b0d0b;--poo:#d9a066;--ink:#0b120b;color-scheme:dark}
+:root{--disp:'Fredoka',system-ui,sans-serif;--body:'Nunito',system-ui,sans-serif}
 body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:90px}
 main,header{max-width:900px;margin:0 auto}
 h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.15}h1{font-size:26px;padding-top:14px}h2{font-size:20px;margin:20px 0 8px}h3{font-size:16px}
