@@ -22,13 +22,15 @@ document.addEventListener('click',e=>{
  if(a==='crash')crashTake(x==='1');
  if(a==='balloon')S.balloon=1;
  if(a==='lock')lockBarn();
- if(a==='moo'||a==='imp'){confirmWhat=a;keepSel=[]}
+ if(a==='moo2'&&e.detail>0)return;
+ if(a==='achf'){achFilter=x}
+ if(a==='moo'||a==='imp'||a==='wipe'){confirmWhat=a;keepSel=[]}
  if(a==='cancel'){confirmWhat='';sellId=''}
  if(a==='sell')sellId=x;
  if(a==='sell2'){sellCow(x);sellId=''}
  if(a==='keep'){const i=keepSel.indexOf(x);if(i>=0)keepSel.splice(i,1);else if(keepSel.length<2)keepSel.push(x)}
  if(a==='cloud'&&!S.cloud&&S.poo>=CLOUDP){S.poo-=CLOUDP;S.cloud=1;nextHw=0;toast('The Cloud Highway is open!')}
- if(a==='bview'){beltView=beltView==='belt'?'field':'belt';try{localStorage.setItem('cowBeltView',beltView)}catch(e){}}
+ if(a==='bview'){beltView=x==='belt'||x==='field'?x:beltView==='belt'?'field':'belt';try{localStorage.setItem('cowBeltView',beltView)}catch(e){}}
  if(a==='mus'){musOn=!musOn;musSave();if(musOn)musPlay();else if(mus)mus.pause()}
  if(a==='theme'){setTheme(x);return}
  if(a==='amb'){ambOn=!ambOn;try{localStorage.setItem('cowAmb',ambOn?'1':'0')}catch(e){}ambSync()}
@@ -40,3 +42,10 @@ document.addEventListener('click',e=>{
  if(a==='imp2'){confirmWhat='';attack=null;showAttack();try{S=load(atob($('#in').value.trim()));S.last=Math.min(S.last,Date.now());lastPulls=[];tick();toast('Save imported');$('#in').value=''}catch(err){toast('That code is not a valid save. Copy the whole code and try again.')}}
  achCheck();save();render();
 });
+
+/* hold to confirm the Great Moo-ving: a mouse or touch click is ignored, a 0.9s hold (or Enter) goes through */
+(()=>{let tm=0;const stop=()=>{clearTimeout(tm);tm=0;document.querySelectorAll('button.hold').forEach(b=>b.classList.remove('holding'))};
+ document.addEventListener('pointerdown',e=>{const b=e.target.closest('button.hold');if(!b||b.disabled)return;b.classList.add('holding');tm=setTimeout(()=>{tm=0;document.querySelector('button.hold')?.click()},900)});
+ ['pointerup','pointercancel','pointerleave'].forEach(t=>document.addEventListener(t,e=>{if(tm&&(t!=='pointerleave'||e.target.closest?.('button.hold')))stop()},true));
+ document.addEventListener('contextmenu',e=>{if(e.target.closest('button.hold'))e.preventDefault()});
+})();

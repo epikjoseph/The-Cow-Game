@@ -45,9 +45,15 @@ const achTile=a=>{
  const label=on?a.name+', unlocked':a.secret?'Secret achievement, locked':a.name+', locked';
  return `<div class="ach ${a.secret?'sec':'t'+a.pal} ${on?'on':'off'}${fresh?' fresh':''}" data-ach="${a.id}" tabindex="0" role="img" aria-label="${label}">${a.secret&&!on?'<b class="q">?</b>':glyph(a.icon,a.pal)}</div>`;
 };
+let achFilter='all';
+const ACHT=['Bronze','Silver','Gold','Diamond','Amethyst','Rainbow'];
 function achPanelHTML(){
- const n=ACH.filter(a=>S.ach[a.id]).length;
- return `<div class="panel achp"><div class="row"><h3 class="grow" style="margin:0">Achievements</h3><b>${n} / ${ACH.length}</b></div><p class="mute">Hover or tap an icon for details. Every achievement gives you a free Epic pull.</p><div class="agrid">${ACH.map(achTile).join('')}</div></div>`;
+ const n=ACH.filter(a=>S.ach[a.id]).length,pct=Math.round(n/ACH.length*100);
+ const list=ACH.filter(a=>achFilter==='all'||(achFilter==='on')===!!S.ach[a.id]);
+ return `<div class="panel achp"><div class="ahead"><div class="aring" style="--p:${pct}" role="img" aria-label="${n} of ${ACH.length} unlocked"><b>${pct}%</b></div><div class="grow"><h3 style="margin:0">Achievements</h3><b class="acount">${n} / ${ACH.length} unlocked</b></div></div><p class="mute">Hover or tap an icon for details. Every achievement gives you a free Epic pull.</p>
+ <div class="alegend" aria-label="Tiers">${ACHT.map((t,i)=>`<span class="ach t${i+1}"><i></i>${t}</span>`).join('')}</div>
+ <div class="seg afilt" role="group" aria-label="Filter">${[['all','All'],['on','Unlocked'],['off','Locked']].map(([k,l])=>`<button data-act="achf" data-arg="${k}" aria-pressed="${achFilter===k}">${l}</button>`).join('')}</div>
+ <div class="agrid">${list.length?list.map(achTile).join(''):'<small class="mute">Nothing here yet.</small>'}</div></div>`;
 }
 
 /* unlock check: also keeps the login streak and days played */
