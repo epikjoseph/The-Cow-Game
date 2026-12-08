@@ -47,3 +47,9 @@
 body.musicOn #farm .walker .body{animation:cowbop .7s ease-in-out infinite alternate}
 @keyframes cowbop{0%{translate:0 0;rotate:-3deg}100%{translate:0 -5px;rotate:3deg}}
 @media(prefers-reduced-motion:reduce){body.musicOn #farm .walker .body{animation:none}}
+
+/* locked on the Dungeon tab: greyed out and frozen */
+#radio.locked :is(.rd-lcd,.rd-seek,.rd-ctl,.rd-vol){opacity:.4;filter:grayscale(1);pointer-events:none}
+#radio.locked *{animation-play-state:paused!important}
+#radio.locked :is(button,input,select):disabled{cursor:not-allowed}
+#radioBtn.locked{opacity:.5;filter:grayscale(1)}#radioBtn.locked i{animation-play-state:paused!important}

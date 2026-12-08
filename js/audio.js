@@ -33,14 +33,14 @@ function musPick(){const p=musPool();if(!p.length)return null;const w=p.map(t=>t
 function musLoad(t,back){if(!t)return;const first=!cur;if(cur&&!back){hist.push(cur);if(hist.length>50)hist.shift()}cur=t;musInit();mus.src=t.src;musPlay();radioEv();if(!first&&musOn&&typeof toast==='function')toast('♪ Now playing: '+t.name)}
 function musNext(){musLoad(musPick())}
 function musPrev(){if(mus&&mus.currentTime>3){mus.currentTime=0;return}const t=hist.pop();if(t)musLoad(t,true);else if(mus)mus.currentTime=0}
-function musToggle(on){musOn=on===undefined?!musOn:on;musSave();if(musOn){if(cur&&mus&&mus.src)musPlay();else musNext()}else if(mus)mus.pause();radioEv()}
+function musToggle(on){if(tab==='Dungeon')return;musOn=on===undefined?!musOn:on;musSave();if(musOn){if(cur&&mus&&mus.src)musPlay();else musNext()}else if(mus)mus.pause();radioEv()}
 function musFav(){if(!cur)return;const i=favs.indexOf(cur.id);if(i>=0)favs.splice(i,1);else favs.push(cur.id);musSave();radioEv()}
 /* category: 'all' | 'edm' | 'ambient' */
 function musSetCategory(cat){musCat=cat||'all';if(musCat==='fav'&&!favs.length){musCat='all';if(typeof toast==='function')toast('No favourites yet. Tap the heart on a song first.')}musSave();if(!ALL_TRACKS.length)return;if(!cur||(musCat==='fav'?!favs.includes(cur.id):musCat!=='all'&&cur.cat!==musCat)){hist=[];musOn=true;musSave();musNext()}else radioEv()}
 function musInit(){if(mus)return;mus=new Audio();mus.preload='auto';mus.onended=musNext;mus.onplaying=()=>{musFail=0;radioEv()};mus.onpause=()=>radioEv();mus.onerror=()=>{if(++musFail<5)musNext()};mus.ontimeupdate=()=>radioEv('t');mus.onloadedmetadata=()=>radioEv('t')}
 const musTarget=()=>musOn?Math.min(1,musVol*.5*(pullBusy||tab==='Dungeon'||dgRunFight?.3:1)):0;
 function musVolume(){if(mus)mus.volume=musTarget();if(typeof ambVolume==='function')ambVolume()}
-function musPlay(){if(!musOn||document.hidden||!cur)return;musInit();musVolume();const p=mus.play();if(p&&p.catch)p.catch(()=>{})}
+function musPlay(){if(!musOn||document.hidden||!cur||tab==='Dungeon')return;musInit();musVolume();const p=mus.play();if(p&&p.catch)p.catch(()=>{})}
 fetch('playlist.json').then(r=>r.json()).then(d=>{ALL_TRACKS=d.tracks.map(t=>({id:t.file,src:d.base+t.file,name:t.name,cat:t.category}));if(musCat!=='all'&&!musPool().length)musCat='all';musLoad(musPick(),true)}).catch(()=>{});
 document.addEventListener('pointerdown',musPlay,{once:true});
 /* ease the music down during pulls and in the dungeon, and back up after */
