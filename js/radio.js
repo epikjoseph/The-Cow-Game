@@ -17,12 +17,11 @@ el.innerHTML=`<header><b>COW FM</b><span class="rd-dots"><i></i><i></i><i></i></
 <select id="rdCat" aria-label="Music type"><option value="all">Mix</option><option value="ambient">Ambient</option><option value="edm">EDM</option><option value="fav">Favourites</option></select></div>
 <label class="rd-vol">${I.vol}<input id="musvol" type="range" min="0" max="100" value="${Math.round(musVol*100)}" aria-label="Volume"></label>`;
 document.body.append(btn,el);
-const q=s=>el.querySelector(s),seek=q('#rdSeek'),vol=q('#musvol');vol.addEventListener('input',()=>vol.style.setProperty('--p',vol.value+'%'));let drag=false,open=false,locked=false;
+const q=s=>el.querySelector(s),seek=q('#rdSeek'),vol=q('#musvol');vol.addEventListener('input',()=>vol.style.setProperty('--p',vol.value+'%'));let drag=false,open=false;
 try{open=localStorage.getItem('cowRadio')==='1'}catch(e){}
 const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function setOpen(o){open=o;el.hidden=!o;btn.classList.toggle('on',o);try{localStorage.setItem('cowRadio',o?'1':'0')}catch(e){}if(o)radioSync()}
 window.radioSync=function(k){
- if(locked&&k!=='lock')return;      // frozen while the Dungeon tab is open
  const playing=musOn&&mus&&!mus.paused;
  btn.classList.toggle('playing',!!playing);
  if(!open)return;
@@ -54,10 +53,4 @@ seek.addEventListener('input',()=>{drag=true;seek.style.setProperty('--p',(seek.
 seek.addEventListener('change',()=>{drag=false;if(mus&&isFinite(mus.duration))mus.currentTime=seek.value/1000*mus.duration});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&open&&!document.querySelector('#info:not([hidden])'))setOpen(false)});
 setOpen(open);
-/* the radio never plays on the Dungeon tab: the song pauses, every control is greyed and frozen, and it picks up again when you leave */
-const lockUI=on=>{el.classList.toggle('locked',on);btn.classList.toggle('locked',on);el.querySelectorAll('button:not(.rd-x),input,select').forEach(c=>c.disabled=on)};
-setInterval(()=>{const L=typeof tab!=='undefined'&&tab==='Dungeon';if(L===locked)return;
- if(L){if(mus)mus.pause();lockUI(true);locked=true;radioSync('lock')}
- else{locked=false;lockUI(false);if(musOn&&cur)musPlay();radioSync()}
-},150);
 })();
