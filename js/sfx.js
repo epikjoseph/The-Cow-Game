@@ -1,14 +1,14 @@
 /* Sound effects live in sounds/. They follow the "Sound effects" toggle; ambience has its own toggle. */
 const SFX={
  hammer:['sounds/hammering.wav',.8],shine:['sounds/shine.wav',.55],juicy:['sounds/juicy.wav',.9],lessJuicy:['sounds/less_juicy.mp3',.8],
- moo1:['sounds/moo1.mp3',.8],moo2:['sounds/moo2.mp3',.3],pie:['sounds/pie.mp3',.9],plop:['sounds/plop1.wav',.7],
+ moo1:['sounds/moo1.mp3',.6],moo2:['sounds/moo2.mp3',.225],pie:['sounds/pie.mp3',.9],plop:['sounds/plop1.wav',.7],
  pull:['sounds/pull.mp3',.5],pullEpic:['sounds/pull.mp3',.5],whoosh:['sounds/whoosh.mp3',.9],
  cash:['sounds/cash_register.mp3',.8],coins:['sounds/coins.mp3',.8],victory:['sounds/victory_royale.mp3',.8],
  /* Dungeon: the only sounds the dungeon plays (dungeonui.js has a whitelist). Three hit variants are picked at random. */
  dgHit1:['sounds/dg_hit1.mp3',.8],dgHit2:['sounds/dg_hit2.mp3',.8],dgHit3:['sounds/dg_hit3.mp3',.8],
  dgCowHurt:['sounds/dg_cow_hurt.mp3',.8],dgCowFaint:['sounds/dg_cow_faint.mp3',.8],dgFoeDown:['sounds/dg_foe_down.mp3',.8],
  dgFightStart:['sounds/dg_fight_start.mp3',.8],dgHeal:['sounds/dg_heal.mp3',.8],
- dgShopOpen:['sounds/coins.mp3',.5]
+ dgShopOpen:['sounds/coins.mp3',.5],dgRally:['sounds/dg_rally.mp3',.8],dgEvent:['sounds/dg_event.mp3',.8]
 };
 const sfxBase={},sfxLast={},sfxLive={};
 const sfxEl=n=>sfxBase[n]||(sfxBase[n]=Object.assign(new Audio(SFX[n][0]),{preload:'auto'}));
