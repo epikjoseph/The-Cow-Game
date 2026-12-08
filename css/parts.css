@@ -1,0 +1,193 @@
+/* parts.css: Cow Arcade shared parts (UI rehaul, Phase 1). Loaded after theme.css so it wins.
+   Contents: 1 tier tokens  2 cow card  3 inputs  4 tooltip skin  5 popup frame
+             6 empty and locked states  7 misc  8 motion guards
+   Built on the Phase 0 tokens (--tab, --edge, --glow, --ink, --card, --raised, --well ...). */
+
+/* ---------- 1. one tier treatment ----------
+   Any element with data-rar="0..5" gets the same three colours (edge --fa, light --fb, dark --fc),
+   a glow colour --ga and a glow size --gs. Same names as the achievement tiers, so both read alike.
+   Mythic's edge is the animated holo border, so its edge colour is transparent and --ga carries the pink. */
+[data-rar="0"]{--fa:#c9c9bd;--fb:#566067;--fc:#1c2429;--ga:#c9c9bd;--gs:0px}
+[data-rar="1"]{--fa:#7ed957;--fb:#2f7a3a;--fc:#0c2a14;--ga:#7ed957;--gs:6px}
+[data-rar="2"]{--fa:#4aa8ff;--fb:#1f5fa8;--fc:#08213f;--ga:#4aa8ff;--gs:10px}
+[data-rar="3"]{--fa:#b25cff;--fb:#6a2fb0;--fc:#21093f;--ga:#b25cff;--gs:14px}
+[data-rar="4"]{--fa:#ffc933;--fb:#8a6512;--fc:#3a2900;--ga:#ffc933;--gs:18px}
+[data-rar="5"]{--fa:transparent;--fb:#5b1d4d;--fc:#1d0620;--ga:#ff5fa2;--gs:24px}
+/* the little rarity pills use the same edge colours */
+.r0{background:#c9c9bd}.r1{background:#7ed957}.r2{background:#4aa8ff}.r3{background:#b25cff}.r4{background:#ffc933}.r5{background:#ff5fa2}
+
+.ico{width:1.1em;height:1.1em;flex:none;vertical-align:-.2em;overflow:visible}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- 2. cow card ---------- */
+.cow{position:relative;gap:6px;padding:12px 10px 12px;color:#fff;text-align:center;
+ border:3px solid var(--fa,var(--bedge));border-radius:14px;
+ background:radial-gradient(circle at 50% 22%,var(--fb,var(--raised)),var(--fc,var(--card)) 88%);
+ box-shadow:0 4px 0 color-mix(in srgb,var(--fc,#000) 60%,#000),0 0 var(--gs,0px) color-mix(in srgb,var(--ga,transparent) 65%,transparent),inset 0 1px 0 rgba(255,255,255,.3);
+ outline:1.5px solid rgba(255,255,255,.2);outline-offset:-8px}
+.cow small{color:rgba(255,255,255,.74)}
+.cow h3{margin:2px 0 0;font:600 17px/1.15 var(--disp);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+/* the art sits on a spotlight in the rarity colour */
+.c-art{position:relative;display:flex;align-items:center;justify-content:center;min-height:86px;padding:4px 0;margin:0 -2px;border-radius:10px;
+ background:radial-gradient(circle at 50% 48%,rgba(255,255,255,.92) 0,color-mix(in srgb,var(--ga,#fff) 55%,#fff) 26%,var(--ga,#9db3c7) 60%,var(--fb,#27415c) 135%);
+ box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3),inset 0 -8px 14px rgba(0,0,0,.25)}
+/* rarity is a corner ribbon with the name in words */
+.c-rib{position:absolute;left:-3px;top:10px;z-index:2;padding:2px 14px 2px 9px;font:700 11px/1.3 var(--body);letter-spacing:.09em;text-transform:uppercase;color:#14101a;
+ background:linear-gradient(color-mix(in srgb,var(--ga) 55%,#fff),var(--ga));clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%)}
+.c-inf{position:absolute;right:9px;top:9px;z-index:2;color:#fff;opacity:.9;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}
+.cow svg.ico{width:1.1em;height:1.1em;margin:0}
+.cow .c-inf svg.ico{width:20px;height:20px}
+/* corner sparkles: Epic 1, Legendary 2, Mythic 3 */
+.c-sp{position:absolute;z-index:3;width:11px;height:11px;background:#fff;pointer-events:none;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:achtw 1.8s ease-in-out infinite}
+.c-sp.s1{right:-5px;top:-5px}.c-sp.s2{left:-5px;bottom:-5px;animation-delay:-.9s}.c-sp.s3{right:-4px;bottom:30%;width:9px;height:9px;animation-delay:-.4s}
+/* effects and guard as chips */
+.c-fx{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.c-chip{display:inline-flex;align-items:center;gap:4px;padding:1px 9px;border-radius:99px;font:700 11px/1.4 var(--body);background:var(--fx,#fff);color:#23301f}
+.c-chip.guard{--fx:#dff0ff}
+.c-chip svg.ico{width:13px;height:13px}
+/* stats: level, stars, stamina bolts, then a thin level bar and the poo rate */
+.c-st{display:flex;align-items:center;justify-content:center;gap:8px;font:700 12px var(--body)}
+.c-lv{padding:1px 8px;border-radius:99px;background:rgba(0,0,0,.38);border:1.5px solid rgba(255,255,255,.24);letter-spacing:.05em}
+.c-lv b,.c-stars b{font:600 14px var(--disp);letter-spacing:0}
+.c-stars{display:inline-flex;align-items:center;gap:2px}
+.c-bolts{display:inline-flex}.c-bolts i{display:inline-flex}
+.c-bolts .off{filter:grayscale(1) brightness(.55);opacity:.6}
+.c-bar{height:6px;border-radius:99px;background:rgba(0,0,0,.42);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.c-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(color-mix(in srgb,var(--ga) 55%,#fff),var(--ga))}
+.c-rate{display:flex;align-items:center;justify-content:center;gap:5px;font:700 13px var(--body);color:rgba(255,255,255,.92)}
+.c-rate b{font:600 14px var(--disp)}
+.cow .c-rate svg.ico{width:16px;height:16px}
+/* states: resting, worn out, chosen */
+.cow.rest .c-art>svg:not(.ico){opacity:.72}
+.cow.rest .c-rate{color:rgba(255,255,255,.72)}
+.cow.tired .c-art>svg:not(.ico){filter:grayscale(.75) brightness(.82)}
+.cow.sel{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ga),0 0 26px var(--ga)}
+.c-chk{position:absolute;right:6px;bottom:6px;z-index:2;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#37d067;color:#06220f;border:2px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.cow .c-chk svg.ico{width:14px;height:14px}
+/* mythic: the animated holo border from achievement tier 6 */
+.cow[data-rar="5"]{border-color:transparent;
+ background:radial-gradient(circle at 50% 22%,var(--fb),var(--fc) 88%) padding-box,linear-gradient(120deg,#ff5f5f,#ffd93d,#5fff8a,#4fc3ff,#c27bff,#ff5f5f,#ffd93d) border-box;
+ background-size:100% 100%,300% 300%;animation:achrb 3s linear infinite}
+/* hover: lift, brighten and sweep a shine across (cards that open the info card) */
+.cow[data-cow]{transition:transform var(--t2) var(--ease-pop),box-shadow var(--t2)}
+.cow[data-cow]:hover{transform:translateY(-4px);border-color:var(--fa,var(--edge));
+ box-shadow:0 8px 0 color-mix(in srgb,var(--fc,#000) 60%,#000),0 0 calc(var(--gs,0px) + 10px) color-mix(in srgb,var(--ga,var(--glow)) 70%,transparent),inset 0 1px 0 rgba(255,255,255,.3)}
+.cow[data-rar="5"][data-cow]:hover{border-color:transparent}
+.cow.sel[data-cow]:hover{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ga),0 0 30px var(--ga)}
+.cow[data-cow]::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;font-size:0;
+ background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.34) 50%,transparent 62%) no-repeat;background-size:260% 100%;background-position:130% 0;
+ opacity:0;transition:opacity var(--t2),background-position var(--t4) ease-out}
+.cow[data-cow]:hover::after{opacity:1;background-position:-30% 0}
+.cow[data-cow]:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+/* buttons that sit on dark surfaces (cards, the raid alarm, the info card's action bar) read as dark glass */
+:is(.cow,#alarm,.ic .iact) button:not(.go,.cash,.danger,.x,.ghost,[data-act=sell],[data-act=sell2],[data-act=cancel]){--ink:rgba(0,0,0,.5);
+ background:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,.08));color:#fff;border-color:rgba(255,255,255,.42)}
+:is(.cow,#alarm,.ic .iact) :is(button.ghost,button[data-act=cancel]){color:#fff}
+:is(.cow,#alarm,.ic .iact) button:disabled{--ink:rgba(0,0,0,.4);filter:none;color:rgba(255,255,255,.62);border-color:rgba(255,255,255,.2);
+ background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 6px,transparent 6px 12px),rgba(0,0,0,.35)}
+.cow button{min-height:44px}
+
+/* ---------- 3. inputs ---------- */
+/* declared on body (not :root) so it follows each tab's --tab */
+body{--ring:color-mix(in srgb,var(--tab) 60%,transparent)}
+:is(input,textarea,select):focus-visible{outline:none;box-shadow:0 0 0 3px var(--ring)}
+textarea{background:var(--well);color:var(--fg);border:2px solid var(--bedge);border-radius:10px;box-shadow:inset 0 2px 6px rgba(0,0,0,.25);transition:box-shadow var(--t2),border-color var(--t2)}
+textarea:focus-visible{border-color:var(--edge);box-shadow:inset 0 2px 6px rgba(0,0,0,.25),0 0 0 3px var(--ring)}
+select{-webkit-appearance:none;appearance:none;padding:7px 34px 7px 12px;border:3px solid var(--bedge);border-radius:12px;color:var(--fg);font:700 14px var(--body);cursor:pointer;
+ background:linear-gradient(45deg,transparent 50%,var(--edge) 50%) calc(100% - 20px) 54%/7px 7px no-repeat,linear-gradient(135deg,var(--edge) 50%,transparent 50%) calc(100% - 14px) 54%/7px 7px no-repeat,linear-gradient(var(--raised),var(--card));
+ box-shadow:0 3px 0 var(--ink),inset 0 1px 0 rgba(255,255,255,.22)}
+select:focus-visible{border-color:var(--edge);box-shadow:0 3px 0 var(--ink),0 0 0 3px var(--ring)}
+select option{background:var(--card);color:var(--fg)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:26px;margin:0;background:transparent;cursor:pointer;vertical-align:middle;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:99px;border:2px solid var(--bedge);background:linear-gradient(90deg,var(--edge) var(--p),var(--well) var(--p));box-shadow:inset 0 2px 4px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-track{height:12px;border-radius:99px;border:2px solid var(--bedge);background:var(--well);box-shadow:inset 0 2px 4px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-progress{height:12px;border-radius:99px;background:var(--edge)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;border:3px solid var(--ink);background:radial-gradient(circle at 35% 30%,#fff,color-mix(in srgb,var(--tab) 65%,#fff) 45%,var(--tab));box-shadow:0 3px 0 var(--ink),0 0 10px var(--glow)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;border:3px solid var(--ink);background:radial-gradient(circle at 35% 30%,#fff,color-mix(in srgb,var(--tab) 65%,#fff) 45%,var(--tab));box-shadow:0 3px 0 var(--ink)}
+input[type=range]:focus-visible{box-shadow:none}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 3px 0 var(--ink),0 0 0 4px var(--ring)}
+input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 3px 0 var(--ink),0 0 0 4px var(--ring)}
+input[type=range]:disabled{opacity:.5;cursor:not-allowed}
+/* the radio keeps its own violet sliders (its rules use #radio and win) */
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin:0;display:inline-grid;place-content:center;vertical-align:middle;border-radius:8px;border:3px solid var(--bedge);background:var(--well);box-shadow:0 3px 0 var(--ink);cursor:pointer;transition:background var(--t2),transform var(--t1)}
+input[type=checkbox]::after{content:"";width:11px;height:6px;border:solid var(--on);border-width:0 0 3.4px 3.4px;rotate:-45deg;translate:0 -1px;scale:0;transition:scale var(--t2) var(--ease-pop)}
+input[type=checkbox]:checked{background:linear-gradient(color-mix(in srgb,var(--tab) 60%,#fff),var(--tab));border-color:var(--edge)}
+input[type=checkbox]:checked::after{scale:1}
+input[type=checkbox]:focus-visible{box-shadow:0 3px 0 var(--ink),0 0 0 4px var(--ring)}
+input[type=checkbox]:disabled{opacity:.5;cursor:not-allowed}
+
+/* ---------- 4. tooltips: the shop tip and the achievement tip share one dark skin ---------- */
+#tip{--pc:var(--c,#9db3c7)}
+#atip{--pc:var(--fa,#9db3c7)}
+#tip,#atip{background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--pc) 26%,#183049),#0d1a28 78%);color:#eaf4ff;
+ border:3px solid var(--pc);border-radius:14px;
+ box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 18px color-mix(in srgb,var(--pc) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.22);
+ outline:1.5px solid rgba(255,255,255,.14);outline-offset:-6px}
+#tip .tdesc{color:rgba(234,244,255,.74);border-top-color:rgba(255,255,255,.2)}
+#atip small{color:rgba(234,244,255,.74)}
+#atip .att{color:color-mix(in srgb,var(--pc) 70%,#fff)}
+#tip .pi,#tip .ucost .ico{width:14px;height:14px}
+
+/* ---------- 5. popup frame: radius 22, a coloured edge, one backdrop ---------- */
+:root{--backdrop:rgba(5,10,18,.8)}
+#info,#cfm,#crm,#oum{background:var(--backdrop);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+/* cow info card */
+.ic{--pc:var(--c);border:4px solid var(--c);border-radius:22px;
+ background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--c) 18%,#183049),#0d1a28 70%);
+ box-shadow:0 0 34px color-mix(in srgb,var(--c) 70%,transparent),0 14px 40px rgba(0,0,0,.5)}
+.ic header,.ic summary,.iact{background:color-mix(in srgb,var(--c) 14%,#13263a)}
+.ic summary{border-top-color:rgba(0,0,0,.35)}
+.igrid div{background:color-mix(in srgb,var(--c) 12%,#13263a)}
+.ibar{background:rgba(0,0,0,.4)}
+.irow{border-bottom-color:rgba(255,255,255,.1)}.irow small{color:rgba(234,244,255,.72)}
+.ic .x,.cfbox .x{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.42);color:#fff}
+/* pull result cards */
+#reel .rcard{background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--vc) 38%,#1b2c44),#0b1522 82%);color:#fff;border:4px solid var(--vc);border-radius:22px;
+ box-shadow:0 0 50px var(--vc),0 10px 30px rgba(0,0,0,.45);outline:1.5px solid rgba(255,255,255,.22);outline-offset:-8px}
+/* a soft spotlight behind the art, so dark cows still read on the dark card */
+#reel .rcard>svg,#reel .rc>svg{background:radial-gradient(ellipse at 50% 55%,color-mix(in srgb,var(--vc,var(--c)) 60%,#fff) 0,color-mix(in srgb,var(--vc,var(--c)) 35%,transparent) 48%,transparent 72%)}
+#reel .rcard p{color:rgba(234,244,255,.8)}
+#reel .rcard .pst,#reel .rc .pst{color:#fff}
+#reel .rc{background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--c) 34%,#1b2c44),#0b1522 85%);color:#fff;border:3px solid var(--c);border-radius:14px;
+ box-shadow:0 0 16px color-mix(in srgb,var(--c) 55%,transparent)}
+/* raid alarm: severity colour, icon, same frame */
+#alarm{--ac:#ff6a5a;max-width:520px;padding:14px 16px;color:#fff;border:4px solid var(--ac);border-radius:22px;
+ background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--ac) 28%,#1b2c44),#0b1522 85%);
+ box-shadow:0 0 28px color-mix(in srgb,var(--ac) 55%,transparent),0 10px 30px rgba(0,0,0,.5);
+ outline:1.5px solid rgba(255,255,255,.2);outline-offset:-8px;animation:routin .3s var(--ease-pop)}
+#alarm[data-sev=good]{--ac:var(--gold)}
+#alarm>b{display:flex;align-items:flex-start;gap:8px;font:600 17px/1.25 var(--disp)}
+#alarm>b .ico{width:22px;height:22px;margin-top:-1px}
+#alarm p{margin:6px 0 10px;color:rgba(234,244,255,.82)}
+
+/* ---------- 6. empty and locked states ---------- */
+.empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 14px;text-align:center;border-radius:14px;background:var(--well);color:var(--mute);box-shadow:inset 0 2px 8px rgba(0,0,0,.22)}
+.empty p{margin:0;max-width:36ch;font-weight:700}
+.empty .cz{width:72px;height:52px;margin:0}
+.empty.sm{flex-direction:row;justify-content:center;flex-wrap:wrap;padding:10px 14px}
+.empty.sm .cz{width:48px;height:35px}
+body.farming #view .empty{background:rgba(0,0,0,.28);color:#e6d6bf}
+.lockreq{display:inline-flex;align-items:flex-start;gap:7px;max-width:100%;padding:5px 11px;border-radius:12px;text-align:left;font:700 12px/1.3 var(--body);color:#eaf4ff;
+ background:rgba(8,14,24,.74);border:1.5px solid rgba(255,255,255,.3)}
+.lockreq .ico{width:15px;height:15px;margin-top:1px;color:var(--gold)}
+.lockreq b{color:var(--gold)}
+/* a locked card or banner: desaturated, hatched, with the lock and the requirement in words */
+.cban.locked{filter:saturate(.55) brightness(.82)}
+.cban.locked:hover{filter:saturate(.8) brightness(.95)}
+.cban.locked::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:repeating-linear-gradient(135deg,rgba(0,0,0,.2) 0 6px,transparent 6px 12px)}
+.cban .ctag.lk{display:inline-flex;align-items:center;gap:6px;background:rgba(8,14,24,.88);color:#fff;border:1.5px solid rgba(255,255,255,.35)}
+.cban .ctag.lk .ico{width:14px;height:14px;color:var(--gold)}
+.pcard .lockreq{align-self:center}
+/* loading skeleton, ready for any list that fetches */
+.skel{position:relative;overflow:hidden;border-radius:10px;background:var(--well)}
+.skel::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);animation:skel 1.3s ease-in-out infinite}
+@keyframes skel{to{transform:translateX(100%)}}
+
+/* ---------- 7. misc ---------- */
+.rng{width:150px}
+
+/* ---------- 8. motion guards ---------- */
+@media (prefers-reduced-motion:reduce){.cow,.c-sp,#alarm{animation:none!important}.cow[data-cow],.cow[data-cow]::after,textarea,input[type=checkbox],input[type=checkbox]::after{transition:none!important}.skel::after{animation:none}}
+/* the Reduce effects switch (Phase 4) will set body.fxoff */
+body.fxoff .cow,body.fxoff .c-sp,body.fxoff .skel::after{animation:none!important}

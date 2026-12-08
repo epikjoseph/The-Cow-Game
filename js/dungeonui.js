@@ -46,7 +46,7 @@ const dgClock=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String
 function dgCowCard(id){
   const c=S.cows[id],k=BY[id],d=cdata(id),s=combatStats(id,c.lv,c.star),on=dgSquad().includes(id),full=dgSquad().length>=3;
   const A=ABILITY[d.ab],P=d.passive&&PASSIVE[d.passive];
-  return `<div class="cow dgcow${on?' sel':''}">${art(k)}<h3>${k.name}</h3><span class="r r${k.r}">${R[k.r]}</span>${(c.fx||[]).map(f=>`<b>${FX[f].name}</b>`).join('')}
+  return `<div class="cow dgcow${on?' sel':''}" data-rar="${k.r}">${art(k)}<h3>${k.name}</h3><span class="r r${k.r}">${R[k.r]}</span>${(c.fx||[]).length?`<div class="c-fx">${c.fx.map(f=>`<b class="c-chip" style="--fx:${FX[f].c}">${FX[f].name}</b>`).join('')}</div>`:''}
   <div class="dgchips">${dgChips(id)}</div>
   <small>Level ${c.lv} · ${c.star}★ · HP ${Math.round(s.hp)} · ATK ${s.atk.toFixed(1)} · SPD ${Math.round(s.spd)}</small>
   <small class="dgab"><b>${A.name}</b> · ${A.text}</small>${P?`<small class="dgab"><b>${P.name}</b> · ${P.text}</small>`:''}

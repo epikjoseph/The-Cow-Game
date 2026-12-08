@@ -60,9 +60,9 @@ function crashTake(take){
 const defender=()=>S.guard&&S.barn.includes(S.guard)&&S.cows[S.guard]&&S.cows[S.guard].st>0?S.guard:'';
 function showAttack(){
  const e=$('#alarm');if(!attack){e.hidden=true;return}
- if(attack.crash){const k=BY[attack.crash.cow],b=BY[attack.crash.by];e.innerHTML=`<b>Crashout! ${b.name} went after the raider from ${FARMS[attack.farm]}.</b><p>Take their ${k.name} (${R[k.r]})? <span id="count"></span>s left.</p><div class="row">${btn('crash','Take the cow','1','go')}${btn('crash','Let it go','0')}</div>`;e.hidden=false;$('#count').textContent=Math.ceil((attack.until-Date.now())/1000);return}
+ if(attack.crash){const k=BY[attack.crash.cow],b=BY[attack.crash.by];e.dataset.sev='good';e.innerHTML=`<b>${ico('sword')}<span>Crashout! ${b.name} went after the raider from ${FARMS[attack.farm]}.</span></b><p>Take their ${k.name} (${R[k.r]})? <span id="count"></span>s left.</p><div class="row">${btn('crash','Take the cow','1','go')}${btn('crash','Let it go','0')}</div>`;e.hidden=false;$('#count').textContent=Math.ceil((attack.until-Date.now())/1000);return}
  const g=defender(),t=attack.target,canLock=Date.now()>=S.lockReady;
- e.innerHTML=`<b>${FARMS[attack.farm]} is after your ${BY[t].name}!</b><p>Their raider is ${R[attack.by]}. <span id="count"></span>s left.</p><div class="row">${g?btn('def',`Guard fights (${Math.round(defOdds(BY[g].r,attack.by)*100)}%)`,g,'go'):''}${g!==t&&S.cows[t].st>0?btn('def',`${BY[t].name} fights (${Math.round(defOdds(BY[t].r,attack.by)*100)}%)`,t):''}${canLock?btn('lock','Lock the barn'):''}</div>`;
+ e.dataset.sev='bad';e.innerHTML=`<b>${ico('shield')}<span>${FARMS[attack.farm]} is after your ${BY[t].name}!</span></b><p>Their raider is ${R[attack.by]}. <span id="count"></span>s left.</p><div class="row">${g?btn('def',`Guard fights (${Math.round(defOdds(BY[g].r,attack.by)*100)}%)`,g,'go'):''}${g!==t&&S.cows[t].st>0?btn('def',`${BY[t].name} fights (${Math.round(defOdds(BY[t].r,attack.by)*100)}%)`,t):''}${canLock?btn('lock','Lock the barn'):''}</div>`;
  e.hidden=false;$('#count').textContent=Math.ceil((attack.until-Date.now())/1000);
 }
 function loseCow(id){const f=attack.farm;S.taken.push({id,farm:f,data:S.cows[id]});delete S.cows[id];S.barn=S.barn.filter(x=>x!==id);if(S.guard===id)S.guard='';fightMsg=FARMS[f]+' took '+BY[id].name+'. Raid them to win it back.'}

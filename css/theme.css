@@ -105,8 +105,7 @@ nav .ndot{position:absolute;top:3px;right:6px;margin:0;width:10px;height:10px;bo
 .panel.hero::before{content:"";position:absolute;inset:6px;border:1.5px solid rgba(255,255,255,.25);border-radius:15px;pointer-events:none}
 .panel.hero h2,.panel.hero h3{font:400 24px var(--disp2);color:var(--fg);text-shadow:0 2px 0 rgba(0,0,0,.3);letter-spacing:.02em}
 .well{background:var(--well);border:2px solid var(--line);border-radius:12px;padding:10px;box-shadow:inset 0 2px 6px rgba(0,0,0,.25)}
-.cow{background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--tab) 26%,var(--raised)),var(--card) 75%)}
-.cow[data-cow]:hover{box-shadow:0 6px 0 rgba(0,0,0,.25),0 0 16px var(--glow)}
+/* cow cards: see parts.css */
 .swatch i{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);vertical-align:-4px;margin-right:6px}
 .swatch.light i{background:linear-gradient(135deg,#cfeaff,#dff5e8,#ece4ff)}
 .swatch.dark i{background:linear-gradient(135deg,#0b1620,#183049,#9a3fe0)}

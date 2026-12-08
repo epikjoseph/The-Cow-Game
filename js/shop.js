@@ -1,7 +1,7 @@
 /* the compact barn side pane: one row per cow, tap to upgrade, hover for details */
 let upAmt=1,tipId=null;
 const upCostN=(id,n)=>{let t=0;for(let i=0;i<n;i++)t+=Math.ceil(COST[BY[id].r]*growth(id)**(S.cows[id].lv-1+i));return t};
-const POO_ICON='<svg class="pi" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 14q-3-1-1-4 0-3 3-3 0-3 3-3-1-2 1-3 4 2 3 6 3 0 2 3 3 3 0 4z" fill="#a86b32" stroke="#4d2f12"/></svg>';
+const POO_ICON=ico('poo','pi');
 
 function cowRow(id){
  const c=S.cows[id],k=BY[id],inB=S.barn.includes(id),cost=upCostN(id,upAmt);
@@ -14,7 +14,7 @@ function shopHTML(owned){
  h+=last?'<p class="mute">Biggest barn reached.</p>':`<div class="urow barnrow"><button class="ubuy" data-act="barn" data-arg=""${S.poo<PRICE[S.tier+1]?' disabled':''}><span class="uart"><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M3 18L12 6l12-4 12 4 9 12z" fill="#6e2a22"/><path d="M7 18h34v24H7z" fill="#c4433a"/><path d="M16 42V26h16v16M16 26l16 16M32 26L16 42" stroke="#fff" stroke-width="2" fill="none"/></svg></span><span class="utext"><span class="uname">${names[S.tier+1]}</span><span class="ucost">${POO_ICON}${fmtS(PRICE[S.tier+1])}</span></span><span class="ulv"><small>Room</small>${CAP[S.tier+1]}</span></button></div>`;
  h+=`<div class="stools">${btn('best','Fill with rarest')}</div>`;
  if(S.free)h+=`<div class="stools">${btn('pull','Open '+S.free+' free pulls','start','go')}</div>`;
- h+=`<h4>In the barn</h4>${S.barn.length?S.barn.map(cowRow).join(''):'<p class="mute">No cows here yet. Pull some, then move them in.</p>'}`;
+ h+=`<h4>In the barn</h4>${S.barn.length?S.barn.map(cowRow).join(''):emptyHTML('No cows here yet. Pull some, then move them in.','<button data-tab="Pulls" class="go">Go to Pulls</button>')}`;
  if(pas.length)h+=`<h4>Pasture (${pas.length})</h4>${pas.map(cowRow).join('')}`;
  return h;
 }
