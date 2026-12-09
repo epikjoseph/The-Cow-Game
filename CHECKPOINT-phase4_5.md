@@ -18,3 +18,6 @@ css/theme.css v=4, polish.css v=4 (sections 6-9 new), styles/farm/ach/shop/chari
 2. Contrast: remaining audit hits are noise on gradient text and animated glows, plus disabled buttons (exempt). Pull card titles measure ~2.7 to 3.0 against the white edge line; they sit on the dark part of the card.
 3. Daily pull card changed from coral to green (tier 1) on purpose.
 4. Tickets already sitting in S.epic from older saves stay there and still work.
+
+## Added after m33
+- Charity header: Total profit / loss plate (right side). `S.pnl` (new save field, starts at 0) is updated in `donPush`, so Coin Flip, Over/Under and Crash all count: poo paid back minus poo bet. Green and "You are up" when ahead, red and "The charity is up" when behind. Rounds played before this update are not counted. Cache-busters: polish.css v=5, charity.js v=13, core.js v=2.

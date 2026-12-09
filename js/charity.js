@@ -12,7 +12,8 @@ const cfBet=()=>{const n=Math.floor(+($('#cfn')?.value)||0),u=CF_U[+($('#cfu')?.
 const cfP=(bet,worth)=>Math.min(.6,.5+.1*(bet/Math.max(worth,1)));
 /* Recent donations: one shared list for all charity games, newest first, oldest dropped past 10.
    entry: {g:'cf'|'ou'|'cr', w:1 won / 0 lost, bet, pay (poo paid back), d:detail, x:extra} */
-function donPush(e){const a=S.don||(S.don=[]);a.unshift(e);if(a.length>10)a.length=10}
+function donPush(e){const a=S.don||(S.don=[]);a.unshift(e);if(a.length>10)a.length=10;S.pnl=(S.pnl||0)+(e.pay-e.bet)}   /* S.pnl: running total over every charity game, poo won minus poo bet */
+const pnlTxt=n=>n===0?'0':(n>0?'+':'\u2212')+cfF(Math.abs(n));
 function donHTML(){
  const G={cf:'Coin Flip Streak',ou:'Over/Under 7',cr:'Rocket Crash'},a=S.don||[];
  return `<div class="don"><h3>Recent donations <small>last 10</small></h3>${a.length?a.map(x=>`<div class="dr ${x.w?'w':'l'}"><b>${G[x.g]}</b><span class="dn">${x.w?'WON +'+cfF(x.pay-x.bet):'LOST -'+cfF(x.bet)}</span><span class="dd">Bet ${cfF(x.bet)} · ${x.d}${x.x?' · <em>'+x.x+'</em>':''}</span></div>`).join(''):'<p class="mute">No donations yet. The cows are waiting.</p>'}</div>`;
@@ -26,7 +27,7 @@ function charityHTML(){
  const lock='<svg viewBox="0 0 64 64"><rect x="14" y="28" width="36" height="28" rx="6" fill="#ffffff55" stroke="#fff" stroke-width="3"/><path d="M22 28v-8a10 10 0 0 1 20 0v8" fill="none" stroke="#fff" stroke-width="4"/><circle cx="32" cy="42" r="4" fill="#fff"/></svg>';
  const rocket='<svg viewBox="0 0 64 64"><g transform="rotate(-40 32 32)"><path d="M8 32q-10-4-6 0 4 4 6 0z" fill="#ffb02e"/><path d="M12 32L2 22l14 4zM12 32L2 42l14-4z" fill="#e0432f" stroke="#1a2548" stroke-width="2" stroke-linejoin="round"/><path d="M60 32Q44 16 14 24v16q30 8 46-8z" fill="#f4f6ff" stroke="#1a2548" stroke-width="3" stroke-linejoin="round"/><rect x="14" y="24" width="7" height="16" fill="#e0432f"/><circle cx="40" cy="32" r="6" fill="#7ad0ff" stroke="#1a2548" stroke-width="3"/></g></svg>';
  const resume=S.cf?`<span class="cresume">Streak in progress: ${cfF(S.cf.pot)} poo</span>`:'';
- return `<div class="phead marq"><i class="mq a"></i><i class="mq b"></i><i class="mq c"></i><div><h2>Cow Charity</h2><p class="mute">Donate to the non-profit Cow Charity, which thrives off your losses. Every poo you lose makes a very fat cow very happy.</p></div></div>
+ return `<div class="phead marq"><i class="mq a"></i><i class="mq b"></i><i class="mq c"></i><div><h2>Cow Charity</h2><p class="mute">Donate to the non-profit Cow Charity, which thrives off your losses. Every poo you lose makes a very fat cow very happy.</p></div><div class="pnl ${(S.pnl||0)>0?'up':(S.pnl||0)<0?'down':''}" title="Poo won minus poo bet across Coin Flip, Over/Under and Rocket Crash"><small>Total profit / loss</small>${slotHTML(pnlTxt(S.pnl||0),'pnlv')}<span>${(S.pnl||0)>0?'You are up':(S.pnl||0)<0?'The charity is up':'Even so far'}</span></div></div>
  <div class="cbans">${ban('gold','Coin Flip Streak','Call it. Win and your pot grows 1.8x. Greed is free.',coin,S.cf?'Resume':'Min 100 poo','coin')}${ban('felt','Over/Under 7','Two dice. Under, over or lucky 7. Pays up to 5.7x.',dice,'Min 100 poo','ou')}${ban('crash','Rocket Crash','Watch the multiplier climb. Cash out before it explodes. Up to 1000x.',rocket,'Min 100 poo','cr')}${ban('red','Coming soon','You will lose here too.',lock,'Locked','soon','Opens in a later update')}</div>${resume}${donHTML()}`;
 }
 
