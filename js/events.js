@@ -25,7 +25,7 @@ document.addEventListener('click',e=>{
  if(a==='lock')lockBarn();
  if(a==='moo2'&&e.detail>0)return;
  if(a==='achf'){achFilter=x}
- if(a==='moo'||a==='imp'){confirmWhat=a;keepSel=[]}
+ if(a==='moo'){confirmWhat=a;keepSel=[]}
  if(a==='cancel'){confirmWhat='';sellId=''}
  if(a==='sell')sellId=x;
  if(a==='sell2'){sellCow(x);sellId=''}
@@ -38,9 +38,6 @@ document.addEventListener('click',e=>{
  if(a==='fx'){const on=document.body.classList.toggle('fxoff');try{localStorage.setItem('cowFxOff',on?'1':'0')}catch(e){}}
  if(a==='snd'){sndOn=!sndOn;try{localStorage.setItem('cowSnd',sndOn?'1':'0')}catch(e){}}
  if(a==='moo2'){if(bellsNow()>=1){blackHole(()=>{mooving();confirmWhat='';achCheck();save();render()});return}mooving();confirmWhat=''}
- if(a==='export'){save();$('#out').value=btoa(JSON.stringify(S));return}
- if(a==='copy'){const o=$('#out');if(!o.value)o.value=btoa(JSON.stringify(S));const fail=()=>{o.select();toast('Press and hold or Ctrl+C to copy the selected code.')};navigator.clipboard?navigator.clipboard.writeText(o.value).then(()=>toast('Save code copied'),fail):fail();return}
- if(a==='imp2'){confirmWhat='';attack=null;showAttack();try{S=load(atob($('#in').value.trim()));S.last=Math.min(S.last,Date.now());lastPulls=[];tick();toast('Save imported');$('#in').value=''}catch(err){toast('That code is not a valid save. Copy the whole code and try again.')}}
  achCheck();save();render();
 });
 

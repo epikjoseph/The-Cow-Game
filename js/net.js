@@ -38,7 +38,7 @@ let lastSig='',lastUpload=0,dirty=false,paused=false;
 
 const num=n=>Number.isFinite(n)?Math.floor(n).toLocaleString('en-US'):'?';
 const setStatus=(s,m)=>{N.status=s;N.msg=m;redraw()};
-function redraw(){if(typeof tab!=='undefined'&&tab==='Settings'&&typeof render==='function'){const a=document.activeElement;if(a&&(a.id==='in'||a.id==='out'))return;render()}}
+function redraw(){if(typeof tab!=='undefined'&&tab==='Settings'&&typeof render==='function')render()}
 
 /* a signature of the things worth uploading right away (idle poo income is not one of them) */
 function sig(){
@@ -233,24 +233,42 @@ async function fetchGifts(force){
   }catch(e){return}
   giftBtn();
 }
+const GICON={poo:'💩',money:'🍓',epic:'💎',bells:'🔔',cow:'🐄'};
+const GTITLE={poo:'Poo',money:'Berries',epic:'Epic pulls',bells:'Golden Cowbells',cow:'A new cow'};
+let shownKey='';
 function giftBtn(){
   let b=document.getElementById('giftBtn');
   if(!gifts.length){if(b)b.remove();const d=document.getElementById('giftDlg');if(d)giftDlg();return}
   if(!b){
     b=document.createElement('button');b.id='giftBtn';b.setAttribute('data-gift','open');
-    b.style.cssText='position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:8000;padding:10px 14px;border-radius:99px;border:2px solid #f2b134;background:var(--card);color:var(--fg);font-weight:800;box-shadow:0 4px 14px #0006;cursor:pointer';
     document.body.appendChild(b);
   }
-  b.textContent='🎁 '+gifts.length+(gifts.length===1?' gift':' gifts');
+  b.innerHTML='<span class="gb-ic" aria-hidden="true">🎁</span><span>'+gifts.length+(gifts.length===1?' gift':' gifts')+' waiting</span>';
   b.setAttribute('aria-label',gifts.length+' gifts waiting. Open to claim.');
+  // pop the big window by itself the first time a new set of gifts shows up (not over the welcome guide)
+  const key=gifts.map(g=>g.kind+g.id).join(',');
+  if(key!==shownKey&&!document.getElementById('welcomeDlg')&&!document.getElementById('cloudDlg')){shownKey=key;giftDlg(true)}
 }
-function giftDlg(){
+function giftRow(g,i){
+  const big=g.type==='cow'?esc(BY[g.cow].name):esc(num(g.amount));
+  const unit=g.type==='cow'?esc(R[BY[g.cow].r])+(g.fx&&g.fx.length?' · '+esc(fxNames(g.fx)):''):esc(GTITLE[g.type]);
+  return `<div class="gf-row"><span class="gf-ic" aria-hidden="true">${GICON[g.type]||'🎁'}</span><div class="gf-tx"><b class="gf-big">${big}</b><span class="gf-unit">${unit}</span>${g.note?`<span class="gf-note">“${esc(g.note)}”</span>`:''}</div><button data-gift="claim" data-i="${i}" class="go gf-claim">Claim</button></div>`;
+}
+function giftDlg(fresh){
   let d=document.getElementById('giftDlg');
-  if(!gifts.length){if(d)d.remove();return}
-  if(!d){d=document.createElement('div');d.id='giftDlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
-    d.style.cssText='position:fixed;inset:0;z-index:9998;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px';document.body.appendChild(d)}
-  d.innerHTML=`<div style="background:var(--bg);color:var(--fg);border-radius:16px;max-width:520px;width:100%;padding:16px;max-height:90vh;overflow:auto"><h3 style="margin:0 0 10px">Gifts for you</h3>${gifts.map((g,i)=>`<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;border:2px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:var(--card)"><div><b>${esc(giftText(g))}</b>${g.note?`<div style="color:var(--mute);font-size:12px;margin-top:2px">${esc(g.note)}</div>`:''}</div><button data-gift="claim" data-i="${i}" class="go">Claim</button></div>`).join('')}<div class="row" style="margin-top:10px">${gifts.length>1?'<button data-gift="all" class="go">Claim all</button>':''}<button data-gift="close" class="ghost">Close</button></div></div>`;
+  if(!gifts.length){if(d)d.remove();document.removeEventListener('keydown',giftKey);return}
+  if(!d){
+    d=document.createElement('div');d.id='giftDlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','giftT');
+    document.body.appendChild(d);document.addEventListener('keydown',giftKey);fresh=true;
+  }
+  d.innerHTML=`<div class="gf-box${fresh?' pop':''}" tabindex="-1">
+    <div class="gf-burst" aria-hidden="true"></div>
+    <div class="gf-head"><span class="gf-bigic" aria-hidden="true">🎁</span><h2 id="giftT">${gifts.length===1?'You got a gift!':'You got '+gifts.length+' gifts!'}</h2><p>Tap Claim to add ${gifts.length===1?'it':'them'} to your farm.</p></div>
+    <div class="gf-list">${gifts.map(giftRow).join('')}</div>
+    <div class="gf-foot">${gifts.length>1?'<button data-gift="all" class="go gf-all">Claim all</button>':''}<button data-gift="close" class="ghost">Later</button></div></div>`;
+  const bx=d.firstElementChild;if(fresh&&bx&&bx.focus)bx.focus();
 }
+function giftKey(e){if(e.key==='Escape'){const d=document.getElementById('giftDlg');if(d)d.remove();document.removeEventListener('keydown',giftKey)}}
 async function claimGift(g){
   if(g.kind==='mail'){
     const ref=doc(db,'mail',g.id);
@@ -270,14 +288,14 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('button[data-gift]');if(!b)return;
   const a=b.dataset.gift;
   if(a==='open'){await fetchGifts(true);giftDlg();return}
-  if(a==='close'){const d=document.getElementById('giftDlg');if(d)d.remove();return}
+  if(a==='close'){const d=document.getElementById('giftDlg');if(d)d.remove();document.removeEventListener('keydown',giftKey);return}
   const list=a==='all'?gifts.slice():[gifts[+b.dataset.i]].filter(Boolean);
   b.disabled=true;let got=[];
   for(const g of list){
     try{await claimGift(g);got.push(giftText(g))}
     catch(err){if(!(err&&err.message==='gone'))toast('Could not claim that gift right now. Try again.')}
   }
-  if(got.length)toast('Received '+got.join(', '));
+  if(got.length){toast('Received '+got.join(', '));try{if(typeof sfx==='function')sfx('coins')}catch(e){}}
   giftBtn();giftDlg();
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)fetchGifts(false)});

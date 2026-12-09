@@ -5,8 +5,8 @@
 2. Authentication -> Sign-in method: Anonymous and Google must both be Enabled.
 3. Firestore Database -> Rules tab -> replace everything with the contents of
    `firestore.rules` from this folder -> Publish.
-4. Push this folder to your GitHub Pages repo (new file: `js/net.js`;
-   edited: `index.html`, `js/ui.js`). `firebase.json`, `firestore.*` and this
+4. Push this folder to your GitHub Pages repo (new files: `js/net.js`, `js/welcome.js`, `css/gifts.css`;
+   edited: `index.html`, `js/ui.js`, `js/events.js`). `firebase.json`, `firestore.*` and this
    file are only for later CLI use and are safe to include or leave out.
 5. Open https://epikjoseph.github.io/The-Cow-Game , go to Settings.
    You should see "Cloud save" with a green dot after a few seconds.

@@ -2,7 +2,7 @@
    so it also stays dismissed on other devices once cloud saves sync).
    Edit the text in WELCOME below. */
 const WELCOME={
-  wait:10,   // seconds the buttons stay greyed out so new players read the popup (0 = off)
+  wait:5,   // seconds the buttons stay greyed out so new players read the popup (0 = off)
   title:'Welcome to The Cow Game!',
   intro:'Collect cows, let them make poo, and build the best farm around.',
   steps:[

@@ -1,7 +1,7 @@
-/* polish.css: Cow Arcade polish (UI rehaul, Phase 4). Loaded after dungeon2.css.
-   4.5 checkpoint (about half): 1 motion tokens  2 Reduce effects  3 currency chips  4 Pulls milestone track  5 drop-rate bars.
-   Still to do: casino chips + slot counter + win-streak ladder + chasing marquee bulbs (Charity, Over/Under, Crash),
-   pull-card edges on the shared tier tokens, light-theme contrast sweep, final colour-token pass (swap leftover hex values). */
+/* polish.css: Cow Arcade polish (UI rehaul, Phase 4, complete). Loaded after dungeon2.css.
+   1 motion vocabulary  2 Reduce effects  3 currency chips  4 Pulls milestone track  5 drop-rate bars
+   6 pull cards on the tier tokens  7 casino: chips, slot counter, streak ladder, cash-out pulse, win burst
+   8 Charity marquee  9 light-theme contrast sweep. Colour tokens (--c-*, --tier-*, --*tx) live in theme.css. */
 
 /* ---------- 1. motion vocabulary (tokens --t1..--t4 and --ease-pop live in theme.css) ---------- */
 @keyframes popin{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
@@ -12,17 +12,17 @@
 .shine::after{content:"";position:absolute;inset:0 auto 0 0;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);animation:shineswp 2.8s ease-in-out infinite;pointer-events:none}
 
 /* ---------- 2. Reduce effects (Settings > Display adds body.fxoff): every ambient loop stops ---------- */
-body.fxoff :is(.hud.b .hi,nav .ndot,#reel .rays,#reel .rbg,.pcard.epic.on,.pcur.ready,.ms.ready,.shine::after,.dgu .dgart,.dgcalls #dgRally,.dgu.windup .wring,.dgu.windup::before,.sheen,.sp){animation:none!important}
+body.fxoff :is(.hud.b .hi,nav .ndot,#reel .rays,#reel .rbg,.pcard.epic.on,.pcur.ready,.ms.ready,.shine::after,.dgu .dgart,.dgcalls #dgRally,.dgu.windup .wring,.dgu.windup::before,.sheen,.sp,.mq,.cfladder li.now,.cfcash::after,.go.crgo.cash::after,.slot i.roll,.pw){animation:none!important}
 body.fxoff .shine::after{display:none}
 
 /* ---------- 3. currency chips: icon, label, number, coloured edge ---------- */
 .pcurs{gap:8px}
-.pcur{--k:#8fcdb5;flex-direction:column;align-items:center;min-width:92px;padding:4px 14px 5px;border-radius:14px;border:3px solid var(--k);color:#fff;
+.pcur{--k:#8fcdb5;flex-direction:column;align-items:center;min-width:92px;padding:4px 14px 5px;border-radius:14px;border:3px solid var(--k);color:var(--fg);
  background:linear-gradient(color-mix(in srgb,var(--k) 30%,var(--raised)),color-mix(in srgb,var(--k) 8%,var(--card)));box-shadow:0 3px 0 color-mix(in srgb,var(--k) 40%,#050a12),inset 0 1px 0 rgba(255,255,255,.22)}
 .pcur[data-cur=money]{--k:#ff5f8f}.pcur[data-cur=epic]{--k:#c27bff}.pcur[data-cur=bell]{--k:#ffc933}
-.pcur small{display:inline-flex;align-items:center;gap:4px;font:700 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.pcur small{display:inline-flex;align-items:center;gap:4px;font:700 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .pcur small svg.ico{width:15px;height:15px;margin:0}
-.pcur b{font:600 22px/1.1 var(--disp);font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.pcur b{font:600 22px/1.1 var(--disp);font-variant-numeric:tabular-nums;color:var(--fg);text-shadow:var(--numsh)}
 .pcur.ready{animation:readyglow 1.8s ease-in-out infinite alternate}
 @keyframes readyglow{to{box-shadow:0 3px 0 color-mix(in srgb,var(--k) 40%,#050a12),0 0 16px color-mix(in srgb,var(--k) 70%,transparent)}}
 
@@ -37,15 +37,17 @@ body.fxoff .shine::after{display:none}
 .mtrack .ms::before{content:"";position:absolute;top:-9px;left:50%;width:3px;height:9px;translate:-50% 0;background:var(--bedge);border-radius:2px}
 .mtrack .ms:last-child::before{left:88%}
 .mtrack .ms svg.ico{width:34px;height:34px;margin:0;filter:drop-shadow(0 2px 0 rgba(0,0,0,.4))}
-.mtrack .ms b{font:600 15px var(--disp);font-variant-numeric:tabular-nums;color:#fff}
+.mtrack .ms b{font:600 15px var(--disp);font-variant-numeric:tabular-nums;color:var(--fg)}
 .mtrack .ms small{font:700 10px/1.2 var(--body);color:var(--mute)}
 .mtrack .ms.ready{filter:none}.mtrack .ms.ready svg.ico{animation:readybob .9s ease-in-out infinite;filter:drop-shadow(0 0 8px #ffd24a)}
-.mtrack .ms.ready small{color:var(--gold);font-size:11px}
-.mtrack .ms.done{filter:none}.mtrack .ms.done small{color:var(--good)}
+.mtrack .ms.ready small{color:var(--goldtx);font-size:11px}
+.mtrack .ms.done{filter:none}.mtrack .ms.done small{color:var(--goodtx)}
 .mtrack .ms.done svg.ico{opacity:.7}
 .mtrack .ms.done::after{content:"\2713";position:absolute;top:-2px;left:calc(50% + 8px);display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--good);color:#06240f;font:700 12px/1 var(--disp);border:2px solid #fff}
 .mtrack .ms:last-child.done::after{left:calc(88% + 8px)}
-@media (max-width:520px){.ptrack .mtrack{padding-bottom:56px}.mtrack .ms small{display:none}.mtrack .ms{width:44px}}
+/* at phone widths the 10 and 25 chests sit 15% of the bar apart: slim them down so they never touch */
+@media (max-width:520px){.ptrack .mtrack{padding-bottom:50px}.mtrack .ms small{display:none}.mtrack .ms{width:38px}.mtrack .ms svg.ico{width:28px;height:28px}.mtrack .ms b{font-size:14px}.mtrack .ms.done::after{left:calc(50% + 6px);width:16px;height:16px;font-size:11px}}
+@media (max-width:360px){.mtrack .ms{width:32px}.mtrack .ms svg.ico{width:24px;height:24px}.mtrack .ms b{font-size:13px}}
 
 /* ---------- 5. drop-rate bars: tier colours, glossy fill ---------- */
 .rb{gap:10px}
@@ -53,6 +55,102 @@ body.fxoff .shine::after{display:none}
 .rb .pbar i{position:relative;box-shadow:0 0 10px -1px currentColor}
 .rb .pbar i::after{content:"";position:absolute;inset:0 0 50% 0;border-radius:99px;background:rgba(255,255,255,.38)}
 .rb b{font:600 15px var(--disp);font-variant-numeric:tabular-nums;color:var(--fg)}
-.rb:has(.r3) .pbar i{color:#b25cff}.rb:has(.r4) .pbar i{color:#ffc933}.rb:has(.r2) .pbar i{color:#4aa8ff}.rb:has(.r1) .pbar i{color:#7ed957}
+.rb:has(.r0) .pbar i{color:var(--tier-0)}.rb:has(.r1) .pbar i{color:var(--tier-1)}.rb:has(.r2) .pbar i{color:var(--tier-2)}.rb:has(.r3) .pbar i{color:var(--tier-3)}.rb:has(.r4) .pbar i{color:var(--tier-4)}.rb:has(.r5) .pbar i{color:var(--tier-5)}
 
-@media (prefers-reduced-motion:reduce){.pcur.ready,.mtrack .ms.ready svg.ico,.shine::after,.pop-in{animation:none!important}.mtrack .mfill i{transition:none}}
+/* ---------- 6. pull cards: edge, light and dark come from the shared tier tokens ----------
+   Daily = Uncommon (green), Normal = Rare (blue), Epic = Epic (violet). The wrapper (.pw) carries the glow,
+   because the card's pennant clip-path would cut off any shadow set on the card itself. */
+.pw,.pcard{--tc:var(--tier-2);--th:var(--tier-2-hi);--tl:var(--tier-2-lo)}
+.pw.daily,.pcard.daily{--tc:var(--tier-1);--th:var(--tier-1-hi);--tl:var(--tier-1-lo)}
+.pw.epic,.pcard.epic{--tc:var(--tier-3);--th:var(--tier-3-hi);--tl:var(--tier-3-lo)}
+.pcards .pcard{--edge:var(--tc);--bgd:radial-gradient(circle at 50% 22%,var(--th) 0,var(--tc) 24%,color-mix(in srgb,var(--tl) 75%,#050a12) 56%,color-mix(in srgb,var(--tl) 30%,#03060c) 100%)}
+.pcards .pcard.epic.on .pin{background:radial-gradient(circle at 50% 22%,#fff 0,var(--th) 12%,var(--tc) 38%,var(--tl) 68%,color-mix(in srgb,var(--tl) 30%,#03060c) 100%)}
+.pw{display:flex;width:100%;max-width:300px}.pw .pcard{flex:1}
+.pw.on,.pw.normal{filter:drop-shadow(0 0 2px color-mix(in srgb,var(--tc) 85%,transparent)) drop-shadow(0 0 16px color-mix(in srgb,var(--tc) 55%,transparent))}
+.pw.off{filter:none}
+.pcard.daily.on .ptag{background:var(--tier-1-hi);color:#10320f}
+.pcard.epic .ptag.purple{background:var(--tier-3-hi);color:#2a0d52}
+
+/* ---------- 7. casino (Coin Flip Streak, Over/Under 7, Rocket Crash) ---------- */
+/* 7a balance: a slot-style counter, one cell per digit; a changed digit rolls in */
+.cfbal{display:flex;align-items:center;justify-content:center;gap:8px;font:700 12px var(--body);letter-spacing:.08em;text-transform:uppercase}
+.cfbal .slot,.pnl .slot{display:inline-flex;align-items:center;gap:2px;padding:3px 7px;border-radius:9px;background:linear-gradient(#000,#10131f);border:2px solid #000;
+ box-shadow:0 0 0 2px var(--c-gold),inset 0 2px 6px rgba(0,0,0,.9),0 0 14px rgba(255,210,74,.35);font:600 20px/1 var(--disp);font-variant-numeric:tabular-nums;letter-spacing:0;text-transform:none}
+.slot i{display:inline-block;font-style:normal;min-width:.66em;padding:2px 1px;text-align:center;color:var(--c-gold-hi);text-shadow:0 0 8px rgba(255,201,51,.7);border-radius:4px;
+ background:linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,.02) 48%,rgba(0,0,0,.35) 50%,transparent)}
+.slot i.sep{min-width:0;padding:2px 0;background:none}
+.slot i.roll{animation:slotroll var(--t3) var(--ease-pop)}
+@keyframes slotroll{from{transform:translateY(-55%);opacity:0}}
+
+/* 7b bet amounts: round casino chips with a striped rim and a dashed inner ring */
+.cfq{justify-content:space-between;gap:4px}
+.cfq button{--k:#e0432f;position:relative;flex:none;width:54px;height:54px;padding:0;border-radius:50%;border:2px solid rgba(0,0,0,.85);color:#fff;font:600 13px/1 var(--disp);letter-spacing:.02em;
+ text-shadow:0 1px 0 rgba(0,0,0,.65);box-shadow:0 3px 0 #000,0 6px 8px rgba(0,0,0,.45);
+ background:radial-gradient(circle at 50% 32%,color-mix(in srgb,var(--k) 70%,#fff) 0,var(--k) 46%,color-mix(in srgb,var(--k) 78%,#000) 56%,transparent 57%),repeating-conic-gradient(#f4f1e8 0 15deg,var(--k) 15deg 30deg)}
+.cfq button::before{content:"";position:absolute;inset:9px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.6);pointer-events:none}
+.cfq button:nth-child(1){--k:#5a6b85}.cfq button:nth-child(2){--k:#e0432f}.cfq button:nth-child(3){--k:#2f7bff}.cfq button:nth-child(4){--k:#22a85a}
+.cfq button:nth-child(5){--k:#2a1a4a;color:var(--c-gold-hi);font-size:12px}
+.cfq button:not(:disabled):active{transform:translateY(3px);box-shadow:0 0 0 #000,0 2px 4px rgba(0,0,0,.45)}
+.cfq button:disabled{filter:grayscale(.85) brightness(.65);cursor:not-allowed}
+@media (max-width:380px){.cfq button{width:48px;height:48px;font-size:12px}.cfq button::before{inset:8px}}
+
+/* 7c win-streak ladder (Coin Flip): seven rungs, 1.8x up to the 3.0x cap */
+.cfladder{list-style:none;margin:0;padding:0;width:100%;display:flex;align-items:flex-end;gap:4px}
+.cfladder li{position:relative;flex:1;min-width:0;height:calc(30px + var(--h)*5px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;padding:3px 0 4px;
+ border-radius:8px 8px 4px 4px;border:2px solid rgba(255,255,255,.2);color:rgba(255,255,255,.75);background:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.03))}
+.cfladder li b{font:600 11px/1 var(--disp);font-variant-numeric:tabular-nums}
+.cfladder li .ico{width:12px;height:12px}
+.cfladder li.done{color:#06240f;border-color:#2e9a4a;background:linear-gradient(var(--c-good),#2fb853)}
+.cfladder li.now{z-index:1;color:#3a2000;border-color:var(--c-gold);background:linear-gradient(#fff3a6,var(--c-coin) 60%,#d98a10);box-shadow:0 0 16px rgba(255,201,51,.75);animation:ladderup 1.2s ease-in-out infinite}
+@keyframes ladderup{50%{transform:translateY(-3px)}}
+
+/* 7d cash-out: the button pulses and sends out a ring */
+.cfcash,.go.crgo.cash{position:relative}
+.cfcash::after,.go.crgo.cash::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:3px solid #7dff7a;pointer-events:none;animation:cashring 1.2s ease-out infinite}
+.cfcash:disabled::after{display:none}
+@keyframes cashring{from{transform:scale(1);opacity:.9}to{transform:scale(1.06,1.35);opacity:0}}
+
+/* 7e win burst (Over/Under 7 and Rocket Crash): confetti from the total chip or the flight window */
+.cfbox .wb{position:absolute;z-index:6;width:9px;height:9px;margin:-4px 0 0 -4px;border-radius:2px;pointer-events:none;animation:wbfly 1.15s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes wbfly{70%{opacity:1}to{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.5);opacity:0}}
+
+/* ---------- 8. Charity header: marquee bulbs chase around the plate (three sets, each lit a third of the time) ---------- */
+.phead.marq{position:relative;padding:24px 22px;border-radius:18px;border:3px solid var(--c-gold);color:#fff;
+ background:radial-gradient(circle at 50% 0,#4a1f7a 0,#26104a 60%,#12082a 100%);box-shadow:0 0 22px rgba(255,201,51,.35),inset 0 0 0 1.5px rgba(255,255,255,.16)}
+.phead.marq h2{font:400 28px var(--disp2);letter-spacing:.02em;background:linear-gradient(#fff6b8,var(--c-coin) 55%,#e0861a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #000)}
+.phead.marq .mute{color:rgba(255,255,255,.88)}
+.phead.marq::before,.mq{content:"";position:absolute;inset:3px;border-radius:14px;pointer-events:none;--o:10px;--b:radial-gradient(circle at var(--o) 50%,#fff8c8 0 2px,#ffd24a 3px,rgba(255,201,51,.45) 5px,transparent 7px);--v:radial-gradient(circle at 50% var(--o),#fff8c8 0 2px,#ffd24a 3px,rgba(255,201,51,.45) 5px,transparent 7px);
+ background:var(--b) left 0 top 2px/60px 14px repeat-x,var(--b) left 0 bottom 2px/60px 14px repeat-x,var(--v) left 2px top 0/14px 60px repeat-y,var(--v) right 2px top 0/14px 60px repeat-y}
+.phead.marq::before{--o:10px;--b:radial-gradient(circle at 10px 50%,rgba(255,201,51,.3) 0 3px,transparent 4px);--v:radial-gradient(circle at 50% 10px,rgba(255,201,51,.3) 0 3px,transparent 4px);
+ background:var(--b) left 0 top 2px/20px 14px repeat-x,var(--b) left 0 bottom 2px/20px 14px repeat-x,var(--v) left 2px top 0/14px 20px repeat-y,var(--v) right 2px top 0/14px 20px repeat-y}
+.mq{animation:mqchase 1.2s steps(1) infinite}.mq.b{--o:30px;animation-delay:-.4s}.mq.c{--o:50px;animation-delay:-.8s}
+@keyframes mqchase{0%{opacity:1}33.4%,100%{opacity:0}}
+@media (max-width:520px){.phead.marq{padding:22px 18px}.phead.marq h2{font-size:24px}}
+
+/* total profit / loss plate on the Charity header: green when you are ahead, red when the charity is */
+.pnl{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 14px 8px;border-radius:14px;border:2px solid rgba(255,255,255,.22);background:rgba(0,0,0,.32);min-width:150px}
+.pnl small{font:700 11px var(--body);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.88)}
+.pnl span{font:700 12px var(--body);color:rgba(255,255,255,.82)}
+.pnl .slot i{color:#fff;text-shadow:0 0 8px rgba(255,255,255,.4)}
+.pnl.up .slot i{color:var(--c-good);text-shadow:0 0 8px rgba(123,224,138,.7)}.pnl.up span{color:var(--c-good)}
+.pnl.down .slot i{color:var(--c-bad);text-shadow:0 0 8px rgba(255,106,90,.7)}.pnl.down span{color:#ffb3aa}
+@media (max-width:520px){.pnl{width:100%;flex-direction:row;justify-content:space-between;flex-wrap:wrap;min-width:0}}
+
+/* ---------- 9. light-theme contrast sweep (WCAG AA). Pale tab colours (amber, cyan, gold, teal, green) failed as text ---------- */
+.panel h3{color:var(--title)}
+nav button{color:var(--navtx)}
+/* the Great Moo-ving keeps its sunrise: .panel.hero was painting over it with a pale wash, leaving white text on cream */
+.panel.hero.moohero{border-color:#ffd86b;background:radial-gradient(circle at 50% 125%,#ffd86b 0,#ff9a56 16%,#b0457f 44%,#2b1d4d 88%);box-shadow:0 0 22px rgba(255,216,107,.4),inset 0 1px 0 rgba(255,255,255,.2)}
+.panel.hero.moohero h2,.panel.hero.moohero h3{color:#fff}
+.moohero summary,.moohero .mute,.bigbell small{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.75)}
+/* the Raid board is an ember-red night surface too (white text, dark wells), so it stays dark on the light theme */
+.panel.hero.raidhero{color:#fff;border-color:var(--c-bad);background:radial-gradient(circle at 50% 0,#8a2a2a 0,#4a1418 55%,#240a10 100%);box-shadow:0 0 22px rgba(255,106,90,.4),inset 0 1px 0 rgba(255,255,255,.18)}
+.panel.hero.raidhero h2,.panel.hero.raidhero h3,.panel.hero.raidhero b{color:#fff}
+.panel.hero.raidhero .mute{color:rgba(255,255,255,.82)}
+.panel.hero.raidhero :is(.steps li,.steps span,.lockrow,.lockrow div){color:#fff}
+/* pull cards and HUD: sub-text stays readable on the bright tier gradients and tinted pills */
+.pcard .mute,.pcard h3{text-shadow:0 1px 3px rgba(0,0,0,.65)}
+.hud .hl,.hud small,.pcur small{color:color-mix(in srgb,var(--fg) 86%,transparent)}
+
+@media (prefers-reduced-motion:reduce){.pcur.ready,.mtrack .ms.ready svg.ico,.shine::after,.pop-in,.mq,.cfladder li.now,.cfcash::after,.go.crgo.cash::after,.slot i.roll,.cfbox .wb{animation:none!important}.mq{opacity:.55}.mtrack .mfill i{transition:none}}
+body.fxoff .mq{opacity:.55}

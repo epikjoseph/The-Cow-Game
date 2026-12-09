@@ -73,10 +73,11 @@ function dgPips(){const h=S.dg.hay;return Array.from({length:DG_TUNE.hayMax},(_,
 function dgHayText(){const dg=S.dg,now=dgNow();Dg.hay(dg,now);return dg.hay>=DG_TUNE.hayMax?'full':'next in '+dgClock(Dg.hayIn(dg,now))}
 function dgRecapHTML(){
   const r=S.dg.recap;if(!r)return '';
-  const bits=[`<b>${r.berries}</b> berries`];if(r.tickets)bits.push(`<b>${r.tickets}</b> Epic pull ticket${r.tickets>1?'s':''}`);if(r.bells)bits.push(`<b>${r.bells}</b> Golden Cowbell${r.bells>1?'s':''}`);
+  const bits=[`<b>${r.berries}</b> berries`];if(r.epics)bits.push(`<b>${r.epics.length}</b> Epic pull${r.epics.length>1?'s':''}`);else if(r.tickets)bits.push(`<b>${r.tickets}</b> Epic pull ticket${r.tickets>1?'s':''}`);if(r.bells)bits.push(`<b>${r.bells}</b> Golden Cowbell${r.bells>1?'s':''}`);
   return `<div class="panel dgrecap ${r.newBest?'rec':''}"><div class="row"><h2 class="grow" style="margin:0">${r.newBest?'New depth record! ':''}Run over: depth ${r.depth}${r.daily?' <span class="dgchip boss">Daily</span>':''}</h2>${dbtn('dgrecapx','Close')}</div>
   <p>You cleared <b>${r.depth}</b> floor${r.depth===1?'':'s'}${r.depth>=1?' and earned '+bits.join(', ')+'.':'.'}${r.newBest&&r.prevBest?` Your old record was ${r.prevBest}.`:''}</p>
   ${(r.cows||[]).length?`<p>🐮 <b>New cow${r.cows.length>1?'s':''} from the bosses:</b> ${r.cows.map((id,i)=>BY[id].name+(r.notes&&r.notes[i]?' <small>('+r.notes[i].replace(/\.$/,'').toLowerCase()+')</small>':'')).join(', ')}.</p>`:''}
+  ${(r.epics||[]).length?`<p>${ico('star')} <b>Epic pull${r.epics.length>1?'s':''} opened:</b> ${r.epics.map(e=>BY[e.id].name+' <small>('+e.note.replace(/\.$/,'').toLowerCase()+')</small>').join(', ')}.</p>`:''}
   ${(r.bosses||[]).length?`<p class="mute">Bosses beaten this run: ${r.bosses.map(b=>BOSS_NAME[b]).join(', ')}.</p>`:''}
   ${(r.unlocked||[]).length?`<p>🔓 <b>Relics unlocked:</b> ${r.unlocked.map(id=>RELICS[id].emoji+' '+RELICS[id].name).join(', ')}.</p>`:''}
   <p class="mute">${r.fights} fight${r.fights===1?'':'s'}, ${r.clovers} Clovers earned, ${r.relics.length} relic${r.relics.length===1?'':'s'}: ${r.relics.length?r.relics.map(id=>RELICS[id].emoji+' '+RELICS[id].name).join(', '):'none'}.</p></div>`;
@@ -92,7 +93,7 @@ function dgHomeHTML(){
   <div><small>Hay · <span data-hay>${dgHayText()}</span></small><span class="dgpips" data-pips>${dgPips()}</span></div></div>
   <div class="row" style="margin-top:10px">${dbtn('dgrun','Start a run (1 Hay)','n','go',!!errN||!sq.length)}${dbtn('dgrun','Daily run (free)','d','go',!!errD||!sq.length)}</div>
   <p class="mute">${!sq.length?'Add at least one cow to your squad below to start.':errN?errN+' ':''}${daily}</p>
-  <div class="dgbosses">First-time boss rewards: ${boss}</div></div>`
+  <div class="dgbosses">First-time boss rewards (a new cow and an Epic pull that opens by itself): ${boss}</div></div>`
   +dgSquadHTML('Your squad')
   +`<details class="panel dgprac" data-dgp="c" ${dgPracOpen==='c'?'open':''}><summary><b>Relics (${g.relics.length} of ${RELIC_ORDER.length} unlocked)</b></summary><div class="dgrelgrid">${RELIC_ORDER.map(id=>{const R_=RELICS[id],on=g.relics.includes(id);return `<div class="dgrelc${on?'':' lock'}"><b>${on?R_.emoji+' '+R_.name:'🔒 Locked'}</b><small>${on?R_.text:'Reach depth '+R_.unlock+' to unlock.'}</small></div>`}).join('')}</div></details>`
   +dgPracticeHTML();
@@ -325,9 +326,16 @@ function dgSettle(){
 function dgEndRun(){
   const run=S.dg.run;if(!run)return;
   const rec=Dg.end(S.dg,run,dgToday());
-  S.money+=rec.berries;S.epic+=rec.tickets;S.bells+=rec.bells;
+  S.money+=rec.berries;S.bells+=rec.bells;
   lastPulls=[];for(const id of rec.cows)give(BY[id]);
-  rec.notes=lastPulls.map(p=>p.note+'.');const pulls=lastPulls.slice();lastPulls=[];
+  rec.notes=lastPulls.map(p=>p.note+'.');
+  /* every first-time boss kill pays an Epic pull. It opens by itself now (no ticket waiting in the Pulls tab) and
+     joins the boss cows in one reel. These count towards the 100-pull track like any other pull. */
+  const nb=lastPulls.length;
+  for(let i=0;i<rec.tickets;i++)give(roll(EPIC),rollFx());
+  rec.epics=lastPulls.slice(nb).map(p=>({id:p.c.id,note:p.note,nw:!!p.nw}));
+  S.pulls+=rec.epics.length;
+  const pulls=lastPulls.slice();lastPulls=[];
   if(pulls.length||rec.newBest)dgSnd('victory',{solo:1,vol:.7});else if(rec.berries)dgSnd('coins');
   if(pulls.length)setTimeout(()=>{try{playReel('epic',pulls)}catch(e){}},500);
   dgRetire=false;save();
