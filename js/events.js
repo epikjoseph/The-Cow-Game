@@ -1,3 +1,4 @@
+try{if(localStorage.getItem('cowFxOff')==='1')document.body.classList.add('fxoff')}catch(e){}
 let lastScoop=0;
 document.addEventListener('keydown',e=>{if(e.repeat&&(e.key==='Enter'||e.key===' '))e.preventDefault()});
 document.addEventListener('click',e=>{
@@ -34,6 +35,7 @@ document.addEventListener('click',e=>{
  if(a==='mus'){musOn=!musOn;musSave();if(musOn)musPlay();else if(mus)mus.pause()}
  if(a==='theme'){setTheme(x);return}
  if(a==='amb'){ambOn=!ambOn;try{localStorage.setItem('cowAmb',ambOn?'1':'0')}catch(e){}ambSync()}
+ if(a==='fx'){const on=document.body.classList.toggle('fxoff');try{localStorage.setItem('cowFxOff',on?'1':'0')}catch(e){}}
  if(a==='snd'){sndOn=!sndOn;try{localStorage.setItem('cowSnd',sndOn?'1':'0')}catch(e){}}
  if(a==='moo2'){if(bellsNow()>=1){blackHole(()=>{mooving();confirmWhat='';achCheck();save();render()});return}mooving();confirmWhat=''}
  if(a==='export'){save();$('#out').value=btoa(JSON.stringify(S));return}

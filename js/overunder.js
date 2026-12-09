@@ -57,7 +57,7 @@ function ouDraw(){
  const side=(k,cls,em)=>`<button class="oub ${cls}" data-ou="roll" data-v="${k}"><em>${em}</em><b>${OU[k].l}</b><span>${OU[k].m}x</span><small>${cfPct(OU[k].w/36)} chance</small><u class="pay" data-k="${k}"></u></button>`;
  const tot=ouDone?`<span>Total</span><b>${ouTotal}</b><i>${ouTotal<7?'UNDER':ouTotal>7?'OVER':'LUCKY 7'}</i>`:`<span>Total</span><b>?</b>`;
  m.innerHTML=`<div class="cfbox oubox ${ouLast==='L'?'bad':''}"><div class="cflights"><span></span><span></span><span></span><span></span><span></span></div>
- <header><h2>Over/Under 7</h2><button class="x" data-ou="close" aria-label="Close"${ouBusy?' disabled':''}>✕</button></header><div class="cfbal">Poo <b id="oubal">${cfF(S.poo)}</b></div>
+ <header><h2>Over/Under 7</h2><button class="x" data-ou="close" aria-label="Close"${ouBusy?' disabled':''}>✕</button></header><div class="cfbal"><span>Poo</span>${slotHTML(cfF(S.poo),'oubal')}</div>
  <div class="cfbody"><div class="oustage" id="oustage">${ouDie(0)}${ouDie(1)}</div>
  <div class="outot${ouDone&&ouTotal===7?' seven':''}" id="outot">${tot}</div>
  <p class="cfmsg ${msg.c}" id="oumsg">${msg.t}</p>
@@ -101,7 +101,7 @@ function ouRoll(side){
   ouPile=win?(res==='S'?40:20):0;
   ouDraw();
   const bx=ouEl().querySelector('.cfbox');
-  if(win){bx&&bx.classList.add('flash');try{sfx('coins');if(res==='S')sfx('victory');else sfx('shine')}catch(e){}ouJingle(res==='S')}
+  if(win){bx&&bx.classList.add('flash');try{sfx('coins');if(res==='S')sfx('victory');else sfx('shine')}catch(e){}ouJingle(res==='S');winBurst(bx,$('#outot'),res==='S'?64:34)}
   else{bx&&bx.classList.add('shake');ouWah()}
   top_();
  },1700);
@@ -118,4 +118,4 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{if(e.target.id==='oun'){e.target.value=e.target.value.replace(/\D/g,'').slice(0,3);ouBet.n=+e.target.value||0;ouInfo()}});
 document.addEventListener('change',e=>{if(e.target.id==='ouu'){ouBet.i=+e.target.value;ouInfo()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ouEl()&&!ouEl().hidden)ouClose()});
-setInterval(()=>{const m=ouEl();if(!m||m.hidden||ouBusy)return;const b=$('#oubal');if(b)b.textContent=cfF(S.poo);ouInfo()},500);
+setInterval(()=>{const m=ouEl();if(!m||m.hidden||ouBusy)return;const b=$('#oubal');slotSet(b,cfF(S.poo));ouInfo()},500);

@@ -7,6 +7,7 @@
 
 const ICONS={
  /* currencies keep their fixed colours */
+ chest:['0 0 24 24','<path d="M3 11a9 6 0 0 1 18 0z" fill="#d98a2b" stroke="#3a2208" stroke-width="1.6" stroke-linejoin="round"/><rect x="3" y="11" width="18" height="9" rx="1.5" fill="#b8741a" stroke="#3a2208" stroke-width="1.6"/><path d="M8 5.6V20M16 5.6V20" stroke="#3a2208" stroke-width="1.2" opacity=".5"/><rect x="10" y="9.5" width="4" height="5" rx="1" fill="#ffd24a" stroke="#3a2208" stroke-width="1.3"/>'],
  poo:['0 0 16 16','<path d="M3 14q-3-1-1-4 0-3 3-3 0-3 3-3-1-2 1-3 4 2 3 6 3 0 2 3 3 3 0 4z" fill="#b87a3a" stroke="#4d2f12" stroke-width=".9" stroke-linejoin="round"/><path d="M5 9.5q2-1 4 0M6 12q2-1 4 0" fill="none" stroke="#e6b27a" stroke-width=".9" stroke-linecap="round"/>'],
  berry:['0 0 24 24','<g stroke="#6b0f2c" stroke-width="1.5"><circle cx="9" cy="14" r="5" fill="#ff5f8f"/><circle cx="15" cy="14" r="5" fill="#ff7aa6"/><circle cx="12" cy="18.5" r="5" fill="#ff5f8f"/></g><path d="M12 11c0-3 1.5-5 4-6-.5 3-1.8 5-4 6z" fill="#5fd36a" stroke="#1f6b2a" stroke-width="1.3"/>'],
  bell:['0 0 24 24','<path d="M12 3c-3.5 0-6 3-6 7v5l-2 3h16l-2-3v-5c0-4-2.5-7-6-7z" fill="#ffc933" stroke="#8a5200" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="20.5" r="2" fill="#8a5200"/><path d="M9 8c.8-1.4 2-2 3-2" stroke="#fff6b8" stroke-width="1.6" fill="none" stroke-linecap="round"/>'],
@@ -59,3 +60,32 @@ function cowStats(id,c,inB){
 function rangeFill(r){const lo=+r.min||0,hi=+r.max||100;r.style.setProperty('--p',((r.value-lo)/((hi-lo)||1)*100)+'%')}
 function rangeInit(root=document){root.querySelectorAll('input[type=range]').forEach(r=>{if(!r.closest('#radio'))rangeFill(r)})}
 document.addEventListener('input',e=>{const r=e.target;if(r.matches&&r.matches('input[type=range]')&&!r.closest('#radio'))rangeFill(r)});
+
+/* ---- slot-style counter: each digit sits in its own cell and rolls in when it changes (casino balance) ---- */
+const slotCells=str=>[...str].map(ch=>`<i${/\d/.test(ch)?'':' class="sep"'}>${ch}</i>`).join('');
+const slotLast={};
+/* a popup redraw starts at the last value this counter showed, then rolls to the new one */
+function slotHTML(str,id){
+ const prev=slotLast[id];slotLast[id]=str;let shown=str;
+ if(prev!==undefined&&prev!==str){shown=prev;requestAnimationFrame(()=>requestAnimationFrame(()=>slotSet(document.getElementById(id),str)))}
+ return `<b class="slot" id="${id}" role="img" aria-label="${str}" data-v="${shown}">${slotCells(shown)}</b>`;
+}
+function slotSet(el,str){
+ if(!el||el.dataset.v===str)return;
+ el.dataset.v=str;el.setAttribute('aria-label',str);if(el.id)slotLast[el.id]=str;
+ const cs=[...str],roll=c=>{c.classList.remove('roll');void c.offsetWidth;c.classList.add('roll')};
+ if(cs.length!==el.children.length){el.innerHTML=slotCells(str);[...el.children].forEach(roll);return}
+ cs.forEach((ch,i)=>{const c=el.children[i];if(c.textContent!==ch){c.textContent=ch;roll(c)}});
+}
+/* ---- win burst: confetti that flies out of an anchor inside a popup (reuses the reel's colours) ---- */
+function winBurst(host,anchor,n=28,pal){
+ if(!host||document.body.classList.contains('fxoff')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const hr=host.getBoundingClientRect(),ar=(anchor||host).getBoundingClientRect();
+ const x=ar.left-hr.left+ar.width/2+host.scrollLeft,y=ar.top-hr.top+ar.height/2+host.scrollTop;
+ pal=pal||['#ffe680','#ffc933','#fff','#ff5fa2','#4ac0ff','#7be08a'];
+ for(let i=0;i<n;i++){
+  const e=document.createElement('i'),a=Math.random()*6.283,d=70+Math.random()*(110+n*2);
+  e.className='wb';e.style.cssText=`left:${x}px;top:${y}px;background:${pal[i%pal.length]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-30}px;--rot:${Math.round(Math.random()*540-270)}deg;animation-delay:${(Math.random()*.12).toFixed(2)}s`;
+  e.addEventListener('animationend',()=>e.remove());host.appendChild(e);
+ }
+}
