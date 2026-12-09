@@ -4,7 +4,7 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInAnonymously,GoogleAuthProvider,linkWithPopup,signInWithPopup,signInWithCredential,signOut}
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,doc,getDoc,runTransaction,serverTimestamp,collection,query,where,getDocs}
+import {getFirestore,doc,getDoc,runTransaction,serverTimestamp,collection,query,where,getDocs,setDoc,orderBy,limit}
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 const firebaseConfig={
@@ -44,10 +44,10 @@ function redraw(){if(typeof tab!=='undefined'&&tab==='Settings'&&typeof render==
 function sig(){
   const c=Object.keys(S.cows).sort().map(id=>{const o=S.cows[id];return id+':'+o.lv+'.'+o.star+'.'+(o.fx||[]).join('')}).join(',');
   const d=S.dg||{};
-  return [S.money,S.tier,S.cloud,S.bells,S.epic,S.pulls,S.free,S.days,S.resets,S.fights,S.guard,S.taken.length,S.barn.join(','),c,d.best,d.runs,(d.relics||[]).length,Object.keys(d.bossKills||{}).length,Object.keys(S.ach||{}).length].join('|');
+  return [S.money,S.tier,S.cloud,S.bells,S.epic,S.pulls,S.free,S.days,S.resets,S.fights,S.guard,S.taken.length,(S.ranked&&S.ranked.pr)||0,S.barn.join(','),c,d.best,d.runs,(d.relics||[]).length,Object.keys(d.bossKills||{}).length,Object.keys(S.ach||{}).length].join('|');
 }
 function summary(s){
-  return{days:s.days||0,cows:Object.keys(s.cows||{}).length,tier:s.tier||0,bells:s.bells||0,poo:num(s.poo),money:num(s.money),dgBest:(s.dg&&s.dg.best)||0,played:s.last||Date.now()};
+  return{days:s.days||0,cows:Object.keys(s.cows||{}).length,tier:s.tier||0,bells:s.bells||0,poo:num(s.poo),money:num(s.money),dgBest:(s.dg&&s.dg.best)||0,rk:(s.ranked&&s.ranked.pr)||0,played:s.last||Date.now()};
 }
 const isFresh=()=>S.pulls===0&&!Object.keys(S.cows).length;
 
@@ -116,7 +116,7 @@ async function reconcile(){
 function showConflict(c){
   paused=true;N.conflict=c;setStatus('conflict','Two different saves found');
   const old=document.getElementById('cloudDlg');if(old)old.remove();
-  const row=(s,label,when)=>`<div style="flex:1 1 200px;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--card)"><b>${label}</b><div style="color:var(--mute);font-size:12px;margin:2px 0 6px">${when}</div><div>Day ${s.days} · ${s.cows} cows · barn ${s.tier}</div><div>${s.poo} poo · ${s.money} berries</div><div>${s.bells} cowbells · dungeon best ${s.dgBest}</div></div>`;
+  const row=(s,label,when)=>`<div style="flex:1 1 200px;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--card)"><b>${label}</b><div style="color:var(--mute);font-size:12px;margin:2px 0 6px">${when}</div><div>Day ${s.days} · ${s.cows} cows · barn ${s.tier}</div><div>${s.poo} poo · ${s.money} berries</div><div>${s.bells} cowbells · dungeon best ${s.dgBest}${s.rk?' · '+s.rk+' PR':''}</div></div>`;
   const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
   const cs=c.summary||{days:'?',cows:'?',tier:'?',bells:'?',poo:'?',money:'?',dgBest:'?',played:Date.now()},ls=summary(S);
   const d=document.createElement('div');d.id='cloudDlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
@@ -302,3 +302,41 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)fetchGifts
 setInterval(()=>{if(!document.hidden)fetchGifts(false)},30*6e4);
 
 window.Net=N;
+
+/* ================= Ranked Raids: leaderboard and ghost teams =================
+   ranked/{uid} : {name, pr, best, w, l, season, team:[{id,lv,star,fx}], updatedAt}. Anyone signed in can read; you write only your own.
+   The UI (rankedui.js) calls window.rkNet. Everything read from here is untrusted and cleaned by rankedGhostClean(). */
+let rkTimer=0,rkLast=0,rkCache={};
+window.rkNet={
+  on:()=>!!N.user&&!paused,
+  uid:()=>N.user?N.user.uid:'',
+  /* publish my row soon (debounced), at most about once every 20 s */
+  publish(){
+    if(!N.user||paused||!S.ranked)return;
+    clearTimeout(rkTimer);
+    rkTimer=setTimeout(async()=>{
+      try{
+        const r=S.ranked,name=rkClean(r.name)||'Farmer',team=rankedMyTeam();
+        if(!team.length)return;
+        await setDoc(doc(db,'ranked',N.user.uid),{name,pr:r.pr|0,best:r.best|0,w:r.w|0,l:r.l|0,season:r.season|0,team,updatedAt:serverTimestamp()});
+        rkLast=Date.now();rkCache={};
+      }catch(e){console.warn('ranked publish failed',e)}
+    },Math.max(4000,20000-(Date.now()-rkLast)));
+  },
+  /* top players this season */
+  async board(){
+    const k='b'+S.ranked.season,c=rkCache[k];
+    if(c&&Date.now()-c.t<6e4)return c.v;
+    const q=query(collection(db,'ranked'),where('season','==',S.ranked.season),orderBy('pr','desc'),limit(25));
+    const out=[];(await getDocs(q)).forEach(d=>{const x=d.data(),g=rankedGhostClean(x,d.id);if(g)out.push({...g,w:x.w|0,l:x.l|0})});
+    rkCache[k]={t:Date.now(),v:out};return out;
+  },
+  /* real teams with PR close to mine (not me), strongest first. Cached for 2 minutes. */
+  async ghosts(pr){
+    const season=S.ranked.season,lo=Math.max(0,pr-150),hi=pr+150,k='g'+season+':'+(lo/50|0),c=rkCache[k];
+    if(c&&Date.now()-c.t<12e4)return c.v;
+    const q=query(collection(db,'ranked'),where('season','==',season),where('pr','>=',lo),where('pr','<=',hi),orderBy('pr','desc'),limit(20));
+    const out=[];(await getDocs(q)).forEach(d=>{if(d.id===N.user.uid)return;const g=rankedGhostClean(d.data(),d.id);if(g)out.push(g)});
+    rkCache[k]={t:Date.now(),v:out};return out;
+  }
+};

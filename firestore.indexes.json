@@ -1,1 +1,1 @@
-{"indexes":[],"fieldOverrides":[]}
+{"indexes":[{"collectionGroup":"ranked","queryScope":"COLLECTION","fields":[{"fieldPath":"season","order":"ASCENDING"},{"fieldPath":"pr","order":"DESCENDING"}]}],"fieldOverrides":[]}

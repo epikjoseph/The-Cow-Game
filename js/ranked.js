@@ -82,10 +82,63 @@ function rankedSettle(mode,win,pr,downed,rng){
 }
 
 /* ---- browser side: applies a match to the save ---- */
+/* ---- seasons: one week each (Monday to Monday, UTC) ---- */
+const RK_WEEK=7*864e5,RK_OFF=3*864e5; /* 1 Jan 1970 was a Thursday, so shift by 3 days to start weeks on Monday */
+const rankedSeason=(t)=>Math.floor(((t||Date.now())+RK_OFF)/RK_WEEK);
+const rankedSeasonEnd=(t)=>(rankedSeason(t)+1)*RK_WEEK-RK_OFF;
+const RK_REWARD={b:[200,1000,3000,8000,20000,50000],epic:[0,1,2,3,5,8],bells:[0,0,0,1,2,5]}; /* by the best rank reached in the season */
+const RK_KEEP=.8; /* at season end PR is multiplied by this, so everyone starts the new season a little lower */
 function rkState(){
- S.ranked=Object.assign({pr:0,best:0,w:0,l:0,streak:0,seed:0,last:null},S.ranked);
- if(!S.ranked.seed)S.ranked.seed=(Math.random()*4294967296)>>>0||1;
- return S.ranked;
+ const r=S.ranked=Object.assign({pr:0,best:0,w:0,l:0,streak:0,bs:0,seed:0,last:null,name:'',season:0,sbest:0,sg:0,rewards:[]},S.ranked);
+ if(!r.seed)r.seed=(Math.random()*4294967296)>>>0||1;
+ if(!Array.isArray(r.rewards))r.rewards=[];
+ rkSeasonCheck(r);
+ return r;
+}
+/* called whenever ranked state is read. Closes finished seasons, queues the reward, softly resets PR. Returns true if a season ended. */
+function rkSeasonCheck(r){
+ const cur=rankedSeason();
+ if(!r.season){r.season=cur;r.sbest=r.pr;return false}
+ if(cur<=r.season)return false;
+ if(r.sg>0){
+  const k=rankedInfo(r.sbest).rank;
+  r.rewards.push({season:r.season,rank:k,b:RK_REWARD.b[k],epic:RK_REWARD.epic[k],bells:RK_REWARD.bells[k]});
+  if(r.rewards.length>12)r.rewards.shift();
+  r.rkEnded=k; /* the UI shows a toast once, then clears this */
+ }
+ r.pr=Math.floor(r.pr*RK_KEEP);r.season=cur;r.sbest=r.pr;r.sg=0;r.last=null;
+ return true;
+}
+function rankedClaim(){
+ const r=rkState();let b=0,e=0,bl=0;
+ r.rewards.forEach(x=>{b+=x.b;e+=x.epic;bl+=x.bells});
+ S.money+=b;S.epic+=e;S.bells+=bl;r.rewards=[];
+ return {b,e,bl};
+}
+/* ---- ghost teams: a real player's saved team, used as an opponent. Data from the cloud is untrusted, so it is cleaned here. ---- */
+const rkClean=t=>String(t||'').replace(/[^\p{L}\p{N} _.\-]/gu,'').replace(/\s+/g,' ').trim().slice(0,16);
+function rankedGhostClean(d,uid){
+ if(!d||typeof d!=='object'||!Array.isArray(d.team))return null;
+ const team=[];
+ for(const c of d.team.slice(0,5)){
+  if(!c||!BY[c.id]||BY[c.id].ex)continue;
+  const lv=Math.max(1,Math.min(1e5,Math.floor(+c.lv)||1)),star=Math.max(0,Math.min(10,Math.floor(+c.star)||0));
+  const fx=(Array.isArray(c.fx)?c.fx:[]).filter(k=>FX[k]).slice(0,3);
+  team.push({id:c.id,lv,star,fx});
+ }
+ if(!team.length)return null;
+ return {uid:String(uid||''),name:rkClean(d.name)||'Farmer',pr:Math.max(0,Math.floor(+d.pr)||0),team};
+}
+const rkPow=c=>{const s=combatStats(c.id,c.lv,c.star);return s.hp*s.atk};
+/* the n strongest cows of a ghost team, or null if the ghost has fewer */
+function rankedGhostTeam(g,n){
+ if(!g||g.team.length<n)return null;
+ return g.team.slice().sort((a,b)=>rkPow(b)-rkPow(a)).slice(0,n).map(c=>({id:c.id,lv:c.lv,star:c.star,fx:c.fx.slice()}));
+}
+/* what to publish for others to fight: my 5 strongest barn cows */
+function rankedMyTeam(){
+ return S.barn.filter(id=>S.cows[id]).map(id=>({id,lv:S.cows[id].lv,star:S.cows[id].star,fx:(S.cows[id].fx||[]).slice()}))
+  .sort((a,b)=>rkPow(b)-rkPow(a)).slice(0,5);
 }
 let rkOppKey='',rkOppVal=null;
 function rankedOpp(n){
@@ -101,16 +154,17 @@ function rankedCheck(mode,ids){
  for(const id of ids)if(!S.cows[id]||!S.barn.includes(id)||S.cows[id].st<1)return 'Every cow must be in the barn and have stamina.';
  return '';
 }
-function rankedPlay(mode,ids){
+/* ghost (optional) = {name,enemies} from rankedGhostTeam: fight a real player's team instead of a generated one */
+function rankedPlay(mode,ids,ghost){
  if(rankedCheck(mode,ids))return null;
- const rk=rkState(),before=rankedInfo(rk.pr),opp=rankedOpp(ids.length),squad=rankedSquad(ids);
+ const rk=rkState(),before=rankedInfo(rk.pr),opp=ghost||rankedOpp(ids.length),squad=rankedSquad(ids);
  const seed=(Math.random()*4294967296)>>>0,f=rankedFight(squad,opp.enemies,seed);
  const dn=[];f.downed.forEach((d,i)=>{if(d)dn.push(i)});
  const rng=mulberry32(seed^0x9e3779b9),s=rankedSettle(mode,f.win,rk.pr,dn,rng);
  const res={mode,win:f.win,timeout:f.timeout,t:f.t,seed,from:rk.pr,pr:0,dpr:s.dpr,berries:s.berries,epic:s.epic,
-  gained:[],taken:[],hurt:[],downed:dn.map(i=>ids[i]),enemy:opp.enemies.map(e=>e.id),odds:null};
- rk.pr=rankedApply(rk.pr,s.dpr);res.pr=rk.pr;rk.best=Math.max(rk.best,rk.pr);
- if(f.win){rk.w++;rk.streak++;S.money+=s.berries;S.epic+=s.epic;
+  gained:[],taken:[],hurt:[],downed:dn.map(i=>ids[i]),enemy:opp.enemies.map(e=>e.id),odds:null,foe:ghost?ghost.name:''};
+ rk.pr=rankedApply(rk.pr,s.dpr);res.pr=rk.pr;rk.best=Math.max(rk.best,rk.pr);rk.sbest=Math.max(rk.sbest,rk.pr);rk.sg++;
+ if(f.win){rk.w++;rk.streak++;rk.bs=Math.max(rk.bs,rk.streak);S.money+=s.berries;S.epic+=s.epic;
   const pool=[...new Set(opp.enemies.map(e=>e.id))];
   for(let i=0;i<s.cows&&pool.length;i++){const id=pool.splice(Math.floor(rng()*pool.length),1)[0];lastPulls=[];give(BY[id]);res.gained.push({id,note:lastPulls[0]?lastPulls[0].note:''});lastPulls=[]}
  }else{rk.l++;rk.streak=0;

@@ -42,3 +42,11 @@ The service account key must NEVER go in the game folder or on GitHub.
 - Gifts for everyone are remembered in each player's save, so each player gets them once.
   Use expiresAt or delete old ones so brand-new players don't receive them.
 - Publish the updated firestore.rules (it adds `mail` and `gifts`).
+
+## Ranked seasons
+
+Seasons last one week (Monday to Monday, UTC). The game pays its own tier rewards (the player taps Claim on the Leaderboard tab).
+For extra prizes to the top players, open Firestore -> `ranked`, sort by `pr` for the season, then give prizes with give.mjs, e.g.
+  node give.mjs <uid> cow paradox "Season 3 champion" --fx=midas
+
+Deploy the new rules and index once:  firebase deploy --only firestore

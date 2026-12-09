@@ -13,3 +13,16 @@
 .rkfoe small{opacity:.75;font-weight:600}
 .rkres ul{margin:6px 0 0;padding-left:18px}
 .rkres{align-items:flex-start}
+.rktabs{display:flex;margin:12px 0}
+.rktabs button{flex:1;padding:2px 8px}
+.rksrc{margin:10px 0 0}
+.rkrew{border-color:#ffc933;margin-top:10px}
+.rkh3{margin:14px 0 4px}
+.rkrewl{margin:6px 0 0;padding-left:18px}
+.rkboard{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.rkboard li{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:var(--well);border:2px solid var(--bedge)}
+.rkboard li.me{border-color:#ffc933}
+.rkboard .rkb{width:36px;height:36px;border-width:2px;box-shadow:none}
+.rkboard .rkb b{font-size:14px}
+.rkboard .pos{width:22px;text-align:center;font-weight:700;opacity:.7}
+#rkname{flex:0 1 180px;min-width:0;min-height:36px;padding:2px 10px;border-radius:10px;border:2px solid var(--bedge);background:var(--well);color:var(--fg);font:inherit}

@@ -13,6 +13,9 @@ const FAM=[
  {k:'gmo',name:'GMO Expert',icon:'star',steps:[5,10],desc:n=>`Raise a cow to ${n} stars.`,val:()=>Math.max(0,...Object.values(S.cows).map(c=>c.star||0))},
  {k:'coin',name:'Coins',bracket:1,icon:'coin',steps:[3,5,10],desc:n=>`Reach a streak of ${n} in Coin Flip Streak, betting at least half your poo.`,val:()=>S.cfBest||0},
  {k:'dice',name:'Dice',bracket:1,icon:'dice',steps:[3,5,10],desc:n=>`Hit Lucky 7 ${n} times in Over/Under 7, betting at least half your poo each time.`,val:()=>S.sevens||0},
+ {k:'rkr',name:'Ranked: Climber',icon:'star',steps:[1,2,3,4,5],desc:n=>`Reach ${RK_NAMES[n]} rank in Ranked Raids.`,val:()=>rankedInfo((S.ranked&&S.ranked.best)||0).rank},
+ {k:'rkw',name:'Ranked: Winner',bracket:1,icon:'cow',steps:[1,10,50,100],desc:n=>`Win ${n} Ranked Raid${n>1?'s':''}.`,val:()=>(S.ranked&&S.ranked.w)||0},
+ {k:'rks',name:'Ranked: On Fire',icon:'rocket',steps:[3,5,10],desc:n=>`Win ${n} Ranked Raids in a row.`,val:()=>(S.ranked&&S.ranked.bs)||0},
  {k:'rock',name:'Rocket',bracket:1,icon:'rocket',steps:[3,5,10,50],desc:n=>`Cash out at ${n}x or higher in Rocket Crash, betting at least half your poo.`,val:()=>S.crBest||0}
 ];
 let crBig=false;
