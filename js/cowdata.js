@@ -294,6 +294,7 @@ const CDATA={
   celestial:{role:'support', el:'cosmic', ab:'starfall', faction:['celestial'], passive:'celestial'},
   immortal:{role:'tank', el:'light', ab:'eternal-vigil', faction:['dark'], passive:'immortal'},
   elemental:{role:'controller', el:'cycle', ab:'elemental-cycle', faction:['gem'], passive:'elemental'},
+  survivor:{role:'bruiser', el:'shadow', ab:'lifesteal-bite', faction:['dark']},  // ranked reward, never in pulls
   /* New cows (section 11.11). The last three are Dungeon rewards, never in pulls. */
   mud:{role:'tank', el:'earth', ab:'cow-pat', faction:['barnyard']},
   hay:{role:'summoner', el:'nature', ab:'decoy', faction:['barnyard']},

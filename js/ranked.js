@@ -2,6 +2,7 @@
    Needs data.js, cowdata.js and combat.js loaded first (COWS, BY, cdata, combatStats, mulberry32, fight, FIGHT). */
 
 const RK_NAMES=['Bronze','Silver','Gold','Platinum','Diamond','Survivor'];
+/* rank reward cows (ids come from data.js RKIDS): reaching a rank gives that cow and every cow below it, once */
 const RK_MULT=[1,2,3,5,8,12];
 /* PR needed to reach each of the 18 tiers (rank x 3 divisions) */
 const RK_PR=[0,100,200,300,450,600,750,950,1150,1350,1600,1850,2100,2400,2700,3000,3350,3700];
@@ -82,24 +83,37 @@ function rankedSettle(mode,win,pr,downed,rng){
 }
 
 /* ---- browser side: applies a match to the save ---- */
-/* ---- seasons: one week each (Monday to Monday, UTC) ---- */
-const RK_WEEK=7*864e5,RK_OFF=3*864e5; /* 1 Jan 1970 was a Thursday, so shift by 3 days to start weeks on Monday */
-const rankedSeason=(t)=>Math.floor(((t||Date.now())+RK_OFF)/RK_WEEK);
-const rankedSeasonEnd=(t)=>(rankedSeason(t)+1)*RK_WEEK-RK_OFF;
+/* ---- seasons: season 0 starts 9 Dec 2026 (UTC) and every season lasts one calendar month (9th to 9th) ---- */
+const RK_Y0=2026,RK_M0=11,RK_D0=9,RK_LEGACY=1000; /* saves from the old weekly seasons have numbers above this */
+function rankedSeason(t){const d=new Date(t||Date.now());return Math.max(0,(d.getUTCFullYear()-RK_Y0)*12+d.getUTCMonth()-RK_M0-(d.getUTCDate()<RK_D0?1:0))}
+const rankedSeasonEnd=t=>Date.UTC(RK_Y0,RK_M0+rankedSeason(t)+1,RK_D0);
 const RK_REWARD={b:[200,1000,3000,8000,20000,50000],epic:[0,1,2,3,5,8],bells:[0,0,0,1,2,5]}; /* by the best rank reached in the season */
 const RK_KEEP=.8; /* at season end PR is multiplied by this, so everyone starts the new season a little lower */
 function rkState(){
- const r=S.ranked=Object.assign({pr:0,best:0,w:0,l:0,streak:0,bs:0,seed:0,last:null,name:'',season:0,sbest:0,sg:0,rewards:[]},S.ranked);
+ /* fill in place: other code keeps hold of this object, so it must stay the same one */
+ const def={pr:0,best:0,w:0,l:0,streak:0,bs:0,seed:0,last:null,name:'',season:null,sbest:0,sg:0,rewards:[],cg:0};
+ if(!S.ranked||typeof S.ranked!=='object')S.ranked={};
+ const r=S.ranked;for(const k in def)if(r[k]===undefined)r[k]=def[k];
  if(!r.seed)r.seed=(Math.random()*4294967296)>>>0||1;
  if(!Array.isArray(r.rewards))r.rewards=[];
- rkSeasonCheck(r);
+ rkSeasonCheck(r);rkGrantCows(r);
  return r;
+}
+/* reaching a rank gives its cow and the cows of every rank below it, once each */
+function rkGrantCows(r){
+ const top=rankedInfo(r.best).rank,names=[];
+ while(r.cg<=top&&r.cg<RKIDS.length){
+  const id=RKIDS[r.cg];r.cg++;
+  if(BY[id]){lastPulls=[];give(BY[id]);lastPulls=[];names.push(BY[id].name)}
+ }
+ if(names.length)r.cgNew=(r.cgNew||[]).concat(names);
+ return names;
 }
 /* called whenever ranked state is read. Closes finished seasons, queues the reward, softly resets PR. Returns true if a season ended. */
 function rkSeasonCheck(r){
  const cur=rankedSeason();
- if(!r.season){r.season=cur;r.sbest=r.pr;return false}
- if(cur<=r.season)return false;
+ if(r.season==null){r.season=cur;r.sbest=r.pr;return false}
+ if(cur<=r.season&&r.season<RK_LEGACY)return false; /* a legacy weekly season number counts as finished */
  if(r.sg>0){
   const k=rankedInfo(r.sbest).rank;
   r.rewards.push({season:r.season,rank:k,b:RK_REWARD.b[k],epic:RK_REWARD.epic[k],bells:RK_REWARD.bells[k]});
@@ -121,7 +135,7 @@ function rankedGhostClean(d,uid){
  if(!d||typeof d!=='object'||!Array.isArray(d.team))return null;
  const team=[];
  for(const c of d.team.slice(0,5)){
-  if(!c||!BY[c.id]||BY[c.id].ex)continue;
+  if(!c||!BY[c.id]||(BY[c.id].ex&&!BY[c.id].rk))continue;
   const lv=Math.max(1,Math.min(1e5,Math.floor(+c.lv)||1)),star=Math.max(0,Math.min(10,Math.floor(+c.star)||0));
   const fx=(Array.isArray(c.fx)?c.fx:[]).filter(k=>FX[k]).slice(0,3);
   team.push({id:c.id,lv,star,fx});
@@ -163,7 +177,7 @@ function rankedPlay(mode,ids,ghost){
  const rng=mulberry32(seed^0x9e3779b9),s=rankedSettle(mode,f.win,rk.pr,dn,rng);
  const res={mode,win:f.win,timeout:f.timeout,t:f.t,seed,from:rk.pr,pr:0,dpr:s.dpr,berries:s.berries,epic:s.epic,
   gained:[],taken:[],hurt:[],downed:dn.map(i=>ids[i]),enemy:opp.enemies.map(e=>e.id),odds:null,foe:ghost?ghost.name:''};
- rk.pr=rankedApply(rk.pr,s.dpr);res.pr=rk.pr;rk.best=Math.max(rk.best,rk.pr);rk.sbest=Math.max(rk.sbest,rk.pr);rk.sg++;
+ rk.pr=rankedApply(rk.pr,s.dpr);res.pr=rk.pr;rk.best=Math.max(rk.best,rk.pr);rk.sbest=Math.max(rk.sbest,rk.pr);rk.sg++;rkGrantCows(rk);
  if(f.win){rk.w++;rk.streak++;rk.bs=Math.max(rk.bs,rk.streak);S.money+=s.berries;S.epic+=s.epic;
   const pool=[...new Set(opp.enemies.map(e=>e.id))];
   for(let i=0;i<s.cows&&pool.length;i++){const id=pool.splice(Math.floor(rng()*pool.length),1)[0];lastPulls=[];give(BY[id]);res.gained.push({id,note:lastPulls[0]?lastPulls[0].note:''});lastPulls=[]}

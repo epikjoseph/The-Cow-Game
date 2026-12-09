@@ -169,14 +169,16 @@ addEventListener('online',()=>{if(N.user&&!paused)upload(true)});
 const tickSafe=()=>{try{save()}catch(e){}};
 
 /* ---- Settings panel (ui.js calls window.cloudHTML) ---- */
+let nowAt=0;const NOW_CD=15e3,nowLeft=()=>Math.max(0,Math.ceil((nowAt+NOW_CD-Date.now())/1e3));
+const nowBtn=()=>{const l=nowLeft();return `<button data-cloud="now"${l?' disabled':''}>Back up now${l?' ('+l+'s)':''}</button>`};
 window.cloudHTML=function(){
   const u=N.user,linked=u&&!u.isAnonymous;
   const dot={synced:'#3fe08a',pending:'#f2b134',connecting:'#f2b134',offline:'#9db3c7',conflict:'#ff6a5a',error:'#ff6a5a',off:'#9db3c7'}[N.status]||'#9db3c7';
   const when=N.lastSync?' · '+new Date(N.lastSync).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
   let body;
   if(N.status==='off')body=`<p class="mute">Cloud saving is off on this device.</p><div class="row"><button data-cloud="google" class="go">Sign in with Google</button><button data-cloud="anon">Back up without an account</button></div>`;
-  else if(linked)body=`<p class="mute">Signed in as <b>${(u.email||'Google account').replace(/[<>&]/g,'')}</b>. Sign in with the same Google account on another device to load this farm there.</p><div class="row"><button data-cloud="now">Back up now</button><button data-cloud="out" class="ghost">Sign out</button></div>`;
-  else body=`<p class="mute">Your farm is backed up to an anonymous cloud account. If you clear your browser data you lose access to it. <b>Link a Google account</b> so you can get it back and play on other devices.</p><div class="row"><button data-cloud="google" class="go">Link Google account</button><button data-cloud="now">Back up now</button></div>`;
+  else if(linked)body=`<p class="mute">Signed in as <b>${(u.email||'Google account').replace(/[<>&]/g,'')}</b>. Sign in with the same Google account on another device to load this farm there.</p><div class="row">${nowBtn()}<button data-cloud="out" class="ghost">Sign out</button></div>`;
+  else body=`<p class="mute">Your farm is backed up to an anonymous cloud account. If you clear your browser data you lose access to it. <b>Link a Google account</b> so you can get it back and play on other devices.</p><div class="row"><button data-cloud="google" class="go">Link Google account</button>${nowBtn()}</div>`;
   return `<div class="panel sset"><div class="shd"><span class="sic">${ico('save')}</span><h3>Cloud save</h3></div><p style="margin:0 0 8px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${dot};margin-right:6px"></span>${N.msg}${when}</p>${body}</div>`;
 };
 
@@ -186,7 +188,7 @@ document.addEventListener('click',async e=>{
   if(a==='google')await google();
   if(a==='anon'){lsDel(OFF_KEY);await anon()}
   if(a==='out')await out();
-  if(a==='now'){const ok=await upload(true);toast(ok?'Backed up to the cloud':'Could not back up right now')}
+  if(a==='now'){if(nowLeft()){toast('Wait '+nowLeft()+'s before backing up again');return}nowAt=Date.now();const cd=setInterval(()=>{redraw();if(!nowLeft())clearInterval(cd)},1000);const ok=await upload(true);toast(ok?'Backed up to the cloud':'Could not back up right now')}
   if(a==='usecloud'&&N.conflict){try{adopt(N.conflict.data,N.conflict.rev);closeConflict();setStatus('synced','Loaded your cloud save');toast('Loaded your cloud save')}catch(err){closeConflict();setStatus('error','Cloud save could not be read')}}
   if(a==='usedevice'&&N.conflict){meta={uid:N.user.uid,rev:N.conflict.rev,dev};saveMeta();closeConflict();await upload(true);toast('Your cloud save now matches this device')}
   redraw();

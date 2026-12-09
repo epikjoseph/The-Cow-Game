@@ -60,6 +60,13 @@ function mythArt(id){
   front=orbit(fire,0)+orbit(water,1)+orbit(earth,2)+orbit(air,3)+L('M-14 46q22 14 48 8M44 62q28 2 38-18','#7fe3f5',2,'wind')+L('M-8 8l-8 8h7l-8 11','#fff36b',2,'zap')+sparks(['#ff8a1f','#37d6ff','#6fe05a','#e6fbff'],8,'rise');
  }
 
+ if(id==='survivor'){
+  m={hide:'#0b0b10',line:'#000',muzzle:'#3a1118',horn:'#e01a33',eye:'#ff2e3d',hoof:'#8f0f20',tuft:'#e01a33',leg:'#16161d',horns:'M54 13l-10-5 1-12 6 8 6 0 0 7zM72 14l10-5-1-12-6 8-6 0 0 7z'};
+  back=`<ellipse class="pulse" cx="36" cy="64" rx="40" ry="7" fill="#d3122b" opacity=".5"/><g class="spin slow" opacity=".85">${L('M36-18a48 48 0 1 1-1 0','#e01a33',2,'','stroke-dasharray="14 10"')}</g><g class="spin rev slow" opacity=".6">${L('M36-9a39 39 0 1 1-1 0','#f2e9d8',1,'','stroke-dasharray="2 12"')}</g>${P('M40 24L12 20L0 58l10-4 6 9 8-9 8 9 6-10z','#12060a','','stroke="#e01a33" stroke-width="1.5"')}`;
+  marks=L('M18 26l14 20M25 24l14 20M32 23l12 20','#e01a33',2.2,'pulse')+L('M12 30L58 46','#8f0f20',4)+[[20,33],[36,39],[50,44]].map(([x,y])=>C(x,y,1.6,'#f2e9d8')).join('')+P('M36 52c-8-6-9-12-4-14 2 0 4 1 4 3 0-2 2-3 4-3 5 2 4 8-4 14z','#ff2e3d','core');
+  head=`${P('M50 15q13-8 26 0l-2 6q-11-5-22 0z','#e01a33','','stroke="#000" stroke-width="1.5"')}${P('M76 17l9 3-3 3 6 4-10-1z','#b3001b','drift')}<g class="halo">${L('M52-4l4-8 4 6 4-9 4 9 4-6 4 8','#e01a33',2.4)}</g>`;
+  front=sparks(['#ff2e3d','#e01a33','#f2e9d8'],10,'rise')+star(84,52,4,'#ff2e3d','tw d2')+star(-10,48,3,'#f2e9d8','tw d3');
+ }
  if(id==='time'){
   m={hide:'#e9dcc0',line:'#3a2a14',muzzle:'#c9a55f',horn:'#c9a55f',eye:'#3a2a14',hoof:'#2f8a45',tuft:'#5fe08a'};
   back=`<g class="spin slow" opacity=".8">${L('M36-18a48 48 0 1 1-1 0','#6fe08f',2.4,'','stroke-dasharray="1.5 10"')}</g><g class="spin rev slow" opacity=".7">${L('M36-8a38 38 0 1 1-1 0','#2f9a55',3,'','stroke-dasharray="1 18.9"')}</g><g class="spin">${L('M36 30V-14','#7dffa8',3)}</g><g class="spin slow">${L('M36 30V4','#8a6a2b',4)}</g>`;

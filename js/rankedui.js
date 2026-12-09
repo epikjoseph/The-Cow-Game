@@ -58,9 +58,9 @@ function rkAct(a,x){
   if(o.loading)return true;
   const r=rankedPlay(rkMode,rkSel.slice(),o.ghost||null);rkSel=[];
   if(r){
-   const after=rankedInfo(rk.pr);
+   const after=rankedInfo(rk.pr),nc=(rk.cgNew||[]).splice(0);
    sfx(r.win?'victory':'dgCowFaint');
-   if(r.rankChange>0){setTimeout(()=>sfx('shine'),700);toast('Rank up! You are now '+after.label+'.')}
+   if(r.rankChange>0){setTimeout(()=>sfx('shine'),700);toast('Rank up! You are now '+after.label+'.'+(nc.length?' Rank reward: '+nc.join(', ')+'.':''))}
    else if(r.rankChange<0){setTimeout(()=>sfx('lessJuicy'),700);toast('Dropped to '+after.label+'.')}
    else if(r.win&&(rk.streak===5||rk.streak===10||rk.streak%25===0))toast('Win streak: '+rk.streak+'!');
    save();rkPublish();
@@ -153,6 +153,7 @@ function rkBoardHTML(rk){
 
 function rankedHTML(){
  const rk=rkState(),inf=rankedInfo(rk.pr);
+ if(rk.cgNew&&rk.cgNew.length){toast('Rank reward: '+rk.cgNew.join(', ')+' added to your farm.');rk.cgNew=[]}
  if(rk.rkEnded!=null){toast('A new ranked season started. Your '+RK_NAMES[rk.rkEnded]+' reward is ready to claim.');delete rk.rkEnded;rkPublish()}
  const M=RK_MODES[rkMode];
  rkSel=rkSel.filter(id=>rkEligible().includes(id)).slice(0,M.n[1]);
