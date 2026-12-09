@@ -4,7 +4,7 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInAnonymously,GoogleAuthProvider,linkWithPopup,signInWithPopup,signInWithCredential,signOut}
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {getFirestore,doc,getDoc,runTransaction,serverTimestamp}
+import {getFirestore,doc,getDoc,runTransaction,serverTimestamp,collection,query,where,getDocs}
   from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 const firebaseConfig={
@@ -55,6 +55,7 @@ const isFresh=()=>S.pulls===0&&!Object.keys(S.cows).length;
 function adopt(text,rev){
   const s=load(text);          // throws on a bad save
   attack=null;showAttack();
+  {const w=document.getElementById('welcomeDlg');if(w)w.remove()}
   S=s;S.last=Math.min(S.last,Date.now());lastPulls=[];tick();
   meta={uid:N.user.uid,rev,dev};saveMeta();
   lastSig=sig();dirty=false;save();render();
@@ -151,8 +152,8 @@ async function out(){
 }
 
 onAuthStateChanged(auth,async u=>{
-  if(!u){N.user=null;if(lsGet(OFF_KEY)==='1')setStatus('off','Cloud saving is off');else anon();return}
-  N.user=u;await reconcile();redraw();
+  if(!u){N.user=null;if(lsGet(OFF_KEY)==='1'){setStatus('off','Cloud saving is off');document.dispatchEvent(new Event('cowcloud-ready'))}else anon();return}
+  N.user=u;await reconcile();redraw();fetchGifts();document.dispatchEvent(new Event('cowcloud-ready'));
 });
 
 /* ---- when to upload ---- */
@@ -190,5 +191,96 @@ document.addEventListener('click',async e=>{
   if(a==='usedevice'&&N.conflict){meta={uid:N.user.uid,rev:N.conflict.rev,dev};saveMeta();closeConflict();await upload(true);toast('Your cloud save now matches this device')}
   redraw();
 });
+
+/* ================= gifts =================
+   mail/{id}   : personal gift  {to:uid, type, amount|cow, fx?, note?, claimed:false, expiresAt?}
+   gifts/{id}  : gift for everyone (claimed ids are remembered in the player's save as S.gifts)
+   Types: poo, money (berries), epic (epic pulls), bells (golden cowbells), cow */
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let gifts=[],lastGiftCheck=0;
+const GIFT_NUM=['poo','money','epic','bells'];
+function giftOK(g){
+  if(g.type==='cow')return !!BY[g.cow]&&(!g.fx||g.fx.every(k=>FX[k]));
+  return GIFT_NUM.includes(g.type)&&Number.isFinite(g.amount)&&g.amount>=1&&g.amount<=1e18;
+}
+function giftText(g){
+  if(g.type==='poo')return num(g.amount)+' poo';
+  if(g.type==='money')return num(g.amount)+' berries';
+  if(g.type==='epic')return g.amount+' Epic pull'+(g.amount===1?'':'s');
+  if(g.type==='bells')return g.amount+' Golden Cowbell'+(g.amount===1?'':'s');
+  if(g.type==='cow'){const c=BY[g.cow];return c.name+' ('+R[c.r]+')'+(g.fx&&g.fx.length?' with '+fxNames(g.fx):'')}
+  return 'a gift';
+}
+function applyGift(g){
+  if(g.type==='poo')earn(g.amount);
+  else if(g.type==='money')S.money+=g.amount;
+  else if(g.type==='epic')S.epic+=g.amount;
+  else if(g.type==='bells')S.bells+=g.amount;
+  else if(g.type==='cow'){lastPulls=[];give(BY[g.cow],g.fx||[]);lastPulls=[]}
+}
+async function fetchGifts(force){
+  if(!N.user||paused)return;
+  const now=Date.now();if(!force&&now-lastGiftCheck<5*6e4)return;lastGiftCheck=now;
+  try{
+    S.gifts=S.gifts||{};
+    const [m,a]=await Promise.all([
+      getDocs(query(collection(db,'mail'),where('to','==',N.user.uid),where('claimed','==',false))),
+      getDocs(collection(db,'gifts'))]);
+    const out=[],live=x=>!(x.expiresAt&&x.expiresAt.toMillis&&x.expiresAt.toMillis()<now);
+    m.forEach(d=>{const x=d.data();if(live(x)&&giftOK(x))out.push({kind:'mail',id:d.id,...x})});
+    a.forEach(d=>{const x=d.data();if(!S.gifts[d.id]&&live(x)&&giftOK(x))out.push({kind:'global',id:d.id,...x})});
+    gifts=out;
+  }catch(e){return}
+  giftBtn();
+}
+function giftBtn(){
+  let b=document.getElementById('giftBtn');
+  if(!gifts.length){if(b)b.remove();const d=document.getElementById('giftDlg');if(d)giftDlg();return}
+  if(!b){
+    b=document.createElement('button');b.id='giftBtn';b.setAttribute('data-gift','open');
+    b.style.cssText='position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:8000;padding:10px 14px;border-radius:99px;border:2px solid #f2b134;background:var(--card);color:var(--fg);font-weight:800;box-shadow:0 4px 14px #0006;cursor:pointer';
+    document.body.appendChild(b);
+  }
+  b.textContent='🎁 '+gifts.length+(gifts.length===1?' gift':' gifts');
+  b.setAttribute('aria-label',gifts.length+' gifts waiting. Open to claim.');
+}
+function giftDlg(){
+  let d=document.getElementById('giftDlg');
+  if(!gifts.length){if(d)d.remove();return}
+  if(!d){d=document.createElement('div');d.id='giftDlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+    d.style.cssText='position:fixed;inset:0;z-index:9998;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px';document.body.appendChild(d)}
+  d.innerHTML=`<div style="background:var(--bg);color:var(--fg);border-radius:16px;max-width:520px;width:100%;padding:16px;max-height:90vh;overflow:auto"><h3 style="margin:0 0 10px">Gifts for you</h3>${gifts.map((g,i)=>`<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;border:2px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:var(--card)"><div><b>${esc(giftText(g))}</b>${g.note?`<div style="color:var(--mute);font-size:12px;margin-top:2px">${esc(g.note)}</div>`:''}</div><button data-gift="claim" data-i="${i}" class="go">Claim</button></div>`).join('')}<div class="row" style="margin-top:10px">${gifts.length>1?'<button data-gift="all" class="go">Claim all</button>':''}<button data-gift="close" class="ghost">Close</button></div></div>`;
+}
+async function claimGift(g){
+  if(g.kind==='mail'){
+    const ref=doc(db,'mail',g.id);
+    await runTransaction(db,async tx=>{                 // mark it claimed first so it can never be taken twice
+      const snap=await tx.get(ref);
+      if(!snap.exists()||snap.data().claimed)throw new Error('gone');
+      tx.update(ref,{claimed:true,claimedAt:serverTimestamp()});
+    });
+  }else{S.gifts=S.gifts||{};if(S.gifts[g.id])throw new Error('gone')}
+  applyGift(g);
+  if(g.kind==='global')S.gifts[g.id]=Date.now();
+  gifts=gifts.filter(x=>!(x.kind===g.kind&&x.id===g.id));
+  try{achCheck()}catch(e){}
+  save();render();upload(true);
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-gift]');if(!b)return;
+  const a=b.dataset.gift;
+  if(a==='open'){await fetchGifts(true);giftDlg();return}
+  if(a==='close'){const d=document.getElementById('giftDlg');if(d)d.remove();return}
+  const list=a==='all'?gifts.slice():[gifts[+b.dataset.i]].filter(Boolean);
+  b.disabled=true;let got=[];
+  for(const g of list){
+    try{await claimGift(g);got.push(giftText(g))}
+    catch(err){if(!(err&&err.message==='gone'))toast('Could not claim that gift right now. Try again.')}
+  }
+  if(got.length)toast('Received '+got.join(', '));
+  giftBtn();giftDlg();
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fetchGifts(false)});
+setInterval(()=>{if(!document.hidden)fetchGifts(false)},30*6e4);
 
 window.Net=N;
