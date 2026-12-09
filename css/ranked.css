@@ -1,0 +1,15 @@
+.rktog{margin:0 0 12px}
+.rkmodes{margin:0 0 10px;flex-wrap:wrap}
+.rkb{--rk:#cd7f32;flex:none;width:52px;height:52px;display:grid;place-items:center;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 35% 25%,#fff8,transparent 55%),var(--rk);border:3px solid rgba(0,0,0,.45);box-shadow:0 0 14px var(--rk)}
+.rkb b{font:700 18px/1 Fredoka,sans-serif;color:#1b1b1b}
+.panel.hero.rkhero{border-color:var(--rk,#ffc933)}
+.rkhero h2 small{font-weight:600;opacity:.8}
+.rkbar{margin:10px 0 6px}
+.rkstats{gap:14px;margin:4px 0;font-weight:700}
+.rkrules{display:grid;gap:4px}
+.rkopp .ring{flex:none}
+.rkfoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.rkfoe{padding:4px 10px;border-radius:99px;background:var(--well);border:2px solid var(--bedge);font-weight:700;cursor:pointer}
+.rkfoe small{opacity:.75;font-weight:600}
+.rkres ul{margin:6px 0 0;padding-left:18px}
+.rkres{align-items:flex-start}

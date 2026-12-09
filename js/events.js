@@ -5,6 +5,7 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
  if(t.dataset.tab){if(tab==='Farm'&&t.dataset.tab!=='Farm')S.achNew=[];tab=t.dataset.tab;confirmWhat='';sellId='';render();ambSync();return}
  const a=t.dataset.act,x=t.dataset.arg;if(!a)return;tick();
+ if(rkAct(a,x)){achCheck();save();render();return}
  if(a==='scoop'){const n=performance.now();if(n-lastScoop<120)return;lastScoop=n;earn(Math.max(1,rate()*.05));save();refresh();return}
  if(a==='up'&&S.poo>=upCost(x)){S.poo-=upCost(x);S.cows[x].lv++;sfx('shine',{solo:1})}
  if(a==='up10'&&S.poo>=upCost10(x)){S.poo-=upCost10(x);S.cows[x].lv+=10;sfx('shine',{solo:1})}

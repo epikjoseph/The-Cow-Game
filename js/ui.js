@@ -5,9 +5,10 @@ const btn=(act,label,arg='',cls='',off=false)=>`<button data-act="${act}" data-a
 const sellVal=id=>Math.round(.75*BELT[BY[id].r]*(1+FXBUMP*(S.cows[id].fx||[]).length));
 function sellCow(id){if(!S.cows[id]||Object.keys(S.cows).length<2)return;const v=sellVal(id),n=BY[id].name;delete S.cows[id];S.barn=S.barn.filter(x=>x!==id);if(S.guard===id)S.guard='';if(picked===id)picked='';S.money+=v;sfx('coins');toast('Sold '+n+' for '+v+' berries.')}
 function card(id,mode){const c=S.cows[id],k=BY[id],inB=S.barn.includes(id);
- const sel=mode==='raid'&&picked===id;
+ const sel=(mode==='raid'&&picked===id)||(mode==='rk'&&rkSel.includes(id));
  let h=`<div class="cow${sel?' sel':''}${inB?'':' rest'}${c.st<3?' hurt':''}${c.st<1?' tired':''}" data-rar="${k.r}" ${tap(id)}>${cowHead(k,fxSmoke(c)+(sel?'<span class="c-chk">'+ico('check')+'<span class="sr">Chosen raider</span></span>':''))}<h3>${k.name}</h3>${cowFx(c,id)}${cowStats(id,c,inB)}`;
  if(mode==='raid')h+=btn('pick',picked===id?'Chosen raider':'Choose',id,picked===id?'go':'',c.st<1);
+ else if(mode==='rk')h+=btn('rkpick',sel?'In squad':'Add to squad',id,sel?'go':'',c.st<1);
  else h+=btn('up','Upgrade<span class="bc">'+fmtS(upCost(id))+' poo</span>',id,'go',S.poo<upCost(id))+btn('up10','Upgrade x10<span class="bc">'+fmtS(upCost10(id))+' poo</span>',id,'go',S.poo<upCost10(id))+btn('move',inB?'Send to pasture':'Move into barn',id,'',!inB&&S.barn.length>=CAP[S.tier])+(inB?btn('guard',S.guard===id?'Stop guarding':'Make guard',id):'')+(Object.keys(S.cows).length<2?'':sellId===id?`<div class="row"><b>Sell for ${sellVal(id)} berries?</b>`+btn('sell2','Yes, sell',id,'go')+btn('cancel','Cancel')+'</div>':btn('sell','Sell<span class="bc">'+sellVal(id)+' berries</span>',id));
  return h+'</div>'}
 const resetIn=()=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Toronto',hour:'numeric',minute:'numeric',second:'numeric',hourCycle:'h23'}).formatToParts(Date.now()),g=k=>+p.find(x=>x.type===k).value,l=86400-(g('hour')*3600+g('minute')*60+g('second'));return Math.floor(l/3600)+'h '+String(Math.floor(l%3600/60)).padStart(2,'0')+'m'};
@@ -49,7 +50,9 @@ function render(){
   <div class="bezel ${beltView}"><div class="bhead"><span class="plate">${beltView==='belt'?'On the conveyor belt':'Out in the field'}</span><div class="seg" role="group" aria-label="Scene">${['belt','field'].map(k=>`<button data-act="bview" data-arg="${k}" aria-pressed="${beltView===k}">${k==='belt'?'Belt':'Field'}</button>`).join('')}</div></div><div id="belt" class="scn ${beltView}"><div class="gl g0"></div><div class="gl g1"></div><div id="bc" class="wbc">${beltHTML()}</div></div></div>`;
   h+=hwayHTML();
  }
- if(tab==='Raids'){
+ if(tab==='Raids'&&rkOn)h+=rankedHTML();
+ else if(tab==='Raids'){
+  h+=rkToggle();
   rivals();if(!S.cows[picked]||!S.barn.includes(picked)||S.cows[picked].st<1)picked='';
   const can=picked&&fightsLeft()>0,left=Math.ceil((S.lockUntil-Date.now())/6e4),wait=Math.ceil((S.lockReady-Date.now())/6e4);
   const pk=picked?S.cows[picked]:null,pr=picked?BY[picked]:null;
