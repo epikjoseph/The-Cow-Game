@@ -12,17 +12,6 @@
  --gold:#ffd24a;--good:#2f9e4f;--bad:#d9382b;--info:#2a7fd4;--epic:#9a3fe0;
  --tab:#ffb347;
  --ease-pop:cubic-bezier(.2,1.5,.4,1);--t1:90ms;--t2:180ms;--t3:320ms;--t4:600ms;
- /* fixed jewel colours: the same in both themes, for surfaces that are always dark (casino, reel, dungeon, popups) */
- --c-gold:#ffd24a;--c-gold-hi:#ffe680;--c-coin:#ffc933;--c-amber:#ffb347;--c-bad:#ff6a5a;--c-good:#7be08a;--c-info:#4aa8ff;--c-epic:#c27bff;--c-violet:#9a3fe0;--c-cyan:#4ac0ff;--c-teal:#3fe0c0;
- /* one tier treatment: cow rarity r0..r5 on cards, pulls, bars and the reel. edge, light, dark */
- --tier-0:#c9c9bd;--tier-0-hi:#f4f4ea;--tier-0-lo:#55554c;
- --tier-1:#7ed957;--tier-1-hi:#d8ffb8;--tier-1-lo:#1f6b2a;
- --tier-2:#4aa8ff;--tier-2-hi:#bfe0ff;--tier-2-lo:#14407a;
- --tier-3:#b25cff;--tier-3-hi:#e3a6ff;--tier-3-lo:#4b1a8a;
- --tier-4:#ffc933;--tier-4-hi:#fff3a6;--tier-4-lo:#9a5a00;
- --tier-5:#ff5fa2;--tier-5-hi:#ffc2ea;--tier-5-lo:#8a1f5a;
- /* accent text for the themed surfaces: dark enough on the light theme, the bright colour on the dark one (WCAG AA) */
- --goldtx:#7a4b00;--goodtx:#1b6e36;--badtx:#b02a1f;--infotx:#1a5fa8;--epictx:#6b2fb0;--cyantx:#0b5f8f;--numsh:none;
 }
 :root[data-theme=dark]{
  color-scheme:dark;
@@ -30,7 +19,6 @@
  --fg:#eaf4ff;--mute:#9db3c7;--line:#27415c;--on:#1d1206;--poo:#e0a35a;
  --edgebase:#fff;--glowa:55%;--washa:30%;--dot:rgba(255,255,255,.05);
  --good:#7be08a;--bad:#ff6a5a;--info:#4aa8ff;--epic:#c27bff;
- --goldtx:#ffd24a;--goodtx:#7be08a;--badtx:#ff8a7a;--infotx:#4aa8ff;--epictx:#c27bff;--cyantx:#4ac0ff;--numsh:0 2px 0 rgba(0,0,0,.4);
 }
 /* tab identity colours (reuse colours already in the game) */
 body[data-tab=Barn]{--tab:#ffb347}
@@ -49,10 +37,7 @@ body,nav button{
  --ink:color-mix(in srgb,var(--tab) 30%,#050a12);
  --bedge:color-mix(in srgb,var(--tab) 55%,var(--card));
  --surface:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--tab) 22%,var(--raised)),var(--card) 72%);
- --title:color-mix(in srgb,var(--tab) 38%,var(--fg));
- --navtx:color-mix(in srgb,var(--tab) 38%,var(--fg));
 }
-:root[data-theme=dark] body,:root[data-theme=dark] nav button{--title:var(--edge);--navtx:color-mix(in srgb,var(--tab) 60%,var(--fg))}
 
 /* ---------- 2. page ---------- */
 body{
@@ -105,7 +90,7 @@ button[aria-pressed="true"]{border-color:var(--edge);color:var(--edge)}
 /* ---------- 5. nav keycaps ---------- */
 nav{gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px;margin-top:6px}
 nav::-webkit-scrollbar{display:none}
-nav button{position:relative;flex:1 0 58px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 5px;border-radius:14px;font:700 11px/1.1 var(--body);letter-spacing:.02em;color:var(--navtx);background:linear-gradient(var(--raised),var(--card));border:3px solid color-mix(in srgb,var(--tab) 32%,var(--card))}
+nav button{position:relative;flex:1 0 58px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 5px;border-radius:14px;font:700 11px/1.1 var(--body);letter-spacing:.02em;color:color-mix(in srgb,var(--tab) 60%,var(--fg));background:linear-gradient(var(--raised),var(--card));border:3px solid color-mix(in srgb,var(--tab) 32%,var(--card))}
 nav button .ni{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-pressed="true"]{color:var(--on);background:linear-gradient(color-mix(in srgb,var(--tab) 60%,#fff),var(--tab) 55%,color-mix(in srgb,var(--tab) 80%,#000));border-color:var(--edge);box-shadow:0 4px 0 var(--ink),0 0 18px var(--glow);transform:translateY(-2px)}
 nav button.gear{flex:none;width:46px;height:auto;min-height:46px;padding:0;border-radius:14px}
@@ -116,7 +101,7 @@ nav .ndot{position:absolute;top:3px;right:6px;margin:0;width:10px;height:10px;bo
 /* ---------- 6. panels ---------- */
 .panel{position:relative;padding:16px 14px 14px;border:2px solid color-mix(in srgb,var(--tab) 40%,var(--line));border-radius:16px;
  background:linear-gradient(90deg,var(--tab),color-mix(in srgb,var(--tab) 40%,var(--epic))) 0 0/100% 5px no-repeat,var(--surface);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
-.panel h3{font:600 17px var(--disp);color:var(--title)}
+.panel h3{font:600 17px var(--disp);color:var(--edge)}
 .panel.hero{padding:18px 16px;border:4px solid var(--edge);border-radius:22px;box-shadow:0 0 22px var(--glow),inset 0 1px 0 rgba(255,255,255,.2);
  background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--tab) 45%,var(--raised)),color-mix(in srgb,var(--tab) 12%,var(--card)) 75%)}
 .panel.hero::before{content:"";position:absolute;inset:6px;border:1.5px solid rgba(255,255,255,.25);border-radius:15px;pointer-events:none}
@@ -131,11 +116,11 @@ nav .ndot{position:absolute;top:3px;right:6px;margin:0;width:10px;height:10px;bo
 /* ---------- 7. toast and alarm ---------- */
 #toast{left:50%;transform:none;translate:-50% 0;display:flex;align-items:center;gap:10px;padding:10px 16px 13px 12px;border-radius:14px;overflow:hidden;font-weight:700;text-align:left;
  color:var(--fg);background:linear-gradient(var(--raised),var(--card));border:3px solid var(--edge);border-left-width:8px;box-shadow:0 6px 0 var(--ink),0 0 22px var(--glow)}
-#toast::before{content:"\2605";flex:none;font-size:18px;color:var(--goldtx);text-shadow:0 0 8px color-mix(in srgb,var(--goldtx) 55%,transparent)}
+#toast::before{content:"\2605";flex:none;font-size:18px;color:var(--gold);text-shadow:0 0 8px var(--gold),0 1px 0 rgba(0,0,0,.4)}
 #toast::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--edge);transform-origin:left;animation:toastlife 3.5s linear forwards}
 #toast:not([hidden]){animation:toastin .32s var(--ease-pop)}
-#toast[data-k=bad]{--edge:#ff6a5a;--glow:rgba(255,106,90,.5)}#toast[data-k=bad]::before{content:"!";color:var(--badtx);text-shadow:none;font-family:var(--disp)}
-#toast[data-k=good]{--edge:#5fd36a;--glow:rgba(95,211,106,.5)}#toast[data-k=good]::before{content:"\2713";color:var(--goodtx);text-shadow:none}
+#toast[data-k=bad]{--edge:#ff6a5a;--glow:rgba(255,106,90,.5)}#toast[data-k=bad]::before{content:"!";color:#ff6a5a;text-shadow:none;font-family:var(--disp)}
+#toast[data-k=good]{--edge:#5fd36a;--glow:rgba(95,211,106,.5)}#toast[data-k=good]::before{content:"\2713";color:#5fd36a;text-shadow:none}
 @keyframes toastin{from{opacity:0;transform:translateY(16px) scale(.92)}}
 @keyframes toastlife{to{transform:scaleX(0)}}
 #alarm{background:linear-gradient(var(--raised),var(--card));border:3px solid var(--bad);box-shadow:0 0 22px color-mix(in srgb,var(--bad) 50%,transparent)}

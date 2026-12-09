@@ -1,5 +1,5 @@
 const day=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto'}).format(t);
-const fresh=()=>({v:1,poo:0,run:0,money:0,moneyAcc:0,tier:0,cloud:0,cows:{},barn:[],free:5,epic:0,pulls:0,pnl:0,pclaim:{},ploop:0,daily:'',fday:'',fights:0,bells:0,resets:0,streak:0,lastLogin:'',days:0,ach:{},achNew:[],balloon:0,rivals:null,taken:[],guard:'',cf:null,lockUntil:0,lockReady:0,dg:{best:0,runs:0,hay:5,hayAt:0,relics:[],daily:'',run:null,squad:[],floor:1,kind:'fight',bossKills:{},bellPaid:0,dailyLast:null,recap:null},last:Date.now()});
+const fresh=()=>({v:1,poo:0,run:0,money:0,moneyAcc:0,tier:0,cloud:0,cows:{},barn:[],free:5,epic:0,pulls:0,pclaim:{},ploop:0,daily:'',fday:'',fights:0,bells:0,resets:0,streak:0,lastLogin:'',days:0,ach:{},achNew:[],balloon:0,rivals:null,taken:[],guard:'',cf:null,lockUntil:0,lockReady:0,dg:{best:0,runs:0,hay:5,hayAt:0,relics:[],daily:'',run:null,squad:[],floor:1,kind:'fight',bossKills:{},bellPaid:0,dailyLast:null,recap:null},last:Date.now()});
 let pullBusy=false,sellId='',keepSel=[],S=fresh(),picked='',tab='Barn',storageOK=true,lastPulls=[],fightMsg='',confirmWhat='';
 const $=s=>document.querySelector(s);
 function fmt(n){

@@ -9,12 +9,12 @@
    Mythic's edge is the animated holo border, so its edge colour is transparent and --ga carries the pink. */
 [data-rar="0"]{--fa:#c9c9bd;--fb:#566067;--fc:#1c2429;--ga:#c9c9bd;--gs:0px}
 [data-rar="1"]{--fa:#7ed957;--fb:#2f7a3a;--fc:#0c2a14;--ga:#7ed957;--gs:6px}
-[data-rar="2"]{--fa:var(--c-info);--fb:#1f5fa8;--fc:#08213f;--ga:var(--c-info);--gs:10px}
-[data-rar="3"]{--fa:var(--tier-3);--fb:#6a2fb0;--fc:#21093f;--ga:var(--tier-3);--gs:14px}
-[data-rar="4"]{--fa:var(--c-coin);--fb:#8a6512;--fc:#3a2900;--ga:var(--c-coin);--gs:18px}
-[data-rar="5"]{--fa:transparent;--fb:#5b1d4d;--fc:#1d0620;--ga:var(--tier-5);--gs:24px}
+[data-rar="2"]{--fa:#4aa8ff;--fb:#1f5fa8;--fc:#08213f;--ga:#4aa8ff;--gs:10px}
+[data-rar="3"]{--fa:#b25cff;--fb:#6a2fb0;--fc:#21093f;--ga:#b25cff;--gs:14px}
+[data-rar="4"]{--fa:#ffc933;--fb:#8a6512;--fc:#3a2900;--ga:#ffc933;--gs:18px}
+[data-rar="5"]{--fa:transparent;--fb:#5b1d4d;--fc:#1d0620;--ga:#ff5fa2;--gs:24px}
 /* the little rarity pills use the same edge colours */
-.r0{background:#c9c9bd}.r1{background:#7ed957}.r2{background:var(--c-info)}.r3{background:var(--tier-3)}.r4{background:var(--c-coin)}.r5{background:var(--tier-5)}
+.r0{background:#c9c9bd}.r1{background:#7ed957}.r2{background:#4aa8ff}.r3{background:#b25cff}.r4{background:#ffc933}.r5{background:#ff5fa2}
 
 .ico{width:1.1em;height:1.1em;flex:none;vertical-align:-.2em;overflow:visible}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -66,7 +66,7 @@
 .cow .c-chk svg.ico{width:14px;height:14px}
 /* mythic: the animated holo border from achievement tier 6 */
 .cow[data-rar="5"]{border-color:transparent;
- background:radial-gradient(circle at 50% 22%,var(--fb),var(--fc) 88%) padding-box,linear-gradient(120deg,#ff5f5f,#ffd93d,#5fff8a,#4fc3ff,var(--c-epic),#ff5f5f,#ffd93d) border-box;
+ background:radial-gradient(circle at 50% 22%,var(--fb),var(--fc) 88%) padding-box,linear-gradient(120deg,#ff5f5f,#ffd93d,#5fff8a,#4fc3ff,#c27bff,#ff5f5f,#ffd93d) border-box;
  background-size:100% 100%,300% 300%;animation:achrb 3s linear infinite}
 /* hover: lift, brighten and sweep a shine across (cards that open the info card) */
 .cow[data-cow]{transition:transform var(--t2) var(--ease-pop),box-shadow var(--t2)}
@@ -152,7 +152,7 @@ input[type=checkbox]:disabled{opacity:.5;cursor:not-allowed}
 #reel .rc{background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--c) 34%,#1b2c44),#0b1522 85%);color:#fff;border:3px solid var(--c);border-radius:14px;
  box-shadow:0 0 16px color-mix(in srgb,var(--c) 55%,transparent)}
 /* raid alarm: severity colour, icon, same frame */
-#alarm{--ac:var(--c-bad);max-width:520px;padding:14px 16px;color:#fff;border:4px solid var(--ac);border-radius:22px;
+#alarm{--ac:#ff6a5a;max-width:520px;padding:14px 16px;color:#fff;border:4px solid var(--ac);border-radius:22px;
  background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--ac) 28%,#1b2c44),#0b1522 85%);
  box-shadow:0 0 28px color-mix(in srgb,var(--ac) 55%,transparent),0 10px 30px rgba(0,0,0,.5);
  outline:1.5px solid rgba(255,255,255,.2);outline-offset:-8px;animation:routin .3s var(--ease-pop)}

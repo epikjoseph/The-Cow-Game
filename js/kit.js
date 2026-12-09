@@ -60,32 +60,3 @@ function cowStats(id,c,inB){
 function rangeFill(r){const lo=+r.min||0,hi=+r.max||100;r.style.setProperty('--p',((r.value-lo)/((hi-lo)||1)*100)+'%')}
 function rangeInit(root=document){root.querySelectorAll('input[type=range]').forEach(r=>{if(!r.closest('#radio'))rangeFill(r)})}
 document.addEventListener('input',e=>{const r=e.target;if(r.matches&&r.matches('input[type=range]')&&!r.closest('#radio'))rangeFill(r)});
-
-/* ---- slot-style counter: each digit sits in its own cell and rolls in when it changes (casino balance) ---- */
-const slotCells=str=>[...str].map(ch=>`<i${/\d/.test(ch)?'':' class="sep"'}>${ch}</i>`).join('');
-const slotLast={};
-/* a popup redraw starts at the last value this counter showed, then rolls to the new one */
-function slotHTML(str,id){
- const prev=slotLast[id];slotLast[id]=str;let shown=str;
- if(prev!==undefined&&prev!==str){shown=prev;requestAnimationFrame(()=>requestAnimationFrame(()=>slotSet(document.getElementById(id),str)))}
- return `<b class="slot" id="${id}" role="img" aria-label="${str}" data-v="${shown}">${slotCells(shown)}</b>`;
-}
-function slotSet(el,str){
- if(!el||el.dataset.v===str)return;
- el.dataset.v=str;el.setAttribute('aria-label',str);if(el.id)slotLast[el.id]=str;
- const cs=[...str],roll=c=>{c.classList.remove('roll');void c.offsetWidth;c.classList.add('roll')};
- if(cs.length!==el.children.length){el.innerHTML=slotCells(str);[...el.children].forEach(roll);return}
- cs.forEach((ch,i)=>{const c=el.children[i];if(c.textContent!==ch){c.textContent=ch;roll(c)}});
-}
-/* ---- win burst: confetti that flies out of an anchor inside a popup (reuses the reel's colours) ---- */
-function winBurst(host,anchor,n=28,pal){
- if(!host||document.body.classList.contains('fxoff')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
- const hr=host.getBoundingClientRect(),ar=(anchor||host).getBoundingClientRect();
- const x=ar.left-hr.left+ar.width/2+host.scrollLeft,y=ar.top-hr.top+ar.height/2+host.scrollTop;
- pal=pal||['#ffe680','#ffc933','#fff','#ff5fa2','#4ac0ff','#7be08a'];
- for(let i=0;i<n;i++){
-  const e=document.createElement('i'),a=Math.random()*6.283,d=70+Math.random()*(110+n*2);
-  e.className='wb';e.style.cssText=`left:${x}px;top:${y}px;background:${pal[i%pal.length]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d-30}px;--rot:${Math.round(Math.random()*540-270)}deg;animation-delay:${(Math.random()*.12).toFixed(2)}s`;
-  e.addEventListener('animationend',()=>e.remove());host.appendChild(e);
- }
-}

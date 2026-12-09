@@ -72,7 +72,7 @@ body[data-tab=Dungeon]{
 .dgu .hpb::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:99px;
  background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 2px),rgba(0,0,0,.55) calc(20% - 2px) 20%),linear-gradient(rgba(255,255,255,.28),transparent 45%)}
 /* shield: a blue strip along the top edge, width = shield as a share of max HP */
-.hpb .shd{position:absolute;left:0;top:0;height:5px;width:0;z-index:2;border-radius:99px;background:linear-gradient(#bfe6ff,var(--c-info));box-shadow:0 0 6px var(--c-info);transition:width .2s}
+.hpb .shd{position:absolute;left:0;top:0;height:5px;width:0;z-index:2;border-radius:99px;background:linear-gradient(#bfe6ff,#4aa8ff);box-shadow:0 0 6px #4aa8ff;transition:width .2s}
 .dgu .hpb span{z-index:3;font:600 12px var(--disp);text-shadow:0 1px 0 #000,0 0 3px #000;font-variant-numeric:tabular-nums}
 .dgu .barb{background:#0a0612;border:1.5px solid rgba(0,0,0,.6);height:9px}
 .dgu .barb i{background:linear-gradient(#ffe08a,#f2b134)}
@@ -89,10 +89,10 @@ body[data-tab=Dungeon]{
 
 /* ---------- 5. floating numbers: dark outline (the old white outline only worked on light cards) ---------- */
 .fl span{font:600 17px var(--disp);-webkit-text-stroke:3px #0a0612;paint-order:stroke fill;text-shadow:0 2px 0 rgba(0,0,0,.6)}
-.fl .dmg{color:#ff8a7a}.fl .dmg.e{color:var(--c-gold)}
+.fl .dmg{color:#ff8a7a}.fl .dmg.e{color:#ffd24a}
 .fl .dmg.s1{font-size:16px}.fl .dmg.s2{font-size:22px}.fl .dmg.s3{font-size:30px;text-shadow:0 0 10px #ff5a3a,0 2px 0 rgba(0,0,0,.6)}
-.fl .dmg.e.s1{font-size:18px}.fl .dmg.e.s2{font-size:24px}.fl .dmg.e.s3{font-size:32px;text-shadow:0 0 12px var(--c-gold),0 2px 0 rgba(0,0,0,.6)}
-.fl .heal{color:#8bf5a0}.fl .st{color:#e8eef8}.fl .abil{color:#e2bcff}.fl .combo{color:var(--c-amber);font-size:21px}
+.fl .dmg.e.s1{font-size:18px}.fl .dmg.e.s2{font-size:24px}.fl .dmg.e.s3{font-size:32px;text-shadow:0 0 12px #ffd24a,0 2px 0 rgba(0,0,0,.6)}
+.fl .heal{color:#8bf5a0}.fl .st{color:#e8eef8}.fl .abil{color:#e2bcff}.fl .combo{color:#ffb347;font-size:21px}
 /* crits shake as they pop */
 .fl .dmg.e{animation:dgpop 1.15s ease-out forwards,dgcrit .3s .05s 2}
 @keyframes dgcrit{25%{rotate:-6deg}75%{rotate:6deg}}
@@ -180,7 +180,7 @@ h2+.dgbans,.dgmain+*>h2{margin-top:14px}
 .dgtrail span:not(.dgnow){position:relative;width:34px;height:34px;padding:5px;box-sizing:border-box;flex:none;border-radius:50%;background:#150a28;border:2.5px solid var(--nc,var(--line));margin-right:14px;box-shadow:0 0 8px color-mix(in srgb,var(--nc,transparent) 60%,transparent)}
 .dgtrail span:not(.dgnow)::after{content:"";position:absolute;left:100%;top:50%;width:14px;height:3px;translate:0 -50%;background:linear-gradient(90deg,var(--nc,var(--line)),var(--line))}
 .dgtrail span svg{width:100%;height:100%}
-.dgtrail span[data-t=fight]{--nc:#ff7a59}.dgtrail span[data-t=elite]{--nc:var(--c-epic)}.dgtrail span[data-t=rest]{--nc:#5fd68a}.dgtrail span[data-t=event]{--nc:var(--c-info)}.dgtrail span[data-t=boss]{--nc:#ffcf4a}.dgtrail span[data-t=shop]{--nc:#ff7ac8}
+.dgtrail span[data-t=fight]{--nc:#ff7a59}.dgtrail span[data-t=elite]{--nc:#c27bff}.dgtrail span[data-t=rest]{--nc:#5fd68a}.dgtrail span[data-t=event]{--nc:#4aa8ff}.dgtrail span[data-t=boss]{--nc:#ffcf4a}.dgtrail span[data-t=shop]{--nc:#ff7ac8}
 .dgnow{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--torch);color:#2a1004;font-size:14px;border:2.5px solid #fff3d6;box-shadow:0 0 14px var(--torch);margin:0}
 .dgsqc,.dgsqc.low{background:linear-gradient(var(--raised),var(--card));border:3px solid var(--rc,#b9dd8f);box-shadow:0 0 0 1.5px rgba(255,255,255,.15) inset,0 0 12px -2px color-mix(in srgb,var(--rc,#b9dd8f) 55%,transparent),0 3px 0 color-mix(in srgb,var(--rc,#b9dd8f) 35%,#000);color:var(--fg)}
 .dgsqc .dgart,.dgsqc.low .dgart{background:radial-gradient(circle at 50% 62%,color-mix(in srgb,var(--rc,#b9dd8f) 40%,#fff) 0,color-mix(in srgb,var(--rc,#b9dd8f) 30%,var(--raised)) 50%,#0f0820 100%);border-bottom:3px solid var(--rc,#b9dd8f)}
@@ -188,7 +188,7 @@ h2+.dgbans,.dgmain+*>h2{margin-top:14px}
 .dgsqc .hpb{height:20px;background:#0a0612;border:2px solid rgba(0,0,0,.6);box-shadow:inset 0 2px 4px rgba(0,0,0,.7)}
 .dgsqc .hpb i{background:linear-gradient(#9af09a,#3fb84a 55%,#2a8a38)}.dgsqc.mid .hpb i{background:linear-gradient(#ffe08a,#f2b134 55%,#c98606)}.dgsqc.low .hpb i{background:linear-gradient(#ff9a8a,#e0453a 55%,#a82a22)}
 .dgsqc.low{animation:none}.dgsqc.low .hpb span::after{content:" \26A0"}
-.dgtags span{background:rgba(0,0,0,.4);color:var(--mute);border:1px solid var(--line)}.dgtags .up{background:rgba(255,210,74,.16);border-color:#f0d27a;color:#ffe9a0}.dgtags .cur{background:rgba(194,123,255,.2);border-color:var(--c-epic);color:#e6c8ff}
+.dgtags span{background:rgba(0,0,0,.4);color:var(--mute);border:1px solid var(--line)}.dgtags .up{background:rgba(255,210,74,.16);border-color:#f0d27a;color:#ffe9a0}.dgtags .cur{background:rgba(194,123,255,.2);border-color:#c27bff;color:#e6c8ff}
 
 /* ---------- 12. home, intro, relics, shop, rest, event, pick ---------- */
 .dgstats b{font:600 26px var(--disp);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5);font-variant-numeric:tabular-nums}.dgstats small{font:700 11px var(--body);letter-spacing:.08em;text-transform:uppercase}
@@ -199,7 +199,7 @@ h2+.dgbans,.dgmain+*>h2{margin-top:14px}
 .dgintro{background:linear-gradient(color-mix(in srgb,var(--foe) 14%,var(--raised)),var(--card));border:3px solid color-mix(in srgb,var(--foe) 60%,#fff);box-shadow:0 0 0 1.5px rgba(255,255,255,.18) inset,0 0 20px color-mix(in srgb,var(--foe) 40%,transparent);color:var(--fg)}
 .dgrelc{background:rgba(0,0,0,.32);border:2px solid color-mix(in srgb,var(--gold) 60%,var(--line));color:var(--fg)}.dgrelc b{color:#fff}.dgrelc.lock{opacity:1;border-style:dashed;border-color:var(--line);filter:saturate(.3)}
 .dgnode{background:linear-gradient(var(--raised),var(--card));border:3px solid var(--bedge);color:var(--fg)}
-.dgnode.elite{border-color:var(--c-epic)}.dgnode.boss{border-color:var(--gold);box-shadow:0 0 18px rgba(255,210,74,.45)}.dgnode.relic{border-color:var(--gold);box-shadow:0 0 16px rgba(255,210,74,.3)}.dgnode.event{border-color:var(--info)}
+.dgnode.elite{border-color:#c27bff}.dgnode.boss{border-color:var(--gold);box-shadow:0 0 18px rgba(255,210,74,.45)}.dgnode.relic{border-color:var(--gold);box-shadow:0 0 16px rgba(255,210,74,.3)}.dgnode.event{border-color:var(--info)}
 .dgnode h3{font:600 19px var(--disp);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.5)}
 .dgshopbar{background:linear-gradient(#3a1240,#1b0a28);border:3px solid #ff7ac8;box-shadow:0 0 20px rgba(255,122,200,.4);color:var(--fg)}
 .dgprice{display:inline-flex;align-items:center;gap:4px;padding:2px 12px;border-radius:99px;background:rgba(0,0,0,.4);border:2px solid var(--gold);color:var(--gold);font:600 18px var(--disp);font-variant-numeric:tabular-nums}

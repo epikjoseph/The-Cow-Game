@@ -16,13 +16,13 @@ body[data-tab=Conveyor] .plate,body[data-tab=Barn] .plate{color:#10202c;text-sha
 .cnt{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border-radius:99px;font:600 15px var(--disp);color:#fff;background:rgba(0,0,0,.4);border:2px solid var(--edge)}
 .cnt b{font:600 20px var(--disp);font-variant-numeric:tabular-nums}
 .chipbal{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border-radius:99px;background:rgba(0,0,0,.35);border:2px solid #ff5f8f;font:600 16px var(--disp);font-variant-numeric:tabular-nums}
-.hazard{height:10px;margin:12px 0 4px;border-radius:99px;background:repeating-linear-gradient(135deg,var(--c-gold) 0 12px,#1b1410 12px 24px);box-shadow:0 0 10px var(--glow),inset 0 1px 0 rgba(255,255,255,.3)}
+.hazard{height:10px;margin:12px 0 4px;border-radius:99px;background:repeating-linear-gradient(135deg,#ffd24a 0 12px,#1b1410 12px 24px);box-shadow:0 0 10px var(--glow),inset 0 1px 0 rgba(255,255,255,.3)}
 .hazard.sep{margin:22px 0 14px}
 
 /* ---------- 2. Conveyor: how-it-works strip, effect legend, arcade bezel ---------- */
 .legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.fxb{padding:2px 12px;border-radius:99px;font:700 12px/1.5 var(--body);letter-spacing:.04em;color:#fff;background:color-mix(in srgb,var(--k) 18%,#0b1620);border:2px solid var(--k);box-shadow:0 0 10px color-mix(in srgb,var(--k) 55%,transparent)}
-.fxb.midas{--k:var(--c-gold);color:var(--c-gold-hi)}.fxb.noneuc{--k:var(--c-cyan);color:#a8e2ff}.fxb.crashout{--k:var(--c-bad);color:#ffb3aa}
+.fxb{padding:2px 12px;border-radius:99px;font:700 12px/1.5 var(--body);letter-spacing:.04em;color:#fff;background:rgba(0,0,0,.4);border:2px solid var(--k);box-shadow:0 0 10px color-mix(in srgb,var(--k) 55%,transparent)}
+.fxb.midas{--k:#ffd24a;color:#ffe680}.fxb.noneuc{--k:#4ac0ff;color:#a8e2ff}.fxb.crashout{--k:#ff6a5a;color:#ffb3aa}
 .how details{margin-top:8px}
 .how summary{cursor:pointer;font:700 13px var(--body);color:var(--edge)}
 .bezel{position:relative;margin-top:14px;padding:10px 10px 12px;border:4px solid var(--edge);border-radius:22px;
@@ -30,7 +30,7 @@ body[data-tab=Conveyor] .plate,body[data-tab=Barn] .plate{color:#10202c;text-sha
  box-shadow:0 5px 0 var(--ink),0 0 24px var(--glow),inset 0 1px 0 rgba(255,255,255,.25);outline:1.5px solid rgba(255,255,255,.2);outline-offset:-8px}
 /* the belt-stripe scroll lives on the frame's top bar (transform-free, one loop) */
 .bezel.belt::before{content:"";position:absolute;left:16px;right:16px;top:0;height:5px;border-radius:0 0 4px 4px;opacity:.9;
- background:repeating-linear-gradient(135deg,var(--c-gold) 0 8px,#1b1410 8px 16px) 0 0/22.6px 100%;animation:bzs 1.2s linear infinite}
+ background:repeating-linear-gradient(135deg,#ffd24a 0 8px,#1b1410 8px 16px) 0 0/22.6px 100%;animation:bzs 1.2s linear infinite}
 @keyframes bzs{to{background-position:22.6px 0}}
 .bhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:2px 4px 10px}
 .bezel .scn{margin-top:0;border-color:rgba(0,0,0,.55);box-shadow:inset 0 0 0 2px rgba(255,255,255,.14),inset 0 6px 18px rgba(0,0,0,.35)}
@@ -42,8 +42,8 @@ body[data-tab=Conveyor] .plate,body[data-tab=Barn] .plate{color:#10202c;text-sha
 .raidhero .steps li{background:rgba(0,0,0,.34)}
 .rres{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 14px;border-radius:14px;border:3px solid var(--edge);background:rgba(0,0,0,.4);color:#fff;animation:routin .3s var(--ease-pop)}
 .rres .ico{width:26px;height:26px}
-.rres.win{border-color:var(--c-gold);background:linear-gradient(rgba(255,210,74,.28),rgba(0,0,0,.4));box-shadow:0 0 18px rgba(255,210,74,.5)}
-.rres.lose{border-color:var(--c-bad);background:linear-gradient(rgba(255,106,90,.28),rgba(0,0,0,.4))}
+.rres.win{border-color:#ffd24a;background:linear-gradient(rgba(255,210,74,.28),rgba(0,0,0,.4));box-shadow:0 0 18px rgba(255,210,74,.5)}
+.rres.lose{border-color:#ff6a5a;background:linear-gradient(rgba(255,106,90,.28),rgba(0,0,0,.4))}
 .lockrow{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.3)}
 .lockrow .grow{flex:1 1 180px;min-width:0}.lockrow small{display:block;margin-top:2px;color:rgba(255,255,255,.7)}
 /* shield with a timer ring: the ring drains as the 5 minutes run out */
@@ -54,7 +54,7 @@ body[data-tab=Conveyor] .plate,body[data-tab=Barn] .plate{color:#10202c;text-sha
 .sring.on .ico{opacity:1;filter:none}
 /* sticky raider bar sits under the sticky resource bar */
 .rbar{position:sticky;top:var(--hdr,92px);z-index:4;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 0;padding:8px 14px;border-radius:14px;
- font:700 14px var(--body);color:var(--fg);background:linear-gradient(rgba(255,255,255,.1),rgba(0,0,0,.2)),var(--card);border:3px dashed color-mix(in srgb,var(--tab) 55%,transparent)}
+ font:700 14px var(--body);color:#fff;background:linear-gradient(rgba(255,255,255,.1),rgba(0,0,0,.2)),var(--card);border:3px dashed color-mix(in srgb,var(--tab) 55%,transparent)}
 .rbar.on{border-style:solid;border-color:var(--edge);box-shadow:0 0 16px var(--glow)}
 .rb-name{display:inline-flex;align-items:center;gap:7px;min-width:0}.rb-name b{font:600 16px var(--disp);overflow:hidden;text-overflow:ellipsis}
 .rbar .c-bolts .ico{width:20px;height:20px}
@@ -68,11 +68,11 @@ body[data-tab=Conveyor] .plate,body[data-tab=Barn] .plate{color:#10202c;text-sha
 .wanted span::before{content:"WANTED";display:block;font:700 10px var(--body);letter-spacing:.3em;color:#a83a2c}
 /* win chance ring gauge: green, amber, red, always with the number and a word */
 .odds{display:flex;flex-direction:column;align-items:center;gap:2px}
-.ring{--p:0;--rc:var(--c-good);position:relative;display:grid;place-items:center;width:62px;height:62px;border-radius:50%;
+.ring{--p:0;--rc:#7be08a;position:relative;display:grid;place-items:center;width:62px;height:62px;border-radius:50%;
  background:conic-gradient(var(--rc) calc(var(--p)*1%),rgba(255,255,255,.16) 0);animation:ringin var(--t4) ease-out}
 .ring::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#0d1a28;box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
 .ring b{position:relative;font:600 16px var(--disp);font-variant-numeric:tabular-nums;color:#fff}
-.ring.mid{--rc:var(--c-amber)}.ring.lo{--rc:var(--c-bad)}
+.ring.mid{--rc:#ffb347}.ring.lo{--rc:#ff6a5a}
 .cow.tgt .odds small{font-weight:800;color:rgba(255,255,255,.85)}
 @keyframes ringin{from{opacity:0;transform:scale(.7)}}
 
@@ -93,15 +93,15 @@ body.fxoff .bezel.belt::before{animation:none!important}
 .sw[aria-checked="true"]{padding:0 38px 0 8px;color:var(--on);background:linear-gradient(color-mix(in srgb,var(--tab) 60%,#fff),var(--tab));border-color:var(--edge);box-shadow:0 0 12px var(--glow)}
 .sw[aria-checked="true"] i{left:calc(100% - 25px)}
 .term{border-radius:12px;overflow:hidden;border:2px solid var(--bedge);background:#050c08}
-.tbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px;font:700 11px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--c-good);background:#0d1d14}
+.tbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px;font:700 11px var(--body);letter-spacing:.12em;text-transform:uppercase;color:#7be08a;background:#0d1d14}
 .tbtn{display:inline-flex;gap:6px}.tbtn button{min-height:30px;padding:0 12px;font-size:12px}.tbtn .ico{width:14px;height:14px;margin-right:2px}
-.term textarea{display:block;width:100%;box-sizing:border-box;min-height:84px;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--c-good);font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.term textarea{display:block;width:100%;box-sizing:border-box;min-height:84px;border:0;border-radius:0;background:transparent;box-shadow:none;color:#7be08a;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
 .term textarea::placeholder{color:#3f8a52}
-.sset.danger{--tab:var(--c-bad);border:3px solid var(--c-bad);background:linear-gradient(rgba(255,106,90,.1),transparent),var(--card);box-shadow:0 0 18px rgba(255,106,90,.35)}
+.sset.danger{--tab:#ff6a5a;border:3px solid #ff6a5a;background:linear-gradient(rgba(255,106,90,.1),transparent),var(--card);box-shadow:0 0 18px rgba(255,106,90,.35)}
 .sset.danger .sic{color:#fff}
 
 /* ---------- 5. Farm tab: Great Moo-ving hero and achievements ---------- */
-.moohero{--tab:var(--c-amber);overflow:hidden;margin-top:14px;background:radial-gradient(circle at 50% 100%,#ffd86b 0,#ff9a56 28%,#b0457f 62%,#2b1d4d 100%);border-color:#ffd86b}
+.moohero{--tab:#ffb347;overflow:hidden;margin-top:14px;background:radial-gradient(circle at 50% 100%,#ffd86b 0,#ff9a56 28%,#b0457f 62%,#2b1d4d 100%);border-color:#ffd86b}
 .moohero .sun{position:absolute;left:50%;bottom:-70px;width:220px;height:220px;margin-left:-110px;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(rgba(255,255,255,.18) 0 8deg,transparent 8deg 20deg);animation:moospin 40s linear infinite}
 @keyframes moospin{to{transform:rotate(360deg)}}
 .moohero>*{position:relative}.moohero .sun{position:absolute}
@@ -128,7 +128,7 @@ button.hold span{position:relative}
 .alegend{display:flex;flex-wrap:wrap;gap:4px 10px;margin:4px 0 10px}
 .alegend .ach{all:unset;display:inline-flex;align-items:center;gap:5px;font:700 11px var(--body);color:rgba(234,244,255,.8)}
 .alegend .ach i{width:14px;height:14px;border:3px solid var(--fa);border-radius:4px;box-sizing:border-box;background:var(--fb)}
-.alegend .ach.t6 i{border-color:transparent;background:linear-gradient(120deg,#ff5f5f,#ffd93d,#5fff8a,#4fc3ff,var(--c-epic))}
+.alegend .ach.t6 i{border-color:transparent;background:linear-gradient(120deg,#ff5f5f,#ffd93d,#5fff8a,#4fc3ff,#c27bff)}
 .afilt{margin-bottom:10px}
 @media (prefers-reduced-motion:reduce){.moohero .sun{animation:none}button.hold.holding i{transition:none}}
 body.fxoff .moohero .sun{animation:none}

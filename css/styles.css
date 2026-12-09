@@ -39,7 +39,7 @@ textarea{width:100%;box-sizing:border-box;height:90px;background:var(--bg);color
 @media (prefers-reduced-motion:reduce){.hop svg{animation:none}}
 #toast{z-index:30}
 #reel{position:fixed;inset:0;z-index:20;overflow:hidden;color:#fff;font-family:var(--body);-webkit-user-select:none;user-select:none}
-#reel .rbg{position:absolute;inset:0;background:linear-gradient(120deg,var(--tier-5),var(--c-amber),#ffe14a,#5fe08a,var(--c-cyan),var(--tier-3),var(--tier-5));background-size:300% 300%;animation:bgmove 5s linear infinite}
+#reel .rbg{position:absolute;inset:0;background:linear-gradient(120deg,#ff5fa2,#ffb347,#ffe14a,#5fe08a,#4ac0ff,#b25cff,#ff5fa2);background-size:300% 300%;animation:bgmove 5s linear infinite}
 #reel.epic .rbg{background:radial-gradient(circle at 50% 50%,#4a1590,#16052e 72%);background-size:100% 100%;animation:huecyc 4s linear infinite}
 #reel .rays{position:absolute;left:50%;top:50%;width:230vmax;height:230vmax;margin:-115vmax 0 0 -115vmax;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.28) 0 7deg,transparent 7deg 20deg);animation:spin 16s linear infinite;opacity:.5}
 #reel.epic .rays{background:repeating-conic-gradient(from 0deg,rgba(255,214,90,.5) 0 6deg,transparent 6deg 16deg);opacity:.85;animation-duration:9s}
@@ -183,7 +183,7 @@ body.noscroll{overflow:hidden}
 .ibody{padding:8px 16px 12px}
 .irow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid #232a37;font-variant-numeric:tabular-nums}
 .irow:last-child{border:0}.irow>b:first-child{font-family:var(--disp)}.irow>span{text-align:right}
-.irow small{color:#9aa5b8}.up{color:var(--c-good);font-weight:700}
+.irow small{color:#9aa5b8}.up{color:#7be08a;font-weight:700}
 .ibar{height:8px;margin:4px 0 8px;border-radius:9px;background:#2c3342;overflow:hidden}.ibar i{display:block;height:100%;background:var(--c)}
 .igrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .igrid div{background:#1b202b;border-radius:10px;padding:5px;text-align:center}.igrid b{display:block;font-size:16px}
@@ -237,16 +237,16 @@ body.noscroll{overflow:hidden}
 .scn.cloud .wc.l0{top:28px}
 .scn.cloud .wc{z-index:1}
 @keyframes cdrift{to{background-position:-230px 0,-310px 0}}
-.hwtag{display:inline-block;margin-left:6px;padding:1px 9px;border-radius:99px;background:var(--c-info);color:#fff;font-size:12px}
+.hwtag{display:inline-block;margin-left:6px;padding:1px 9px;border-radius:99px;background:#4aa8ff;color:#fff;font-size:12px}
 @media (max-width:520px){nav button{padding:7px 3px;font-size:12px}}
 .phead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:14px}.phead h2{margin:0;font:700 26px var(--disp)}.phead .mute{margin:2px 0 0;max-width:34ch}
 .pcurs{display:flex;gap:8px;flex-wrap:wrap}.pcur{display:flex;flex-direction:column;align-items:center;min-width:84px;padding:4px 12px;border:2px solid var(--line);background:var(--card);border-radius:12px;font-variant-numeric:tabular-nums;cursor:help}.pcur small{color:var(--mute);font-size:11px}.pcur b{font-size:17px}.pcur.ready{border-color:var(--accent);box-shadow:0 0 10px var(--accent)}
 .pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
 .pcard{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;font-variant-numeric:tabular-nums}.pcard h3{margin:0;font:700 20px var(--disp)}.pcard p{margin:0}.pcard .pic{width:56px;height:56px}
-.pcard.daily.on{border-color:#4caf50}.pcard.daily.off{border-style:dashed;opacity:.8}.pcard.normal{border-color:#e0a100}.pcard.epic{border-color:var(--tier-3)}.pcard.epic.on{box-shadow:0 0 18px #b25cff88}
+.pcard.daily.on{border-color:#4caf50}.pcard.daily.off{border-style:dashed;opacity:.8}.pcard.normal{border-color:#e0a100}.pcard.epic{border-color:#b25cff}.pcard.epic.on{box-shadow:0 0 18px #b25cff88}
 .pcard .pbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:auto;padding-top:8px}
 .ptag{font-weight:700;font-size:12px;border-radius:99px;padding:1px 10px;background:#a9dc8f;color:#14200f}.ptag.grey{background:#d6d6ce}.ptag.purple{background:#d2aef2}.ptag.new{background:#ffcf5c}
-.pbig{font:700 40px/1 var(--disp);color:var(--tier-3)}.pcard.epic:not(.on) .pbig{color:var(--mute)}.pst{font-size:13px}.rcard .pst,.rc .pst{color:#23301f}
+.pbig{font:700 40px/1 var(--disp);color:#b25cff}.pcard.epic:not(.on) .pbig{color:var(--mute)}.pst{font-size:13px}.rcard .pst,.rc .pst{color:#23301f}
 .pdrop{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.rb{display:grid;grid-template-columns:92px 1fr 52px;gap:8px;align-items:center;margin:5px 0;font-variant-numeric:tabular-nums}.rb b{text-align:right;font-size:13px}.rb .r{justify-self:start}
 .pbar{height:10px;background:var(--line);border-radius:99px;overflow:hidden}.pbar i{display:block;height:100%;border-radius:99px}.pbar.big{height:14px;margin-top:8px}.pbar.big i{background:#4caf50}
 .pcards{grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px;justify-items:center}
@@ -260,8 +260,8 @@ body.noscroll{overflow:hidden}
 .pcard .pbtns{flex-direction:column;align-items:stretch;width:100%;margin-top:6px}.pcard button{white-space:normal;font-size:13px}
 .pcard .pbig{font-size:48px;color:#fff;text-shadow:0 0 18px #d9a8ff}.pcard.epic:not(.on) .pbig{color:rgba(255,255,255,.55);text-shadow:none}
 .pcard.daily{--edge:#ff7a59;--bgd:radial-gradient(circle at 50% 22%,#ffe49a 0,#ffb067 28%,#d9503d 62%,#5a1d2a 100%)}
-.pcard.normal{--edge:var(--c-info);--bgd:radial-gradient(circle at 50% 20%,#ff8fd0 0,#6b5be0 34%,#2a3aa8 65%,#141446 100%)}
-.pcard.epic{--edge:var(--c-epic);--bgd:radial-gradient(circle at 50% 22%,#e3a6ff 0,var(--c-violet) 32%,#4b1a8a 65%,#1b0a38 100%)}
-.pcard.epic.on .pin{background:radial-gradient(circle at 50% 22%,#fff0ff 0,#e3a6ff 12%,var(--c-violet) 38%,#4b1a8a 68%,#1b0a38 100%)}
+.pcard.normal{--edge:#4aa8ff;--bgd:radial-gradient(circle at 50% 20%,#ff8fd0 0,#6b5be0 34%,#2a3aa8 65%,#141446 100%)}
+.pcard.epic{--edge:#c27bff;--bgd:radial-gradient(circle at 50% 22%,#e3a6ff 0,#9a3fe0 32%,#4b1a8a 65%,#1b0a38 100%)}
+.pcard.epic.on .pin{background:radial-gradient(circle at 50% 22%,#fff0ff 0,#e3a6ff 12%,#9a3fe0 38%,#4b1a8a 68%,#1b0a38 100%)}
 .pcard.daily.off,.pcard.epic:not(.on){filter:saturate(.45) brightness(.8)}
 nav button.gear{flex:none;width:42px;height:42px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:12px}nav button.gear svg{width:24px;height:24px}

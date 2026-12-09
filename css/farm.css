@@ -98,5 +98,5 @@ body.farming #view .cow>button{padding:6px 8px;font-size:13px;align-self:stretch
 
 /* Great Moo-ving black hole */
 #hole{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;pointer-events:all}
-#hole .hd{position:absolute;width:86vmin;height:86vmin;border-radius:50%;background:conic-gradient(#0000,#7a3cff,#ff7ad9,#ffd23f,#0000 60%,var(--c-cyan),#0000);filter:blur(7px);-webkit-mask:radial-gradient(circle,#0000 22%,#000 30%,#000 50%,#0000 68%);mask:radial-gradient(circle,#0000 22%,#000 30%,#000 50%,#0000 68%)}
+#hole .hd{position:absolute;width:86vmin;height:86vmin;border-radius:50%;background:conic-gradient(#0000,#7a3cff,#ff7ad9,#ffd23f,#0000 60%,#4ac0ff,#0000);filter:blur(7px);-webkit-mask:radial-gradient(circle,#0000 22%,#000 30%,#000 50%,#0000 68%);mask:radial-gradient(circle,#0000 22%,#000 30%,#000 50%,#0000 68%)}
 #hole .hc{position:absolute;border-radius:50%;background:#000;box-shadow:0 0 40px 14px #000,0 0 90px 30px rgba(122,60,255,.55)}

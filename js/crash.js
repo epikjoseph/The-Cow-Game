@@ -51,7 +51,7 @@ function crClose(){
 }
 function crBuild(){
  $('#crm').innerHTML=`<div class="cfbox crbox" id="crbox"><header><h2>Rocket Crash</h2><button class="x" data-cr="close" aria-label="Close">✕</button></header>
- <div class="cfbal"><span>Poo</span>${slotHTML(cfF(S.poo),'crbal')}</div>
+ <div class="cfbal">Poo <b id="crbal">${cfF(S.poo)}</b></div>
  <div class="cfbody">
  <div class="crstage"><canvas id="crc"></canvas><div class="crx" id="crx"><b id="crv">1.00x</b><small id="crsub"></small></div></div>
  <p class="cfmsg" id="crmsg">Set your bet and launch. Cash out before it crashes.</p>
@@ -101,7 +101,7 @@ function crCash(){
  console.log('[Rocket Crash] cashed out, show crashPoint stretched to '+crPoint.toFixed(2)+'x');
  save();top_();
  try{sfx('coins')}catch(e){}ouJingle(mm>=10);
- crMsg('Cashed out @ '+mm.toFixed(2)+'x! You won '+cfF(pay)+' poo. Watch where it pops...','win');crUpdate();winBurst($('#crbox'),$('.crstage'),mm>=10?64:mm>=2?40:24);
+ crMsg('Cashed out @ '+mm.toFixed(2)+'x! You won '+cfF(pay)+' poo. Watch where it pops...','win');crUpdate();
 }
 function crCrash(){
  crM=crPoint;crT=Math.log(crPoint)/CR_RATE;crPhase='crash';crCool=3;crShake=1;
@@ -238,4 +238,4 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{if(e.target.id==='crn'){e.target.value=e.target.value.replace(/\D/g,'').slice(0,3);crBet.n=+e.target.value||0;crBtn()}});
 document.addEventListener('change',e=>{if(e.target.id==='cru'){crBet.i=+e.target.value;crBtn()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&crOn())crClose()});
-setInterval(()=>{if(!crOn())return;const b=$('#crbal');slotSet(b,cfF(S.poo));if(crPhase==='bet')crBtn()},500);
+setInterval(()=>{if(!crOn())return;const b=$('#crbal');if(b)b.textContent=cfF(S.poo);if(crPhase==='bet')crBtn()},500);
