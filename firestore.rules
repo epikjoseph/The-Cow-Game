@@ -43,7 +43,7 @@ service cloud.firestore {
       allow read: if request.auth != null;
       allow create, update: if request.auth != null
         && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name','pr','best','w','l','season','team','updatedAt'])
+        && request.resource.data.keys().hasOnly(['name','pr','best','w','l','season','team','avatar','prof','updatedAt'])
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 16
         && request.resource.data.pr is int && request.resource.data.pr >= 0 && request.resource.data.pr < 1000000
@@ -52,8 +52,20 @@ service cloud.firestore {
         && request.resource.data.season is int
         && request.resource.data.team is list
         && request.resource.data.team.size() >= 1 && request.resource.data.team.size() <= 5
+        && (!('avatar' in request.resource.data) || (request.resource.data.avatar is int && request.resource.data.avatar >= 0 && request.resource.data.avatar < 25))
+        && (!('prof' in request.resource.data) || (request.resource.data.prof is map && request.resource.data.prof.keys().hasOnly(['poo','bells','col','ach','pnl','top'])))
+        // names are fixed after the first save; only the admin tool can rename (nameset/{uid})
+        && (resource == null || request.resource.data.name == resource.data.name
+            || (exists(/databases/$(database)/documents/nameset/$(uid)) && request.resource.data.name == get(/databases/$(database)/documents/nameset/$(uid)).data.name))
+        && (!exists(/databases/$(database)/documents/nameset/$(uid)) || request.resource.data.name == get(/databases/$(database)/documents/nameset/$(uid)).data.name)
         && request.resource.data.updatedAt == request.time;
       allow delete: if false;
+    }
+
+    // admin renames: written only with the admin tool (admin/give.mjs rename). The player can read their own.
+    match /nameset/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
     }
 
     // Everything else is locked until later stages add it.

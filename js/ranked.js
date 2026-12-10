@@ -91,7 +91,7 @@ const RK_REWARD={b:[200,1000,3000,8000,20000,50000],epic:[0,1,2,3,5,8],bells:[0,
 const RK_KEEP=.8; /* at season end PR is multiplied by this, so everyone starts the new season a little lower */
 function rkState(){
  /* fill in place: other code keeps hold of this object, so it must stay the same one */
- const def={pr:0,best:0,w:0,l:0,streak:0,bs:0,seed:0,last:null,name:'',season:null,sbest:0,sg:0,rewards:[],cg:0,teams:{},friends:[]};
+ const def={pr:0,best:0,w:0,l:0,streak:0,bs:0,seed:0,last:null,name:'',season:null,sbest:0,sg:0,rewards:[],cg:0,teams:{},friends:[],avatar:-1,nameSet:0};
  if(!S.ranked||typeof S.ranked!=='object')S.ranked={};
  const r=S.ranked;for(const k in def)if(r[k]===undefined)r[k]=def[k];
  if(!r.seed)r.seed=(Math.random()*4294967296)>>>0||1;
@@ -143,13 +143,24 @@ function rankedGhostClean(d,uid){
   team.push({id:c.id,lv,star,fx});
  }
  if(!team.length)return null;
- return {uid:String(uid||''),name:rkClean(d.name)||'Farmer',pr:Math.max(0,Math.floor(+d.pr)||0),team};
+ const num=(v,lo,hi)=>{v=+v;return isFinite(v)?Math.max(lo,Math.min(hi,v)):0};
+ const pf=d.prof&&typeof d.prof==='object'?d.prof:{};
+ const top=(Array.isArray(pf.top)?pf.top:[]).slice(0,5).filter(c=>c&&BY[c.id]).map(c=>({id:c.id,lv:Math.floor(num(c.lv,1,1e5))||1,star:Math.floor(num(c.star,0,10))}));
+ const prof={poo:num(pf.poo,0,1e300),bells:Math.floor(num(pf.bells,0,1e9)),col:num(pf.col,0,100),ach:num(pf.ach,0,100),pnl:num(pf.pnl,-1e300,1e300),top};
+ return {uid:String(uid||''),name:rkClean(d.name)||'Farmer',pr:Math.max(0,Math.floor(+d.pr)||0),team,avatar:Math.floor(num(d.avatar,0,24)),prof};
 }
 const rkPow=c=>{const s=combatStats(c.id,c.lv,c.star);return s.hp*s.atk};
 /* the n strongest cows of a ghost team, or null if the ghost has fewer */
 function rankedGhostTeam(g,n){
  if(!g||g.team.length<n)return null;
  return g.team.slice().sort((a,b)=>rkPow(b)-rkPow(a)).slice(0,n).map(c=>({id:c.id,lv:c.lv,star:c.star,fx:c.fx.slice()}));
+}
+/* the public profile: a few headline numbers and the 5 strongest cows owned */
+function rankedMyProf(){
+ const own=Object.keys(S.cows).filter(id=>BY[id]),pool=COWS.filter(c=>!c.ex).length||1;
+ const ach=typeof ACH!=='undefined'&&ACH.length?ACH.filter(a=>S.ach&&S.ach[a.id]).length/ACH.length*100:0;
+ const top=own.map(id=>({id,lv:S.cows[id].lv,star:S.cows[id].star})).sort((a,b)=>rkPow(b)-rkPow(a)).slice(0,5);
+ return {poo:Math.floor(S.poo||0),bells:S.bells|0,col:Math.round(Math.min(100,own.filter(id=>!BY[id].ex).length/pool*100)*10)/10,ach:Math.round(ach*10)/10,pnl:Math.round(S.pnl||0),top};
 }
 /* what to publish for others to fight: my 5 strongest barn cows */
 function rankedMyTeam(){

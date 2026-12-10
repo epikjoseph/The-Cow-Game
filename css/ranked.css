@@ -204,3 +204,42 @@ body.fxoff .rkbig.go,body.fxoff .rkmm::before{animation:none}
 @keyframes rkpl{50%{opacity:.45}}
 @media (prefers-reduced-motion:reduce){.rkb svg,.rksp,.rkspin,.rkpl{animation:none}.rksp{opacity:.8}}
 body.fxoff .rkb svg,body.fxoff .rksp,body.fxoff .rkspin,body.fxoff .rkpl{animation:none}body.fxoff .rksp{opacity:.8}
+
+/* ---- profile pictures ---- */
+.rkav{display:inline-block;flex:none;width:40px;height:40px;border-radius:50%;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.rkav svg{width:100%;height:100%;display:block}
+.rkav.big{position:relative;width:64px;height:64px;padding:0;border:3px solid var(--edge);border-radius:50%;background:none;cursor:pointer;box-shadow:0 3px 0 var(--ink),0 0 14px var(--glow)}
+.rkav.big i{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;background:var(--tab);color:#fff;border:2px solid #fff}
+.rkav.huge{width:96px;height:96px;border:4px solid var(--rk,#fff);box-shadow:0 0 0 3px rgba(255,255,255,.4),0 0 22px var(--rk),0 4px 0 rgba(0,0,0,.3)}
+.avpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px;margin-top:10px}
+.avpick button{padding:0;aspect-ratio:1;border-radius:50%;border:3px solid transparent;background:none;box-shadow:0 2px 0 rgba(0,0,0,.2);cursor:pointer;transition:transform .15s}
+.avpick button svg{width:100%;height:100%;display:block}
+.avpick button:hover{transform:scale(1.08)}
+.avpick button[aria-pressed="true"]{border-color:#4ac0ff;box-shadow:0 0 0 2px #fff,0 0 14px #4ac0ff}
+.rkmen{font:600 22px var(--disp)}
+.rkwho{display:flex;align-items:center;gap:10px;min-width:0;padding:0;border:0;background:none;box-shadow:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.rkwho:hover{transform:none}.rkwho:hover b{text-decoration:underline}
+.rkfl .rkwho{flex-direction:column;align-items:flex-start;gap:0}
+/* ---- profile card ---- */
+.rkpov{position:fixed;inset:0;z-index:9980;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,4,6,.7);backdrop-filter:blur(3px)}
+.rkpcard{position:relative;width:100%;max-width:440px;max-height:92vh;overflow:auto;padding:20px 18px 18px;border-radius:24px;color:var(--fg);
+ background:radial-gradient(120% 70% at 50% 0,color-mix(in srgb,var(--rk,#ff6a5a) 32%,transparent),transparent 65%),var(--bg);
+ border:4px solid var(--rk,var(--line));box-shadow:0 10px 40px rgba(0,0,0,.5),0 0 30px color-mix(in srgb,var(--rk,#fff) 50%,transparent);animation:rkpin .22s var(--ease-pop,ease-out)}
+@keyframes rkpin{from{opacity:0;transform:scale(.94) translateY(8px)}}
+.rkpx{position:absolute;top:10px;right:10px;width:34px;height:34px;min-height:0;padding:0;border-radius:50%}
+.rkphead{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.rkphead h2{margin:0 0 6px;font:400 26px/1.1 var(--disp2);letter-spacing:.02em;word-break:break-word}
+.rkprank{display:flex;align-items:center;gap:8px}.rkprank .rkb{width:44px;height:44px}.rkprank .rkb b{font-size:10px;line-height:14px;min-width:16px}
+.rkprank small{color:var(--mute)}
+.rkstats2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.rkst2{padding:8px 12px;border-radius:14px;background:var(--well);border:2px solid var(--bedge)}
+.rkst2:last-child{grid-column:1/-1}
+.rkst2 small{display:block;font:700 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.rkst2 b{font:600 20px var(--disp);font-variant-numeric:tabular-nums}
+.rkst2.up b{color:var(--c-good,#2fae68)}.rkst2.down b{color:var(--c-bad,#e0442f)}
+.rkpcard h3{margin:14px 0 8px;font:600 18px var(--disp)}
+.rkptop{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.rkptop .rkinv{padding:4px 2px 6px;border-width:2px;cursor:default}.rkptop .rkinv b{font-size:11px}.rkptop .rkinv small{font-size:9px}
+.rkpbtn{margin-top:14px;gap:8px}.rkpbtn button{flex:1}
+@media (max-width:420px){.rkptop{grid-template-columns:repeat(3,minmax(0,1fr))}.rkav.huge{width:76px;height:76px}}
+@media (prefers-reduced-motion:reduce){.rkpcard{animation:none}}

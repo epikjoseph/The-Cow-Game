@@ -20,6 +20,8 @@
 //   add --days=7 to make a gift expire after 7 days (recommended for "all")
 //   node give.mjs list                             show gifts for everyone
 //   node give.mjs remove <giftId>                  delete a gift for everyone
+//   node give.mjs names                            list ranked names (uid, name, PR)
+//   node give.mjs rename <uid> "New Name"           force a new ranked name (for rude names; 2 to 16 letters, digits, space _ . -)
 import {readFileSync} from 'fs';
 import {initializeApp,cert} from 'firebase-admin/app';
 import {getFirestore,FieldValue,Timestamp} from 'firebase-admin/firestore';
@@ -35,6 +37,17 @@ const NUM=['poo','money','epic','bells'];
 
 async function main(){
   const [who,type,val,note]=args;
+  if(who==='names'){
+    const snap=await db.collection('ranked').get();
+    console.table(snap.docs.map(d=>({uid:d.id,name:d.data().name,pr:d.data().pr})));return;
+  }
+  if(who==='rename'){
+    const uid=type,name=String(val||'').replace(/[^\p{L}\p{N} _.\-]/gu,'').replace(/\s+/g,' ').trim().slice(0,16);
+    if(!uid||name.length<2){console.error('Usage: node give.mjs rename <uid> "New Name"');process.exit(1)}
+    await db.collection('nameset').doc(uid).set({name,at:FieldValue.serverTimestamp()});
+    const r=db.collection('ranked').doc(uid);if((await r.get()).exists)await r.update({name});
+    console.log('Renamed',uid,'to',name,'(the game picks this up the next time the player is online).');return;
+  }
   if(who==='players'){
     const snap=await db.collection('saves').get();
     const rows=snap.docs.map(d=>{const s=d.data().summary||{};return{uid:d.id,days:s.days,cows:s.cows,barn:s.tier,poo:s.poo,berries:s.money,lastSaved:d.data().updatedAt&&d.data().updatedAt.toDate().toISOString()}});

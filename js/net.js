@@ -308,7 +308,7 @@ window.Net=N;
 /* ================= Ranked Raids: leaderboard and ghost teams =================
    ranked/{uid} : {name, pr, best, w, l, season, team:[{id,lv,star,fx}], updatedAt}. Anyone signed in can read; you write only your own.
    The UI (rankedui.js) calls window.rkNet. Everything read from here is untrusted and cleaned by rankedGhostClean(). */
-let rkTimer=0,rkLast=0,rkCache={};
+let rkTimer=0,rkLast=0,rkCache={},rkNameChecked=false;
 window.rkNet={
   on:()=>!!N.user&&!paused,
   uid:()=>N.user?N.user.uid:'',
@@ -318,9 +318,12 @@ window.rkNet={
     clearTimeout(rkTimer);
     rkTimer=setTimeout(async()=>{
       try{
-        const r=S.ranked,name=rkClean(r.name)||'Farmer',team=rankedMyTeam();
+        const r=S.ranked;if(!r.nameSet)return;
+        /* an admin may have renamed this player: that name wins (nameset/{uid}, written only with the admin tool) */
+        if(!rkNameChecked){try{const ns=await getDoc(doc(db,'nameset',N.user.uid));if(ns.exists()&&ns.data().name){r.name=rkClean(ns.data().name)||r.name;save()}rkNameChecked=true}catch(e){}}
+        const name=rkClean(r.name)||'Farmer',team=rankedMyTeam();
         if(!team.length)return;
-        await setDoc(doc(db,'ranked',N.user.uid),{name,pr:r.pr|0,best:r.best|0,w:r.w|0,l:r.l|0,season:r.season|0,team,updatedAt:serverTimestamp()});
+        await setDoc(doc(db,'ranked',N.user.uid),{name,pr:r.pr|0,best:r.best|0,w:r.w|0,l:r.l|0,season:r.season|0,team,avatar:Math.max(0,Math.min(24,r.avatar|0)),prof:rankedMyProf(),updatedAt:serverTimestamp()});
         rkLast=Date.now();rkCache={};
       }catch(e){console.warn('ranked publish failed',e)}
     },Math.max(4000,20000-(Date.now()-rkLast)));
