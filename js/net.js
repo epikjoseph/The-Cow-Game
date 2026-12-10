@@ -323,7 +323,7 @@ window.rkNet={
         if(!rkNameChecked){try{const ns=await getDoc(doc(db,'nameset',N.user.uid));if(ns.exists()&&ns.data().name){r.name=rkClean(ns.data().name)||r.name;save()}rkNameChecked=true}catch(e){}}
         const name=rkClean(r.name)||'Farmer',team=rankedMyTeam();
         if(!team.length)return;
-        await setDoc(doc(db,'ranked',N.user.uid),{name,pr:r.pr|0,best:r.best|0,w:r.w|0,l:r.l|0,season:r.season|0,team,avatar:Math.max(0,Math.min(24,r.avatar|0)),prof:rankedMyProf(),updatedAt:serverTimestamp()});
+        await setDoc(doc(db,'ranked',N.user.uid),{name,pr:r.pr|0,best:r.best|0,w:r.w|0,l:r.l|0,season:r.season|0,team,avatar:Math.max(0,Math.min(24,r.avatar|0)),prof:rankedMyProf(),nameLocked:true,updatedAt:serverTimestamp()});
         rkLast=Date.now();rkCache={};
       }catch(e){console.warn('ranked publish failed',e)}
     },Math.max(4000,20000-(Date.now()-rkLast)));
