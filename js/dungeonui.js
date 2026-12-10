@@ -280,11 +280,15 @@ function dgEvents(evs,animate=true){
   }
 }
 function dgUpdate(){
-  const b=dgB;if(!b||tab!=='Dungeon')return;
+  if(!dgB||tab!=='Dungeon')return;dgDraw();
+}
+/* redraw the arena from dgB (also used by the Ranked Raids replay, which swaps in its own battle) */
+function dgDraw(){
+  const b=dgB;if(!b)return;
   const arena=$('#dgArena');if(!arena)return;
   /* a unit appeared, or one came back from the dead: redraw the board */
   const shown=arena.querySelectorAll('.dgu').length,want=b.units.filter(u=>!(u.tmp&&!u.alive)).length;
-  if(shown!==want||b.units.some(u=>u.alive&&document.getElementById('dgu'+u.uid)&&document.getElementById('dgu'+u.uid).classList.contains('down'))){arena.innerHTML=dgArenaInner()}
+  if(shown!==want||b.units.some(u=>u.alive&&document.getElementById('dgu'+u.uid)&&document.getElementById('dgu'+u.uid).classList.contains('down'))){arena.innerHTML=dgArenaInner().replace(/data-dg="tgt"/g,b.noFocus?'':'data-dg="tgt"')}
   for(const u of b.units){
     const el=document.getElementById('dgu'+u.uid);if(!el)continue;
     el.classList.toggle('down',!u.alive);el.classList.toggle('windup',!!u.windup);

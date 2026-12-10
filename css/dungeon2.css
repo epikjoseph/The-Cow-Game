@@ -4,7 +4,7 @@
    results + loot grid, node-map trail, run HUD + squad cards, home/relic/shop/rest/event panels, icon medallions. */
 
 /* ---------- 0. dungeon-only tokens (the stage is always dark stone, in both themes) ---------- */
-body[data-tab=Dungeon]{
+body[data-tab=Dungeon],.rkview{
  --stone0:#120a1f;--stone1:#1b1030;--stone2:#271848;--torch:#ff9a3c;--foe:#ff5a4a;--stext:#eef2ff;--smute:rgba(238,242,255,.72);
 }
 
@@ -215,3 +215,17 @@ h2+.dgbans,.dgmain+*>h2{margin-top:14px}
 body.fxoff .dgmerge .dgres.win::before{animation:none}
 
 body[data-tab=Dungeon] header.bar{background-image:radial-gradient(120% 55% at 50% -8%,color-mix(in srgb,var(--tab) var(--washa),transparent),transparent 70%),radial-gradient(1.5px 1.5px at 20px 30px,rgba(255,255,255,.5),transparent),radial-gradient(1px 1px at 90px 70px,rgba(255,255,255,.35),transparent),radial-gradient(1.5px 1.5px at 150px 120px,rgba(200,170,255,.45),transparent);background-size:auto,180px 160px,180px 160px,180px 160px;background-attachment:fixed,fixed,fixed,fixed}
+
+/* Ranked Raids: Barn vs Barn replay uses a small grid of compact units */
+#dgArena.rkbig{grid-template-columns:1fr auto 1fr}
+#dgArena.rkbig .dgside{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+#dgArena.rkbig .dgu{width:auto;min-width:0;padding:0 2px 4px;gap:2px;border-width:2px;border-radius:10px}
+#dgArena.rkbig .dgu .dgart{height:38px;width:calc(100% + 4px);margin:0 -2px;border-radius:8px 8px 0 0}
+#dgArena.rkbig .dgu .dgart svg{width:42px;height:32px}
+#dgArena.rkbig .dgu .dgart .em{font-size:24px}
+#dgArena.rkbig .dgu .nm{font-size:9px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#dgArena.rkbig .dgu .hpb{height:7px}#dgArena.rkbig .dgu .hpb span,#dgArena.rkbig .dgu .abn,#dgArena.rkbig .dgu .eld,#dgArena.rkbig .dgu .wring{display:none}
+#dgArena.rkbig .dgu .barb{height:3px}#dgArena.rkbig .stb{font-size:9px}
+#dgArena.rkbig .dgvs{width:30px;height:30px;font-size:11px}
+@media (max-width:640px){#dgArena.rkbig{grid-template-columns:1fr}#dgArena.rkbig .dgu .dgart{height:34px}}
+.rkview .dgmerge,.rkview .dghead{--card:#1b1030;--fg:#eef2ff;--mute:rgba(238,242,255,.72);--line:#3b2a66;background:#1b1030;color:#eef2ff}

@@ -50,9 +50,8 @@ function render(){
   <div class="bezel ${beltView}"><div class="bhead"><span class="plate">${beltView==='belt'?'On the conveyor belt':'Out in the field'}</span><div class="seg" role="group" aria-label="Scene">${['belt','field'].map(k=>`<button data-act="bview" data-arg="${k}" aria-pressed="${beltView===k}">${k==='belt'?'Belt':'Field'}</button>`).join('')}</div></div><div id="belt" class="scn ${beltView}"><div class="gl g0"></div><div class="gl g1"></div><div id="bc" class="wbc">${beltHTML()}</div></div></div>`;
   h+=hwayHTML();
  }
- if(tab==='Raids'&&rkOn)h+=rankedHTML();
- else if(tab==='Raids'){
-  h+=rkToggle();
+ if(tab==='Raids')h+=rankedHTML();
+ else if(tab==='RaidsCasualOld'){
   rivals();if(!S.cows[picked]||!S.barn.includes(picked)||S.cows[picked].st<1)picked='';
   const can=picked&&fightsLeft()>0,left=Math.ceil((S.lockUntil-Date.now())/6e4),wait=Math.ceil((S.lockReady-Date.now())/6e4);
   const pk=picked?S.cows[picked]:null,pr=picked?BY[picked]:null;
