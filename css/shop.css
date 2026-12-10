@@ -31,3 +31,9 @@ body.farming #view .stools button{flex:1;padding:5px 8px;font-size:13px;border-w
 .tdesc{margin:8px 0;padding-top:6px;border-top:1px solid #fff3;font-style:italic;color:#cbbfb2;text-align:right}
 #tip ul{margin:0;padding-left:16px}.gain{color:#7dff7a}
 .ic .iact{flex-wrap:wrap}.ic .iact button{flex:1 1 130px}
+/* hover shine on the Barn list rows (same sweep as the cow cards) */
+body.farming #view .urow:not(.barnrow) .ubuy{position:relative;overflow:hidden}
+body.farming #view .urow:not(.barnrow) .ubuy::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.4) 50%,transparent 62%) no-repeat;background-size:260% 100%;background-position:130% 0;
+ opacity:0;transition:opacity .2s,background-position .5s ease-out}
+body.farming #view .urow:not(.barnrow):hover .ubuy::after{opacity:1;background-position:-30% 0}

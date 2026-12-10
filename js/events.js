@@ -32,6 +32,7 @@ document.addEventListener('click',e=>{
  if(a==='sell2'){sellCow(x);sellId=''}
  if(a==='keep'){const i=keepSel.indexOf(x);if(i>=0)keepSel.splice(i,1);else if(keepSel.length<2)keepSel.push(x)}
  if(a==='cloud'&&!S.cloud&&S.poo>=CLOUDP){S.poo-=CLOUDP;S.cloud=1;nextHw=0;toast('The Cloud Highway is open!')}
+ if(a==='cbelt'&&!S.belt2&&S.poo>=CBP){S.poo-=CBP;S.belt2=1;nextCb=0;toast('The Conveyor Belt is running!')}
  if(a==='bview'){beltView=x==='belt'||x==='field'?x:beltView==='belt'?'field':'belt';try{localStorage.setItem('cowBeltView',beltView)}catch(e){}}
  if(a==='mus'){musOn=!musOn;musSave();if(musOn)musPlay();else if(mus)mus.pause()}
  if(a==='theme'){setTheme(x);return}

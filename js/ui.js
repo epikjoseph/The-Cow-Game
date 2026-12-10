@@ -47,8 +47,8 @@ function render(){
   <ol class="steps"><li>${ico('clock')}<span>Cows walk across. Buy one before it leaves.</span></li><li>${ico('info')}<span>Tap a cow to see its info.</span></li><li>${ico('star')}<span>Buy a cow you own to add its effect.</span></li></ol>
   <div class="legend" aria-label="Effects"><span class="fxb midas">Midas</span><span class="fxb noneuc">Non-Euclidian</span><span class="fxb crashout">Crashout</span></div>
   <details><summary>More about effects</summary><p class="mute">Some cows carry an effect (Midas, Non-Euclidian or Crashout) and cost a bit more. Buy one you already own and the effect is added to it.</p></details></div>
-  <div class="bezel ${beltView}"><div class="bhead"><span class="plate">${beltView==='belt'?'On the conveyor belt':'Out in the field'}</span><div class="seg" role="group" aria-label="Scene">${['belt','field'].map(k=>`<button data-act="bview" data-arg="${k}" aria-pressed="${beltView===k}">${k==='belt'?'Belt':'Field'}</button>`).join('')}</div></div><div id="belt" class="scn ${beltView}"><div class="gl g0"></div><div class="gl g1"></div><div id="bc" class="wbc">${beltHTML()}</div></div></div>`;
-  h+=hwayHTML();
+  <div class="bezel field"><div class="bhead"><span class="plate">Out in the field</span></div><div id="belt" class="scn field"><div class="gl g0"></div><div class="gl g1"></div><div id="bc" class="wbc">${beltHTML()}</div></div></div>`;
+  h+=cbeltHTML()+hwayHTML();
  }
  if(tab==='Raids')h+=rankedHTML();
  else if(tab==='RaidsCasualOld'){

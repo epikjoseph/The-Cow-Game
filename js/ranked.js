@@ -91,12 +91,13 @@ const RK_REWARD={b:[200,1000,3000,8000,20000,50000],epic:[0,1,2,3,5,8],bells:[0,
 const RK_KEEP=.8; /* at season end PR is multiplied by this, so everyone starts the new season a little lower */
 function rkState(){
  /* fill in place: other code keeps hold of this object, so it must stay the same one */
- const def={pr:0,best:0,w:0,l:0,streak:0,bs:0,seed:0,last:null,name:'',season:null,sbest:0,sg:0,rewards:[],cg:0,teams:{}};
+ const def={pr:0,best:0,w:0,l:0,streak:0,bs:0,seed:0,last:null,name:'',season:null,sbest:0,sg:0,rewards:[],cg:0,teams:{},friends:[]};
  if(!S.ranked||typeof S.ranked!=='object')S.ranked={};
  const r=S.ranked;for(const k in def)if(r[k]===undefined)r[k]=def[k];
  if(!r.seed)r.seed=(Math.random()*4294967296)>>>0||1;
  if(!Array.isArray(r.rewards))r.rewards=[];
  if(!r.teams||typeof r.teams!=='object')r.teams={};
+ if(!Array.isArray(r.friends))r.friends=[];
  rkSeasonCheck(r);rkGrantCows(r);
  return r;
 }
@@ -152,6 +153,8 @@ function rankedGhostTeam(g,n){
 }
 /* what to publish for others to fight: my 5 strongest barn cows */
 function rankedMyTeam(){
+ const d=(S.ranked&&S.ranked.teams&&S.ranked.teams.def||[]).filter(id=>id&&S.cows[id]&&S.barn.includes(id));
+ if(d.length)return d.slice(0,5).map(id=>({id,lv:S.cows[id].lv,star:S.cows[id].star,fx:(S.cows[id].fx||[]).slice()}));
  return S.barn.filter(id=>S.cows[id]).map(id=>({id,lv:S.cows[id].lv,star:S.cows[id].star,fx:(S.cows[id].fx||[]).slice()}))
   .sort((a,b)=>rkPow(b)-rkPow(a)).slice(0,5);
 }

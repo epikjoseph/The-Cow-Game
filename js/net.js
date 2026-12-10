@@ -333,6 +333,12 @@ window.rkNet={
     const out=[];(await getDocs(q)).forEach(d=>{const x=d.data(),g=rankedGhostClean(x,d.id);if(g)out.push({...g,w:x.w|0,l:x.l|0})});
     rkCache[k]={t:Date.now(),v:out};return out;
   },
+  /* one player's row by their uid (friend code), or null */
+  async player(uid){
+    uid=String(uid||'').replace(/[^A-Za-z0-9]/g,'').slice(0,64);if(!uid)return null;
+    const d=await getDoc(doc(db,'ranked',uid));if(!d.exists())return null;
+    const x=d.data(),g=rankedGhostClean(x,d.id);return g?{...g,w:x.w|0,l:x.l|0}:null;
+  },
   /* real teams with PR close to mine (not me), strongest first. Cached for 2 minutes. */
   async ghosts(pr){
     const season=S.ranked.season,lo=Math.max(0,pr-150),hi=pr+150,k='g'+season+':'+(lo/50|0),c=rkCache[k];

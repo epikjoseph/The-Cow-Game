@@ -1,7 +1,7 @@
 /* Ranked Raids UI: Casual / Ranked toggle, then three tabs (My team, Fight, Leaderboard). Needs ranked.js. */
 let rkOn=true,rkTab='team',rkMode='1',rkSel=[],rkSrc='gen',rkOddsKey='',rkOddsVal=0;
 /* fight replay: the match is already decided and saved; this replays it with the same seed so you can watch it */
-let rkB=null,rkBLog=[],rkBAcc=0,rkBSpeed=1,rkBEnd=null,rkBInfo=null,rkSlot=-1,rkRev=null;
+let rkB=null,rkBLog=[],rkBAcc=0,rkBSpeed=1,rkBEnd=null,rkBInfo=null,rkSlot=-1,rkRev=null,rkMM=null;
 const rkOpen={inv:true,rev:true,def:true};
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.rks;if(k&&e.target.isConnected)rkOpen[k]=e.target.open},true);
 let rkGh={key:'',st:'idle',list:[]},rkBd={st:'idle',list:[],at:0},rkPubd=false;
@@ -9,7 +9,35 @@ const RK_COL=['#cd7f32','#c3ccd6','#ffc933','#5fe0d0','#6ab7ff','#ff4a6a'];
 const rkRoman=['I','II','III'];
 const rkEligible=()=>S.barn.filter(id=>S.cows[id]&&S.cows[id].st>=1);
 const rkPower=id=>{const c=S.cows[id],s=combatStats(id,c.lv,c.star);return s.hp*s.atk};
-const rkBadge=pr=>{const i=rankedInfo(pr);return `<span class="rkb" style="--rk:${RK_COL[i.rank]}" role="img" aria-label="${i.label}"><b>${rkRoman[i.div-1]}</b></span>`};
+/* rank badges: one detailed SVG per rank (the shape is the rank's material), divisions I to III glow more and sparkle more */
+let rkBn=0;
+function rkSprite(rank,div){
+ const u='rk'+(++rkBn),g=(a,b,c)=>`<linearGradient id="${u}${a}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
+ const shine=`<path d="M18 14q14-8 28 0" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity=".55"/>`;
+ const spk=[[10,12],[54,14],[52,50],[12,48],[32,4]].slice(0,div+1).map(([x,y],k)=>`<path class="rksp" style="animation-delay:${k*.4}s" d="M${x} ${y-4}l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z" fill="#fff"/>`).join('');
+ let d='',body='';
+ if(rank===0){ /* Bronze: a struck medal on a ribbon */
+  d=g('a','#f6b47a','#8a4a1c')+g('b','#c9773a','#5a2c0e');
+  body=`<path d="M22 2h8l4 14h-8zM42 2h-8l-4 14h8z" fill="#b8402c" stroke="#5a1a10" stroke-width="1.5"/><circle cx="32" cy="38" r="22" fill="url(#${u}b)" stroke="#3a1a06" stroke-width="2.5"/><circle cx="32" cy="38" r="17" fill="url(#${u}a)" stroke="#7a3e14" stroke-width="1.5" stroke-dasharray="2 2.2"/><path d="M32 27l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L32 43.5l-6.5 3.4 1.3-7.2-5.3-5.1 7.3-1z" fill="#ffd6a8" stroke="#7a3e14" stroke-width="1.5"/><path d="M19 30q6-9 18-9" stroke="#fff" stroke-width="2" fill="none" opacity=".5" stroke-linecap="round"/>`;
+ }else if(rank===1){ /* Silver: a knight's shield with crossed swords */
+  d=g('a','#ffffff','#9aa6b4')+g('b','#dfe6ee','#5e6b7a');
+  body=`<path d="M8 20l6-6 4 4M56 20l-6-6-4 4" stroke="#7a8796" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M32 6l22 7v17c0 15-10 24-22 30C20 54 10 45 10 30V13z" fill="url(#${u}b)" stroke="#2c343e" stroke-width="2.5"/><path d="M32 11l17 5.5V30c0 11.5-7.5 18.5-17 23.5C22.5 48.5 15 41.5 15 30V16.5z" fill="url(#${u}a)"/><path d="M32 16v32M22 26h20" stroke="#6a7888" stroke-width="3.5" stroke-linecap="round"/><circle cx="32" cy="26" r="4" fill="#4ac0ff" stroke="#1e3a5a" stroke-width="1.5"/>${shine}`;
+ }else if(rank===2){ /* Gold: a jewelled crown */
+  d=g('a','#fff3a0','#e0a010')+g('b','#ffd84a','#9a6400');
+  body=`<path d="M8 22l10 10 7-18 7 14 7-14 7 18 10-10-4 28H12z" fill="url(#${u}a)" stroke="#5a3a00" stroke-width="2.5" stroke-linejoin="round"/><rect x="11" y="46" width="42" height="9" rx="3" fill="url(#${u}b)" stroke="#5a3a00" stroke-width="2.5"/><circle cx="8" cy="21" r="3.5" fill="#fff3a0" stroke="#5a3a00" stroke-width="1.5"/><circle cx="25" cy="13" r="3.5" fill="#fff3a0" stroke="#5a3a00" stroke-width="1.5"/><circle cx="39" cy="13" r="3.5" fill="#fff3a0" stroke="#5a3a00" stroke-width="1.5"/><circle cx="56" cy="21" r="3.5" fill="#fff3a0" stroke="#5a3a00" stroke-width="1.5"/><path d="M32 34l5 6-5 6-5-6z" fill="#ff3a5a" stroke="#5a0010" stroke-width="1.5"/><circle cx="20" cy="50.5" r="2.5" fill="#3ad07a"/><circle cx="44" cy="50.5" r="2.5" fill="#4ac0ff"/><path d="M15 30q6 6 6 14" stroke="#fff" stroke-width="2" opacity=".55" fill="none" stroke-linecap="round"/>`;
+ }else if(rank===3){ /* Platinum: a polished hexagonal plate with a cut gem */
+  d=g('a','#f0fffd','#7fd6cc')+g('b','#bff3ec','#3a8f88');
+  body=`<path d="M32 3l25 14.5v29L32 61 7 46.5v-29z" fill="url(#${u}b)" stroke="#123c3a" stroke-width="2.5"/><path d="M32 9l20 11.5v23L32 55 12 43.5v-23z" fill="url(#${u}a)" stroke="#3a8f88" stroke-width="1.2"/><path d="M32 18l10 7v12l-10 7-10-7V25z" fill="#5fe0d0" stroke="#0e4a46" stroke-width="2"/><path d="M32 18v26M22 25l20 12M42 25L22 37" stroke="#e8fffc" stroke-width="1" opacity=".8"/><path d="M14 22l9-5" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>`;
+ }else if(rank===4){ /* Diamond: a faceted brilliant cut */
+  d=g('a','#e8f6ff','#4a9cff')+g('b','#9fd4ff','#1a5ad0');
+  body=`<path d="M14 10h36l10 14-28 36L4 24z" fill="url(#${u}b)" stroke="#0a2a6a" stroke-width="2.5" stroke-linejoin="round"/><path d="M4 24h56M14 10l8 14 10-14 10 14 8-14M22 24l10 36 10-36" stroke="#0a2a6a" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M22 24l10-14 10 14z" fill="url(#${u}a)"/><path d="M4 24l10-14 8 14zM42 24l8-14 10 14z" fill="#cfe9ff" opacity=".85"/><path d="M22 24h20l-10 36z" fill="#6ab7ff" opacity=".7"/><path d="M17 15l4 6" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`;
+ }else{ /* Survivor: the Survivor cow's colours: black hide, red horns, claw marks, spiked halo, dashed ring */
+  d=g('a','#2a0a10','#000')+g('b','#ff2e3d','#8f0f20');
+  body=`<g class="rkspin"><circle cx="32" cy="34" r="29" fill="none" stroke="#e01a33" stroke-width="1.8" stroke-dasharray="7 5"/></g><g class="rkspin rev"><circle cx="32" cy="34" r="25" fill="none" stroke="#f2e9d8" stroke-width="1" stroke-dasharray="1.5 6"/></g><path d="M18 22l-8-7 1-10 6 7zM46 22l8-7-1-10-6 7z" fill="url(#${u}b)" stroke="#000" stroke-width="1.5"/><path d="M32 12l18 6v14c0 13-8 20-18 25-10-5-18-12-18-25V18z" fill="url(#${u}a)" stroke="#e01a33" stroke-width="2.5"/><path d="M22 22l8 14M27 20l8 14M32 19l7 13" stroke="#e01a33" stroke-width="2.4" stroke-linecap="round" class="rkpl"/><circle cx="25" cy="38" r="2.4" fill="#ff2e3d" class="rkpl"/><circle cx="39" cy="38" r="2.4" fill="#ff2e3d" class="rkpl"/><path d="M32 52c-5-4-6-8-3-9 1.3 0 3 .7 3 2 0-1.3 1.7-2 3-2 3 1 2 5-3 9z" fill="#ff2e3d"/><path d="M20 8l4-6 4 5 4-6 4 6 4-5 4 6" stroke="#e01a33" stroke-width="2.2" fill="none" stroke-linejoin="round"/>`;
+ }
+ return `<svg viewBox="-4 -4 72 72" aria-hidden="true"><defs>${d}</defs>${body}${spk}</svg>`;
+}
+const rkBadge=pr=>{const i=rankedInfo(pr);return `<span class="rkb r${i.rank} d${i.div}" style="--rk:${RK_COL[i.rank]}" role="img" aria-label="${i.label}">${rkSprite(i.rank,i.div)}<b>${rkRoman[i.div-1]}</b></span>`};
 const rkPrs=n=>Math.round(n).toLocaleString('en-US');
 const rkEsc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rkNet=()=>window.rkNet&&window.rkNet.on()?window.rkNet:null;
@@ -44,8 +72,9 @@ function rkResolveOpp(n){
 }
 
 /* ---- saved squads: one per mode, kept in S.ranked.teams. A slot is a cow id or '' (empty). ---- */
+const rkEditMode=()=>rkTab==='team'?'def':rkMode;
 function rkTeam(mode){
- const rk=rkState(),M=RK_MODES[mode||rkMode],k=mode||rkMode;
+ const k=mode||rkEditMode(),rk=rkState(),M=k==='def'?{n:[0,5]}:RK_MODES[k];
  let t=Array.isArray(rk.teams[k])?rk.teams[k]:[];
  t=t.slice(0,M.n[1]).map(id=>id&&S.cows[id]?id:'');
  const seen=new Set();t=t.map(id=>{if(!id||seen.has(id))return '';seen.add(id);return id});
@@ -53,7 +82,7 @@ function rkTeam(mode){
  rk.teams[k]=t;return t;
 }
 const rkOk=id=>!!(S.cows[id]&&S.barn.includes(id)&&S.cows[id].st>=1);
-const rkPicked=()=>rkTeam().filter(Boolean);
+const rkPicked=()=>rkTeam(rkMode).filter(Boolean);
 /* revenge: win back a stolen cow with one of your cows (your 1v1 cow if it can fight, else your strongest) */
 function rkRaider(){const one=rkTeam('1')[0];if(one&&rkOk(one))return one;return rkEligible().sort((p,q)=>rkPower(q)-rkPower(p))[0]||''}
 function rkRevenge(i){
@@ -69,11 +98,57 @@ function rkRevenge(i){
   msg='You won back '+nm+'! +10 berries.';
  }else{S.cows[me].st=Math.max(0,S.cows[me].st-1);msg=rn+' was beaten and lost 1 stamina. '+nm+' is still out there.'}
  save();
- rkRev={win:f.win,msg};
- rkB=new Battle(sq,en,seed,{});rkB.noFocus=1;rkBLog=[];rkBAcc=0;
- rkBInfo={title:'Revenge raid · '+rn+' vs '+nm,res:()=>`<div class="rres ${rkRev.win?'win':'lose'} rkres" role="status">${ico(rkRev.win?'star':'bolt')}<div class="grow"><b>${rkRev.win?'Victory!':'Defeat.'}</b><ul><li>${rkRev.msg}</li></ul></div>${btn('rkclear','OK','','ghost')}</div>`};
- rkWith(()=>dgSay('The fight begins!'));sfx('dgFightStart');
+ rkBegin(sq,en,seed,'Revenge raid · '+rn+' vs '+nm,()=>({win:f.win,line:msg}));
  rkBEnd=()=>{if(!f.win)sfx('dgCowFaint')};
+}
+
+/* matchmaking is over: pick the opponent (a real player's team when one is near your PR, else a generated one) and fight */
+function rkStartRanked(){
+ if(rkB)return;const sel=rkPicked();if(rankedCheck(rkMode,sel)){toast('Your squad changed. Check it and try again.');return}
+ const rk=rkState(),n=sel.length;let o=rankedOpp(n),ghost=null;
+ if(rkNet()&&rkMode!=='b'&&rkGh.st==='ok'){const ok=rkGh.list.filter(g=>g.team.length>=n);if(ok.length){const g=ok[rk.seed%ok.length],en=rankedGhostTeam(g,n);ghost={name:g.name,enemies:en};o={enemies:en}}}
+ const sq=rankedSquad(sel),en=o.enemies.map(e=>({...e,fx:(e.fx||[]).slice()}));
+ const r=rankedPlay(rkMode,sel,ghost);if(!r)return;
+ const after=rankedInfo(rk.pr),nc=(rk.cgNew||[]).splice(0);
+ save();rkPublish();
+ rkBegin(sq,en,r.seed,RK_MODES[r.mode].label+(r.foe?' · vs '+rkEsc(r.foe):''),()=>({win:r.win,line:r.win?`Your squad won in <b>${r.t}</b> seconds.`:r.timeout?'Time ran out, so it counts as a loss.':`Your squad was beaten in <b>${r.t}</b> seconds.${r.taken.length?' They took '+r.taken.map(id=>BY[id].name).join(' and ')+'.':''}`}));
+ rkBEnd=()=>{
+  if(!r.win)sfx('dgCowFaint');
+  if(r.rankChange>0){setTimeout(()=>sfx('shine'),700);toast('Rank up! You are now '+after.label+'.'+(nc.length?' Rank reward: '+nc.join(', ')+'.':''))}
+  else if(r.rankChange<0){setTimeout(()=>sfx('lessJuicy'),700);toast('Dropped to '+after.label+'.')}
+  else if(r.win&&(rk.streak===5||rk.streak===10||rk.streak%25===0))toast('Win streak: '+rk.streak+'!');
+ };
+}
+/* start a replayed fight in the Raids arena. res() returns {win,line} for the result box. */
+function rkBegin(sq,en,seed,title,res){
+ rkB=new Battle(sq,en,seed,{});rkB.noFocus=1;rkBLog=[];rkBAcc=0;rkBEnd=null;rkBInfo={title,res};
+ rkWith(()=>dgSay('The fight begins!'));sfx('dgFightStart');
+}
+/* ---- friends: saved by friend code (their cloud id). A friendly fight has no PR, rewards or losses. ---- */
+function rkAddFriend(code){
+ const n=rkNet(),rk=rkState(),uid=String(code||'').trim().replace(/[^A-Za-z0-9]/g,'');
+ if(!n){toast('Friends need cloud saving.');return}
+ if(uid.length<6){toast('Paste a friend code first.');return}
+ if(uid===n.uid()){toast('That is your own code.');return}
+ if(rk.friends.some(f=>f.uid===uid)){toast('Already a friend.');return}
+ n.player(uid).then(g=>{if(!g){toast('No player found with that code. They need to play a Ranked fight first.');return}
+  rk.friends.push({uid,name:g.name});save();toast(g.name+' added to your friends.');render()}).catch(()=>toast('Could not look that code up. Try again.'));
+}
+function rkFriendly(uid){
+ const n=rkNet();if(!n||rkB||rkMM)return;
+ rkMM={msg:'Loading your friend’s team…',t0:Date.now()};
+ n.player(uid).then(g=>{
+  rkMM=null;if(!g){toast('That player has no team yet.');render();return}
+  const f=rkState().friends.find(x=>x.uid===uid);if(f)f.name=g.name;
+  let sel=rkPicked();if(rkMode==='b'||rankedCheck(rkMode,sel))sel=rkEligible().sort((p,q)=>rkPower(q)-rkPower(p)).slice(0,3);
+  if(!sel.length){toast('You need a barn cow with stamina.');render();return}
+  const k=Math.min(sel.length,g.team.length);sel=sel.slice(0,k);
+  const sq=rankedSquad(sel),en=rankedGhostTeam(g,k);
+  rkTab='board';
+  rkBegin(sq,en,(Math.random()*4294967296)>>>0,'Friendly · vs '+rkEsc(g.name),()=>({win:rkB.win,line:'Friendly fight: no PR, rewards or stamina lost.'}));
+  rkBEnd=()=>{if(!rkB.win)sfx('dgCowFaint')};
+  render();
+ }).catch(()=>{rkMM=null;toast('Could not load that team. Try again.');render()});
 }
 
 function rkAct(a,x){
@@ -83,10 +158,10 @@ function rkAct(a,x){
  if(a==='rksrc'){rkSrc=x;return true}
  if(a==='rkslot'){rkSlot=rkSlot===+x?-1:+x;return true}
  if(a==='rkslotx'){rkSlot=-1;return true}
- if(a==='rkput'){const t=rkTeam();if(rkSlot<0||rkSlot>=t.length)return true;const j=t.indexOf(x);if(j>=0)t[j]=t[rkSlot];t[rkSlot]=x;rkSlot=-1;return true}
- if(a==='rkrem'){const t=rkTeam();if(rkSlot>=0)t[rkSlot]='';rkSlot=-1;return true}
- if(a==='rkauto'){const t=rkTeam(),b=rkEligible().sort((p,q)=>rkPower(q)-rkPower(p));for(let i=0;i<t.length;i++)t[i]=b[i]||'';rkSlot=-1;return true}
- if(a==='rkempty'){const t=rkTeam();t.fill('');rkSlot=-1;return true}
+ if(a==='rkput'){if(rkTab==='team')setTimeout(rkPublish,0);const t=rkTeam();if(rkSlot<0||rkSlot>=t.length)return true;const j=t.indexOf(x);if(j>=0)t[j]=t[rkSlot];t[rkSlot]=x;rkSlot=-1;return true}
+ if(a==='rkrem'){if(rkTab==='team')setTimeout(rkPublish,0);const t=rkTeam();if(rkSlot>=0)t[rkSlot]='';rkSlot=-1;return true}
+ if(a==='rkauto'){if(rkTab==='team')setTimeout(rkPublish,0);const t=rkTeam(),b=rkEligible().sort((p,q)=>rkPower(q)-rkPower(p));for(let i=0;i<t.length;i++)t[i]=b[i]||'';rkSlot=-1;return true}
+ if(a==='rkempty'){if(rkTab==='team')setTimeout(rkPublish,0);const t=rkTeam();t.fill('');rkSlot=-1;return true}
  if(a==='rkrev'){rkRevenge(+x);return true}
  if(a==='rkclear'){rkState().last=null;rkB=null;rkBInfo=null;return true}
  if(a==='rkspeed'){rkBSpeed=+x;return true}
@@ -97,23 +172,17 @@ function rkAct(a,x){
   rkState().name=v;rkPublish();rkBd.st='idle';toast('Name saved: '+v);return true}
  if(a==='rkrefresh'){rkLoadBoard(true);return true}
  if(a==='rkfight'){
-  if(rkB)return true;const sel=rkPicked(),rk=rkState(),before=rankedInfo(rk.pr),n=sel.length,o=rkResolveOpp(n);
-  if(o.loading)return true;
-  const sq=rankedSquad(sel),en=o.enemies.map(e=>({...e,fx:(e.fx||[]).slice()}));
-  const r=rankedPlay(rkMode,sel,o.ghost||null);
-  if(r){
-   const after=rankedInfo(rk.pr),nc=(rk.cgNew||[]).splice(0);
-   save();rkPublish();
-   rkB=new Battle(sq,en,r.seed,{});rkB.noFocus=1;rkBInfo={title:RK_MODES[r.mode].label+(r.foe?' · vs '+rkEsc(r.foe):''),res:()=>rk.last?rkResultHTML(rk.last):btn('rkclear','OK','','ghost')};rkBLog=[];rkBAcc=0;
-   rkWith(()=>dgSay('The fight begins!'));sfx('dgFightStart');
-   rkBEnd=()=>{
-   if(!r.win)sfx('dgCowFaint');
-   if(r.rankChange>0){setTimeout(()=>sfx('shine'),700);toast('Rank up! You are now '+after.label+'.'+(nc.length?' Rank reward: '+nc.join(', ')+'.':''))}
-   else if(r.rankChange<0){setTimeout(()=>sfx('lessJuicy'),700);toast('Dropped to '+after.label+'.')}
-   else if(r.win&&(rk.streak===5||rk.streak===10||rk.streak%25===0))toast('Win streak: '+rk.streak+'!');
-   };
-  }
+  if(rkB||rkMM)return true;const err=rankedCheck(rkMode,rkPicked());if(err){toast(err);return true}
+  if(rkNet()&&rkMode!=='b')rkLoadGhosts(rkState().pr);
+  const ms=2000+Math.random()*3000;rkMM={msg:'Finding an opponent…',t0:Date.now()};sfx('whoosh');
+  setTimeout(()=>{rkMM=null;rkStartRanked();render()},ms);
   return true}
+ if(a==='rkmmx'){return true}
+ if(a==='rkfadd'){const el=document.getElementById('rkfcode');rkAddFriend(el?el.value:'');return true}
+ if(a==='rkfrem'){const rk=rkState();rk.friends=rk.friends.filter(f=>f.uid!==x);return true}
+ if(a==='rkfstar'){const g=rkBd.list.find(p=>p.uid===x),rk=rkState();if(g&&!rk.friends.some(f=>f.uid===x)){rk.friends.push({uid:x,name:g.name});toast(g.name+' added to your friends.')}return true}
+ if(a==='rkffight'){rkFriendly(x);return true}
+ if(a==='rkcopy'){try{navigator.clipboard.writeText(x);toast('Friend code copied.')}catch(e){}return true}
  return false;
 }
 function rkResultHTML(r){
@@ -165,8 +234,12 @@ function rkTeamHTML(){
    return `<div class="rkrev" data-rar="${k.r}"><div class="rka" ${tap(t.id)}>${art(k)}</div><div class="grow"><b>${k.name}</b><br><small class="mute">Lv ${en.lv} · ${en.star}★ · held by ${FARMS[t.farm]||'a rival farm'}</small>${me?`<br><small>${p}% win chance · ${rankedLabel(p)}</small>`:''}</div>${btn('rkrev','Raid back',i,'go',!me||fl<1||!!rkB)}</div>`}).join('')+'</div>';
  }
  h+=rkSec('rev','Revenge raids',S.taken.length,rv);
- const mine=rankedMyTeam();
- h+=rkSec('def','Defence team',null,mine.length?`<small class="mute">Real players can meet this team in their Fight tab. It is your 5 strongest barn cows${rkNet()?'':' (needs cloud saving to be shared)'}.</small><div class="rkfoes">${mine.map(c=>{const k=BY[c.id];return `<span class="rkfoe" data-rar="${k.r}" ${tap(c.id)}><i class="c-rib-dot"></i>${k.name.replace(' cow','')} <small>Lv ${c.lv} · ${c.star}★</small></span>`}).join('')}</div>`:emptyHTML('Put cows in your barn to build a defence team.','','sm'));
+ const dt=rkTeam('def'),dn=dt.filter(Boolean).length;
+ let dh=`<small class="mute">Real players can meet this team in their Fight tab${rkNet()?'':' (needs cloud saving to be shared)'}. ${dn?'':'Leave it empty and your 5 strongest barn cows defend.'}</small>
+ <div class="row rkteamh"><span class="grow"><small class="mute">${dn}/5</small></span><button data-act="rkauto">Auto-fill best</button>${dn?btn('rkempty','Clear','','ghost'):''}</div>
+ <div class="rkslots" style="--cols:5">${dt.map(rkSlotHTML).join('')}</div>`;
+ if(rkSlot>=0&&rkSlot<dt.length)dh+=rkPickerHTML(dt);
+ h+=rkSec('def','Defence team',dn||null,dh);
  return h;
 }
 
@@ -194,18 +267,11 @@ function rkFightHTML(rk,inf){
  h+=`<div class="row rkteamh"><h3 class="grow rkh3">Your squad <small class="mute">${n}/${M.n[1]}${M.n[0]!==M.n[1]?' (min '+M.n[0]+')':''}</small></h3><button data-act="rkauto">Auto-fill best</button>${n?btn('rkempty','Clear','','ghost'):''}</div>`;
  h+=`<div class="rkslots${M.n[1]>5?' many':''}" style="--cols:${M.n[1]>5?5:M.n[1]}">${team.map(rkSlotHTML).join('')}</div>`;
  if(rkSlot>=0&&rkSlot<team.length)h+=rkPickerHTML(team);
- if(rkNet()&&rkMode!=='b')h+=`<div class="seg rksrc" role="group" aria-label="Opponent">${[['gen','Generated'],['ghost','Real players']].map(([k,l])=>`<button data-act="rksrc" data-arg="${k}" aria-pressed="${k===rkSrc}">${l}</button>`).join('')}</div>`;
- h+=`<h3 class="rkh3">Opponent</h3>`;
- if(err){h+=`<div class="panel rkopp"><small class="mute">${ico('lock')} ${n<M.n[0]?'Fill '+(M.n[0]-n)+' more slot'+(M.n[0]-n>1?'s':'')+' to fight. Tap an empty slot.':err}</small></div>`;return h+`<div class="row" style="margin-top:12px">${btn('rkfight','Fight','','go',true)}</div>`+(rk.last?rkResultHTML(rk.last):'')}
- const o=rkResolveOpp(n);
- if(o.loading)return h+`<div class="panel rkopp"><small class="mute">Looking for a real team near your PR…</small></div><div class="row" style="margin-top:12px">${btn('rkfight','Fight','','go',true)}</div>`;
- const sq=rankedSquad(sel),key=rk.pr+':'+rk.seed+':'+(o.who||'')+':'+sq.map(c=>c.id+c.lv+c.star+c.fx.join()).join();
- if(key!==rkOddsKey){rkOddsKey=key;rkOddsVal=rankedOdds(sq,o.enemies)}
- const p=rkOddsVal;
- h+=`<div class="panel rkopp"><div class="row"><div class="ring ${p>=60?'hi':p>=40?'mid':'lo'}" style="--p:${p}" role="img" aria-label="${p}% win chance"><b>${p}%</b></div><div class="grow"><b>${rankedLabel(p)}</b><br><small class="mute">${o.who?rkEsc(o.who)+' · '+rkPrs(o.gpr)+' PR':inf.label+' opponent'}, ${n} cow${n>1?'s':''}</small>${o.note?`<br><small class="mute">${o.note}</small>`:''}</div></div>
- <div class="rkfoes">${o.enemies.map(e=>{const k=BY[e.id];return `<span class="rkfoe" data-rar="${k.r}" ${tap(e.id)}><i class="c-rib-dot"></i>${k.name.replace(' cow','')} <small>Lv ${e.lv} · ${e.star}★ · ${R[k.r]}</small></span>`}).join('')}</div></div>`;
- h+=`<div class="row" style="margin-top:12px">${btn('rkfight','Fight','','go',false)}</div>`;
- if(rk.last)h+=rkResultHTML(rk.last);
+ if(rkMM)h+=`<div class="rkmm" role="status"><span class="rkspin" aria-hidden="true"></span><b>${rkMM.msg}</b><small class="mute">Matching you with a farm near your rank</small></div>`;
+ else{
+  const why=err?(n<M.n[0]?'Fill '+(M.n[0]-n)+' more slot'+(M.n[0]-n>1?'s':'')+' to fight. Tap an empty slot.':err):'';
+  h+=`<button class="rkbig go" data-act="rkfight"${err?' disabled':''}>${ico('sword')}<span>Fight</span></button>${why?`<p class="mute rkwhy">${ico('lock')} ${why}</p>`:''}`;
+ }
  return h;
 }
 
@@ -213,14 +279,15 @@ function rkFightHTML(rk,inf){
 function rkWith(fn){const b0=dgB,l0=dgLog;dgB=rkB;dgLog=rkBLog;try{return fn()}finally{rkBLog=dgLog;dgB=b0;dgLog=l0}}
 function rkDone(){if(rkBEnd){const f=rkBEnd;rkBEnd=null;f()}}
 function rkSkip(){if(!rkB||rkB.over)return;const from=rkB.events.length;let n=0;while(!rkB.over&&n++<5000)rkB.step();rkWith(()=>dgEvents(rkB.events.slice(from),false));rkDone()}
+const rkResBox=o=>`<div class="panel dgres ${o.win?'win':'lose'}"><h2 style="margin:0">${o.win?'Victory!':'Defeat'}</h2>${o.line?`<p>${o.line}</p>`:''}<div class="row">${btn('rkclear','Continue','','go')}</div></div>`;
 function rkArenaHTML(){
- const big=rkB.units.filter(u=>!u.tmp).length>10,b=rkB,inf=rkBInfo||{title:'Fight',res:()=>''};
+ const big=rkB.units.filter(u=>!u.tmp).length>10,b=rkB,inf=rkBInfo||{title:'Fight',res:()=>({win:b.win,line:''})};
  const inner=rkWith(()=>dgArenaInner()).replace(/data-dg="tgt"/g,'');
  return `<div class="rkview"><div class="panel dghead"><div class="row"><span class="grow dghd">${inf.title} · <span id="dgT">${b.t.toFixed(0)}</span>s</span>
  ${[1,2,4].map(n=>btn('rkspeed','×'+n,n,rkBSpeed===n?'go':'',b.over)).join('')}${btn('rkskip','Skip','','',b.over)}</div></div>
  <div id="dgArena" class="dgb${big?' rkbig':''}">${inner}</div>
- <div class="panel dgmerge"><div id="dgLog" class="dglog">${rkWith(()=>dgLogRows())}</div></div>
- </div>${b.over?inf.res():''}`;
+ <div class="panel dgmerge"><div id="dgLog" class="dglog">${rkWith(()=>dgLogRows())}</div><div id="dgRes">${b.over?rkResBox(inf.res()):''}</div></div>
+ </div>`;
 }
 setInterval(()=>{
  const b=rkB;if(!b||b.over||tab!=='Raids'||document.hidden)return;
@@ -238,6 +305,12 @@ function rkBoardHTML(rk){
  <small class="mute">At season end your PR is multiplied by ${RK_KEEP}, and you get a reward for the best rank you reached.</small>
  <details><summary>Season rewards</summary><ul class="rkrewl">${RK_NAMES.map((n,i)=>`<li><b>${n}</b>: ${rkPrs(RK_REWARD.b[i])} berries${RK_REWARD.epic[i]?', '+RK_REWARD.epic[i]+' Epic':''}${RK_REWARD.bells[i]?', '+RK_REWARD.bells[i]+' Cowbell'+(RK_REWARD.bells[i]>1?'s':''):''}</li>`).join('')}</ul></details></div>`;
  if(!net)return h+`<div class="panel"><small class="mute">${ico('lock')} The leaderboard and real-player opponents need cloud saving. Turn it on in Settings, then come back.</small></div>`;
+ const me0=net.uid(),fr=rk.friends;
+ h+=`<div class="panel rkfr"><h3 class="rkh3" style="margin-top:0">Friends</h3><small class="mute">Friendly fights use your squad for the selected mode against your friend’s defence team. No PR, rewards or stamina are lost.</small>
+ <div class="row rkcode"><span class="grow">Your friend code: <code>${rkEsc(me0)}</code></span>${btn('rkcopy','Copy',rkEsc(me0),'ghost')}</div>
+ <div class="row"><input id="rkfcode" type="text" maxlength="64" placeholder="Paste a friend code" autocomplete="off" class="grow">${btn('rkfadd','Add friend','','')}</div>
+ ${rkMM?`<div class="rkmm sm" role="status"><span class="rkspin" aria-hidden="true"></span><b>${rkMM.msg}</b></div>`:''}
+ ${fr.length?`<ul class="rkfl">${fr.map(f=>`<li><b class="grow">${rkEsc(f.name)}</b>${btn('rkffight','Fight',f.uid,'go',!!rkMM)}${btn('rkfrem','Remove',f.uid,'ghost')}</li>`).join('')}</ul>`:'<small class="mute">No friends yet. Share your code, or tap ☆ on the leaderboard.</small>'}</div>`;
  h+=`<div class="panel"><div class="row"><label class="grow" for="rkname"><b>Your name</b></label><input id="rkname" type="text" maxlength="16" value="${rkEsc(rk.name)}" placeholder="Farmer" autocomplete="off">${btn('rkname','Save','','')}</div></div>`;
  h+=`<div class="row"><h3 class="grow rkh3">Top players</h3>${btn('rkrefresh','Refresh','','ghost')}</div>`;
  if(rkBd.st==='loading'&&!rkBd.list.length)h+='<div class="panel"><small class="mute">Loading…</small></div>';
@@ -245,7 +318,7 @@ function rkBoardHTML(rk){
  else if(!rkBd.list.length)h+='<div class="panel"><small class="mute">Nobody is on the board yet this season. Win a fight to be first.</small></div>';
  else{
   const me=window.rkNet.uid();
-  h+=`<ol class="rkboard">${rkBd.list.map((g,i)=>`<li class="${g.uid===me?'me':''}"><span class="pos">${i+1}</span>${rkBadge(g.pr)}<span class="grow"><b>${rkEsc(g.name)}</b><br><small class="mute">${rankedInfo(g.pr).label} · ${g.w}W / ${g.l}L</small></span><b>${rkPrs(g.pr)}</b></li>`).join('')}</ol>`;
+  h+=`<ol class="rkboard">${rkBd.list.map((g,i)=>`<li class="${g.uid===me?'me':''}"><span class="pos">${i+1}</span>${rkBadge(g.pr)}<span class="grow"><b>${rkEsc(g.name)}</b><br><small class="mute">${rankedInfo(g.pr).label} · ${g.w}W / ${g.l}L</small></span><b>${rkPrs(g.pr)}</b>${g.uid===me?'':rk.friends.some(f=>f.uid===g.uid)?btn('rkffight','Fight',g.uid,'go sm',!!rkMM):btn('rkfstar','☆',g.uid,'ghost sm')}</li>`).join('')}</ol>`;
  }
  return h;
 }

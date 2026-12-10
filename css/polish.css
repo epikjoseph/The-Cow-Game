@@ -154,3 +154,5 @@ nav button{color:var(--navtx)}
 
 @media (prefers-reduced-motion:reduce){.pcur.ready,.mtrack .ms.ready svg.ico,.shine::after,.pop-in,.mq,.cfladder li.now,.cfcash::after,.go.crgo.cash::after,.slot i.roll,.cfbox .wb{animation:none!important}.mq{opacity:.55}.mtrack .mfill i{transition:none}}
 body.fxoff .mq{opacity:.55}
+/* pull results: bigger Collect button, a little lower */
+.rout .rdone{margin-top:28px;padding:18px 64px;font-size:2em;border-radius:20px;min-width:240px}

@@ -8,7 +8,7 @@ const got=tick();achCheck();render();if(got>=1)toast('While you were away your c
 let sig='';
 for(const ev of ['pointerdown','keydown','scroll','pointermove'])addEventListener(ev,()=>lastInput=Date.now(),{passive:true});
 setInterval(()=>{if(document.hidden){if(attack){attack=null;showAttack()}return}
- if(beltTick()&&tab==='Conveyor'){$('#bc').innerHTML=beltHTML();if($('#hc'))$('#hc').innerHTML=beltHTML(1)};
+ if(beltTick()&&tab==='Conveyor'){$('#bc').innerHTML=beltHTML();if($('#hc'))$('#hc').innerHTML=beltHTML(1);if($('#cbc'))$('#cbc').innerHTML=beltHTML('cb')};
  document.querySelectorAll('[data-until]').forEach(e=>e.textContent=Math.max(0,Math.ceil((e.dataset.until-Date.now())/1000)));
  attackTick()},500);
 setInterval(()=>{tick();const s=Object.values(S.cows).map(c=>c.st).join('')+day(Date.now());if(sig&&s!==sig&&tab!=='Farm'&&tab!=='Conveyor'&&tab!=='Settings')render();sig=s;if(achCheck()&&tab==='Farm')render();refresh();save()},1000);
