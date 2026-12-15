@@ -40,7 +40,9 @@ body[data-tab=Raids]{--tab:#ff6a5a}
 body[data-tab=Dungeon]{--tab:#9a3fe0;--on:#fff}
 body[data-tab=Farm]{--tab:#72d84a}
 body[data-tab=Charity]{--tab:#ffd24a}
-body[data-tab=Settings]{--tab:#3fe0c0}
+/* Settings: neutral greys, black-on-white (light) and white-on-charcoal (dark). No tint, no glow. */
+body[data-tab=Settings]{--tab:#2b2f36;--on:#fff;--bg:#f4f5f7;--card:#fff;--raised:#fff;--well:#eef0f3;--line:#d5d9df;--mute:#5d6570;--glowa:0%;--washa:0%;--dot:rgba(0,0,0,.05)}
+:root[data-theme=dark] body[data-tab=Settings]{--tab:#e8eaed;--on:#111317;--bg:#0f1114;--card:#181b20;--raised:#1e2228;--well:#121418;--line:#30353d;--mute:#9aa1ab;--dot:rgba(255,255,255,.04)}
 /* derived tokens: declared where --tab can change (body, and each nav key) */
 body,nav button{
  --edge:color-mix(in srgb,var(--tab) 78%,var(--edgebase));

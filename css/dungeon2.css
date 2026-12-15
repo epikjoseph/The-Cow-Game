@@ -229,3 +229,64 @@ body[data-tab=Dungeon] header.bar{background-image:radial-gradient(120% 55% at 5
 #dgArena.rkbig .dgvs{width:30px;height:30px;font-size:11px}
 @media (max-width:640px){#dgArena.rkbig{grid-template-columns:1fr}#dgArena.rkbig .dgu .dgart{height:34px}}
 .rkview .dgmerge,.rkview .dghead{--card:#1b1030;--fg:#eef2ff;--mute:rgba(238,242,255,.72);--line:#3b2a66;background:#1b1030;color:#eef2ff}
+
+/* ---------- 15. light theme: the Dungeon tab goes light (pale lavender stone, daylight torches).
+   Dark theme is untouched. Results banners, element chips and spell cards stay dark on purpose (badges). ---------- */
+:root:not([data-theme=dark]) body[data-tab=Dungeon]{
+ color-scheme:light;
+ --bg:#f3effb;--card:#ffffff;--raised:#f7f3ff;--well:#ece6f7;--fg:#1f1534;--mute:#564a6e;--line:#cdbfe6;--edgebase:#1f1534;--glowa:28%;--washa:26%;--on:#fff;
+ --stone0:#e4daf5;--stone1:#f2edfb;--stone2:#e9e1f8;--stext:#1f1534;--smute:#564a6e;
+ background-image:radial-gradient(120% 55% at 50% -8%,color-mix(in srgb,var(--tab) var(--washa),transparent),transparent 70%),radial-gradient(rgba(31,21,52,.06) 1px,transparent 1.6px);
+ background-size:auto,24px 24px}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] header.bar{background-image:radial-gradient(120% 55% at 50% -8%,color-mix(in srgb,var(--tab) var(--washa),transparent),transparent 70%),radial-gradient(rgba(31,21,52,.06) 1px,transparent 1.6px);background-size:auto,24px 24px}
+/* stage: soft stone, warm light, no heavy vignette */
+:root:not([data-theme=dark]) body[data-tab=Dungeon] #dgArena.dgb{
+ background:
+  radial-gradient(ellipse 60% 50% at 6% 0,color-mix(in srgb,var(--torch) 22%,transparent),transparent 70%),
+  radial-gradient(ellipse 60% 50% at 94% 0,color-mix(in srgb,var(--torch) 22%,transparent),transparent 70%),
+  repeating-linear-gradient(90deg,transparent 0 78px,rgba(31,21,52,.05) 78px 80px),
+  repeating-linear-gradient(0deg,transparent 0 38px,rgba(31,21,52,.06) 38px 40px),
+  linear-gradient(var(--stone1),var(--stone0));
+ box-shadow:0 0 0 1.5px rgba(255,255,255,.7) inset,0 0 18px var(--glow),0 6px 0 color-mix(in srgb,var(--tab) 35%,#fff)}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] #dgArena.dgb::before{background:radial-gradient(ellipse 70% 100% at 50% 100%,color-mix(in srgb,var(--torch) 18%,transparent),transparent 72%);border-top-color:rgba(31,21,52,.08)}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] #dgArena.dgb::after{background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(60,30,90,.12))}
+/* units */
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgu{box-shadow:0 0 0 1.5px rgba(255,255,255,.6) inset,0 0 12px -3px color-mix(in srgb,var(--fc) 55%,transparent),0 4px 0 color-mix(in srgb,var(--fc) 45%,#fff)}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgu.foe{background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--foe) 18%,#fff),#fbeef0 72%)}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgu .dgart{background:radial-gradient(circle at 50% 66%,#fff 0,color-mix(in srgb,var(--fc) 22%,#fff) 50%,color-mix(in srgb,var(--fc) 30%,var(--stone0)) 100%)}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgu .dgart svg{filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgu .nm{color:var(--fg);text-shadow:none}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgu .cdr::after{background:#fff}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgchip:not([class*=el-]):not(.boss){background:rgba(31,21,52,.07);color:var(--fg);border-color:var(--line)}
+/* head bar, log */
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dghead,
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgmerge{box-shadow:0 0 0 1.5px rgba(255,255,255,.7) inset,0 0 12px var(--glow)}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dghead .dghfloor{color:var(--title);text-shadow:none}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dglog .lg-heal::before{color:#1b8a3a}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dglog .lg-st::before{color:#7a3fc0}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dglog .lg-kd::before{color:#c0392b}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dglog .lg-ev::before{color:#b07800}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgmerge .dglog div:last-child{color:var(--fg)}
+/* headings and labels that were white for the dark stone */
+:root:not([data-theme=dark]) body[data-tab=Dungeon] :is(.dgmain h2,.dgintro h2,.dgrecap h2){color:var(--title);text-shadow:none}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] :is(.dghud>.row>b.grow,.dgsqc b,.dgstats b,.dgrelc b,.dgnode h3,.dgprac>summary,.dgrelwrap>summary,.dgclv b){color:var(--fg);text-shadow:none}
+/* run HUD, trail, squad */
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dghud{box-shadow:0 0 0 1.5px rgba(255,255,255,.7) inset,0 0 12px var(--glow)}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgclv{background:#effbe9;color:#1f5a14}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgtrail span:not(.dgnow){background:#fff}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgsqc .dgart{background:radial-gradient(circle at 50% 62%,#fff 0,color-mix(in srgb,var(--rc,#b9dd8f) 25%,#fff) 55%,color-mix(in srgb,var(--rc,#b9dd8f) 35%,var(--stone0)) 100%)}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgsqc{box-shadow:0 0 0 1.5px rgba(255,255,255,.6) inset,0 0 10px -3px color-mix(in srgb,var(--rc,#b9dd8f) 55%,transparent),0 3px 0 color-mix(in srgb,var(--rc,#b9dd8f) 45%,#fff)}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgsqc .hpb,
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgplate .pbar{background:#e2dbee;border-color:rgba(31,21,52,.25);box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgtags span{background:rgba(31,21,52,.06)}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgtags .up{background:#fff6d6;border-color:#d8a92a;color:#7a4b00}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgtags .cur{background:#f3e8ff;color:#5a2a9a}
+/* home, relics, shop, nodes, medallions */
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgpip{border-color:#b9acd2;background:#e6def3;box-shadow:inset 0 1px 2px rgba(0,0,0,.15)}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgslot{background:rgba(31,21,52,.04)}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgrelc{background:#fffaf0}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgshopbar{background:linear-gradient(#fff0f8,#ffe2f1)}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgprice{background:#fff8e0;color:#7a4b00;border-color:#d8a92a}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgsay{color:#9a2a6a}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgn-em{background:radial-gradient(circle at 50% 30%,#fff,color-mix(in srgb,var(--tab) 22%,#fff) 75%)}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgintro{box-shadow:0 0 0 1.5px rgba(255,255,255,.7) inset,0 0 14px color-mix(in srgb,var(--foe) 30%,transparent)}

@@ -170,7 +170,7 @@ function rkProfHTML(p){
   <div class="rkphead"><span class="rkav huge">${avatarSVG(p.avatar)}</span><div class="grow"><h2>${rkEsc(p.name)}</h2><div class="rkprank">${rkBadge(p.pr)}<span><b>${inf.label}</b><br><small>${rkPrs(p.pr)} PR · ${p.w}W / ${p.l}L${games?' · '+wr+'% wins':''}</small></span></div></div></div>
   <div class="rkstats2">${stat('💩 ','Poo',fmtS(pf.poo||0))}${stat('🔔 ','Golden Cowbells',rkPrs(pf.bells||0))}${stat('','Cows collected',(pf.col||0).toFixed(0)+'%')}${stat('','Achievements',(pf.ach||0).toFixed(0)+'%')}${stat('','Gambling profit',typeof pnlTxt==='function'?pnlTxt(pnl):rkPrs(pnl),pnl>0?'up':pnl<0?'down':'')}</div>
   <h3>Top cows</h3>${top.length?`<div class="rkptop">${top.map(c=>{const k=BY[c.id];return `<div class="rkinv" data-rar="${k.r}"><div class="rka">${art(k)}</div><b>${k.name.replace(' cow','')}</b><small>Lv ${rkPrs(c.lv)} · ${c.star}★</small></div>`}).join('')}</div>`:'<small class="mute">No cows shared yet.</small>'}
-  ${p.me?'':`<div class="row rkpbtn">${btn('rkffight','Fight',p.uid,'go',!!rkMM||!!rkB)}${fr?'':btn('rkfstar','☆ Add friend',p.uid,'')}</div>`}</div>`;
+  ${p.me?'':`<div class="row rkpbtn">${btn('rkffight','Fight',p.uid,'go',!!rkMM||!!rkB)}</div>`}</div>`;
 }
 function rkProfOpen(uid){
  rkProfClose();
@@ -339,14 +339,14 @@ function rkSocialHTML(){
  <div class="row rkcode"><span class="grow">Your friend code: <code>${rkEsc(me0)}</code></span>${btn('rkcopy','Copy',rkEsc(me0),'ghost')}</div>
  <div class="row"><input id="rkfcode" type="text" maxlength="64" placeholder="Paste a friend code" autocomplete="off" class="grow">${btn('rkfadd','Add friend','','')}</div>
  ${rkMM?`<div class="rkmm sm" role="status"><span class="rkspin" aria-hidden="true"></span><b>${rkMM.msg}</b></div>`:''}
- ${fr.length?`<ul class="rkfl">${fr.map(f=>`<li><button class="rkwho grow" data-act="rkprof" data-arg="${f.uid}"><b>${rkEsc(f.name)}</b><small class="mute">View profile</small></button>${btn('rkffight','Fight',f.uid,'go',!!rkMM)}${btn('rkfrem','Remove',f.uid,'ghost')}</li>`).join('')}</ul>`:'<small class="mute">No friends yet. Share your code, or tap ☆ on the leaderboard. You can fight anyone on the board too.</small>'}</div>`;
+ ${fr.length?`<ul class="rkfl">${fr.map(f=>`<li><button class="rkwho grow" data-act="rkprof" data-arg="${f.uid}"><b>${rkEsc(f.name)}</b><small class="mute">View profile</small></button>${btn('rkffight','Fight',f.uid,'go',!!rkMM)}${btn('rkfrem','Remove',f.uid,'ghost')}</li>`).join('')}</ul>`:'<small class="mute">No friends yet. Share your code, or paste a friend's code above. You can fight anyone on the leaderboard too.</small>'}</div>`;
  h=h.replace('<div class="panel rkfr">',`<div class="panel rkme"><div class="row"><button class="rkav big" data-act="rkavx" aria-label="Change your picture">${avatarSVG(rk.avatar<0?0:rk.avatar)}<i>✎</i></button><div class="grow"><b class="rkmen">${rkEsc(rk.name||'Farmer')}</b><br><small class="mute">${ico('lock')} Names are permanent. An admin can change rude ones.</small></div>${btn('rkprof','View profile',me0,'')}</div>${rkAvOpen?`<div class="avpick">${AVATARS.map((_,i)=>`<button data-act="rkav" data-arg="${i}" aria-pressed="${i===rk.avatar}" aria-label="Picture ${i+1}">${avatarSVG(i)}</button>`).join('')}</div>`:''}</div><div class="panel rkfr">`);
  return h;
 }
 function rkBoardHTML(rk){
  const net=rkNet();
  let h=`<div class="panel"><div class="row"><b class="grow">Season ${rk.season}</b><small class="mute">ends in ${rkLeft()}</small></div>
- <small class="mute">At season end you get rewarded for the best rank you reached.</small>
+ <small class="mute">At season end your PR is multiplied by ${RK_KEEP}, and you get a reward for the best rank you reached.</small>
  <details><summary>Season rewards</summary><ul class="rkrewl">${RK_NAMES.map((n,i)=>`<li><b>${n}</b>: ${rkPrs(RK_REWARD.b[i])} berries${RK_REWARD.epic[i]?', '+RK_REWARD.epic[i]+' Epic':''}${RK_REWARD.bells[i]?', '+RK_REWARD.bells[i]+' Cowbell'+(RK_REWARD.bells[i]>1?'s':''):''}</li>`).join('')}</ul></details></div>`;
  if(!net)return h+`<div class="panel"><small class="mute">${ico('lock')} The leaderboard and real-player opponents need cloud saving. Turn it on in Settings, then come back.</small></div>`;
  h+=`<div class="row"><h3 class="grow rkh3">Top players</h3>${btn('rkrefresh','Refresh','','ghost')}</div>`;
@@ -355,7 +355,7 @@ function rkBoardHTML(rk){
  else if(!rkBd.list.length)h+='<div class="panel"><small class="mute">Nobody is on the board yet this season. Win a fight to be first.</small></div>';
  else{
   const me=window.rkNet.uid();
-  h+=`<ol class="rkboard">${rkBd.list.map((g,i)=>`<li class="${g.uid===me?'me':''}"><span class="pos">${i+1}</span>${rkBadge(g.pr)}<button class="rkwho grow" data-act="rkprof" data-arg="${g.uid}"><span class="rkav">${avatarSVG(g.avatar)}</span><span><b>${rkEsc(g.name)}</b><br><small class="mute">${rankedInfo(g.pr).label} · ${g.w}W / ${g.l}L</small></span></button><b>${rkPrs(g.pr)}</b>${g.uid===me?'':btn('rkffight','Fight',g.uid,'go sm',!!rkMM)+(rk.friends.some(f=>f.uid===g.uid)?'':btn('rkfstar','☆',g.uid,'ghost sm'))}</li>`).join('')}</ol>`;
+  h+=`<ol class="rkboard">${rkBd.list.map((g,i)=>`<li class="${g.uid===me?'me':''}"><span class="pos">${i+1}</span>${rkBadge(g.pr)}<button class="rkwho grow" data-act="rkprof" data-arg="${g.uid}"><span class="rkav">${avatarSVG(g.avatar)}</span><span><b>${rkEsc(g.name)}</b><br><small class="mute">${rankedInfo(g.pr).label} · ${g.w}W / ${g.l}L</small></span></button><b>${rkPrs(g.pr)}</b>${g.uid===me?'':btn('rkffight','Fight',g.uid,'go sm',!!rkMM)}</li>`).join('')}</ol>`;
  }
  return h;
 }
