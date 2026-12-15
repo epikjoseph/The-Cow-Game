@@ -201,9 +201,9 @@ function dgFightHTML(){
   const fl=run?`Floor ${run.floor}`:`Floor ${g.floor}`,det=run?`${node?NODE[node.type].name:'Fight'} · ${dgActName(run.floor)}`:`Practice · ${dgActName(g.floor)}`;
   return `<div class="panel dghead"><div class="dghfloor">${fl}</div><div class="row"><span class="grow dghd">${det} · <span id="dgT">${b.t.toFixed(0)}</span>s</span>
   ${[1,2,4].map(n=>dbtn('dgspeed','×'+n,n,dgSpeed===n?'go':'',b.over)).join('')}${dbtn('dgskip','Skip','','',b.over)}</div></div>
+  <div id="dgRes" class="dgmerge dgresbox">${b.over?dgResultHTML():''}</div>
   ${dgBannerOn?dgBannerHTML():''}${dgPlateHTML()}<div id="dgArena" class="dgb">${dgArenaInner()}</div>
-  <div class="row dgcalls"><button id="dgRally" data-dg="rally" class="go">Rally</button><button id="dgFocus" data-dg="focus" aria-pressed="${dgArmed}">Focus</button><span class="mute" id="dgHint"></span></div>
-  <div class="panel dgmerge"><div id="dgLog" class="dglog">${dgLogRows()}</div><div id="dgRes">${b.over?dgResultHTML():''}</div></div>`;
+  <div class="row dgcalls"><button id="dgRally" data-dg="rally" class="go">Rally</button><button id="dgFocus" data-dg="focus" aria-pressed="${dgArmed}">Focus</button><span class="mute" id="dgHint"></span></div>`;
 }
 function dgResultHTML(){
   const b=dgB,r=b.result(),mine=r.units.filter(u=>u.side===0&&!u.tmp),left=mine.reduce((a,u)=>a+u.hp,0),tot=mine.reduce((a,u)=>a+u.maxhp,0);
@@ -307,7 +307,7 @@ function dgDraw(){
   if(f){const c=b.callCd.focus;f.disabled=b.over||c>0;f.setAttribute('aria-pressed',dgArmed);f.textContent=c>0&&!b.over?`Focus ${Math.ceil(c)}s`:dgArmed?'Tap an enemy':'Focus'}
   if(h)h.textContent=b.over?'':b.callCd.focus<=0?'Tap an enemy to Focus it.':'';
   const L=$('#dgLog');if(L)L.innerHTML=dgLogRows();
-  if(b.over&&$('#dgRes')&&!$('#dgRes').innerHTML){$('#dgRes').innerHTML=dgResultHTML()}
+  if(b.over&&$('#dgRes')&&!$('#dgRes').innerHTML){const R=$('#dgRes');R.innerHTML=dgResultHTML();if(R.classList.contains('dgresbox'))R.scrollIntoView({block:'nearest'})}      // the result sits above the arena: bring it into view if it is off screen
 }
 
 function dgStart(seed){          /* a practice fight */

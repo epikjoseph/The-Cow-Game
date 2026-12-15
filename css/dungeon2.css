@@ -295,3 +295,9 @@ body[data-tab=Dungeon] header.bar{background-image:radial-gradient(120% 55% at 5
 .dgban.skip{--edge:#3fd0e0;--bgd:radial-gradient(circle at 50% 22%,#d5fbff 0,#3fb8d0 30%,#1c5a8a 65%,#0b2040 100%)}
 .dgban.skip .dgpart,.dgintro .dgpart:not(:has(svg)){display:grid;place-items:center;font-size:56px;line-height:1}
 .dgtrail span[data-t=skip]{--nc:#3fd0e0}
+
+/* ---------- 17. the result sits between the floor header and the arena (no log under the fight any more) ---------- */
+#dgRes.dgresbox{margin:12px 0;padding:0;border:0;background:none;box-shadow:none;scroll-margin:170px 0 16px}
+#dgRes.dgresbox:empty{display:none}
+#dgRes.dgresbox .dgres{margin:0}
+#dgRes.dgresbox .dgres .mute{color:rgba(255,255,255,.78)}
