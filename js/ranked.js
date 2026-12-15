@@ -100,6 +100,7 @@ function rkState(){
 }
 /* reaching a rank gives its cow and the cows of every rank below it, once each */
 function rkGrantCows(r){
+ if(!isOpen('Raids'))return []; /* Bronze is the starting rank, so without this a new farm got its cow before Ranked opened */
  const top=rankedInfo(r.best).rank,names=[];
  while(r.cg<=top&&r.cg<RKIDS.length){
   const id=RKIDS[r.cg];r.cg++;
