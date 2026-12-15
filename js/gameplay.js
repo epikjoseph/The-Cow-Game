@@ -85,6 +85,7 @@ function resolve(who){
 function lockBarn(){const now=Date.now();if(now<S.lockReady)return;S.lockUntil=now+5*6e4;S.lockReady=now+20*6e4;attack=null;showAttack();toast('Barn locked for 5 minutes.')}
 function attackTick(){
  const now=Date.now(),away=document.hidden||now-lastInput>12e4;
+ if(!isOpen('Raids')){nextAttack=now+(360+Math.random()*360)*1000;return} /* no thieves until stolen cows can be won back */
  if(attack){if(away){attack=null;showAttack()}else if(now>=attack.until){resolve(defender());achCheck();render()}else $('#count').textContent=Math.ceil((attack.until-now)/1000);return}
  if(now>=nextAttack&&!away&&now>=S.lockUntil&&!pullBusy){if(Math.random()<raidChance())startAttack();nextAttack=now+(360+Math.random()*360)*1000}
 }
@@ -92,4 +93,4 @@ const bellsNow=()=>Math.floor(10*Math.sqrt(S.run/1e9));
 const best=()=>Object.keys(S.cows).sort((a,b)=>BY[b].r-BY[a].r||rate1(b)-rate1(a));
 /* a cow that enters the barn slots into place (best first) instead of going to the back */
 const sortBarn=()=>{const o=best();S.barn.sort((a,b)=>o.indexOf(a)-o.indexOf(b))};
-function mooving(){const n=bellsNow();keepSel=keepSel.filter(id=>S.cows[id]).slice(0,2);if(n<1)return;S.bells+=n;S.resets++;S.poo=0;S.run=0;S.tier=0;for(const id of Object.keys(S.cows))if(!keepSel.includes(id)&&BY[id].r<4)delete S.cows[id];for(const c of Object.values(S.cows))c.lv=1;if(!S.cows[S.guard])S.guard='';keepSel=[];S.barn=best().slice(0,CAP[0]);toast('The Great Moo-ving earned '+n+' Golden Cowbells.')}
+function mooving(){const n=bellsNow();keepSel=keepSel.filter(id=>S.cows[id]).slice(0,2);if(n<1)return;S.top=Math.max(S.top||1,S.tier+1);S.bells+=n;S.resets++;S.poo=0;S.run=0;S.tier=0;for(const id of Object.keys(S.cows))if(!keepSel.includes(id)&&BY[id].r<4)delete S.cows[id];for(const c of Object.values(S.cows))c.lv=1;if(!S.cows[S.guard])S.guard='';keepSel=[];S.barn=best().slice(0,CAP[0]);toast('The Great Moo-ving earned '+n+' Golden Cowbells.')}

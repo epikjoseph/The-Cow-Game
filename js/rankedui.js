@@ -135,7 +135,7 @@ function rkAddFriend(code){
   rk.friends.push({uid,name:g.name});save();toast(g.name+' added to your friends.');render()}).catch(()=>toast('Could not look that code up. Try again.'));
 }
 function rkFriendly(uid){
- const n=rkNet();if(!n||rkB||rkMM)return;
+ const n=rkNet();if(!n||rkB||rkMM)return;if(!isOpen('Raids')){toast('Raids unlock at barn level '+UNLOCK.Raids+'.');return}
  rkMM={msg:'Loading your friend’s team…',t0:Date.now()};
  n.player(uid).then(g=>{
   rkMM=null;if(!g){toast('That player has no team yet.');render();return}

@@ -98,3 +98,8 @@ body.farming #view .stools button:not(.go):hover{background:#2c4267}
 
 body.fxoff .barnsvg *,body.fxoff #farm .house{animation:none!important}
 @media (prefers-reduced-motion:reduce){.barnsvg *{animation:none!important}}
+
+/* locked tabs in the menu */
+nav button.nlock{opacity:.6;filter:grayscale(.75);border-style:dashed}
+nav button.nlock svg{width:18px;height:18px}
+nav button.nlock small{font-size:9px;line-height:1;white-space:nowrap}

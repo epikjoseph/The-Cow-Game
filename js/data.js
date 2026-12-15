@@ -16,6 +16,8 @@ const CAP=[3,4,5,6,7,8,9,10,11,13,14,16,18,19,21,23,24,26,28,30,32,34,36,38,40,4
 /* barn prices: the base list times BARN_X[0] at level 2, climbing smoothly to BARN_X[1] at level 50, rounded to 2 digits */
 const BARN_X=[10,1e8];
 const PRICE=[0,500,810,1300,2100,3400,5500,8900,14e3,23e3,37e3,61e3,98e3,16e4,26e4,41e4,67e4,1.1e6,1.7e6,2.8e6,4.5e6,7.3e6,12e6,19e6,31e6,50e6,81e6,13e7,21e7,34e7,55e7,89e7,1.4e9,2.3e9,3.7e9,6.1e9,9.8e9,16e9,26e9,41e9,67e9,11e10,17e10,28e10,45e10,73e10,1.2e12,1.9e12,3.1e12,5e12].map((p,i)=>p?+(p*BARN_X[0]*(BARN_X[1]/BARN_X[0])**((i-1)/48)).toPrecision(2):0);
+/* barn level that opens each tab: the more a tab speeds up the farm, the later it opens. Once open it stays open, also after the Great Moo-ving. */
+const UNLOCK={Charity:4,Conveyor:7,Dungeon:13,Raids:16};
 const KEY='cowgame-v1',REGEN=72e5,OFFMAX=8*36e5;
 const FX={midas:{name:'Midas',c:'#ffd23f',desc:'Generates berries on its own while it is in the barn: 1 per minute, plus 1 per star. In the Dungeon it earns extra Clovers after every fight.'},noneuc:{name:'Non-Euclidian',c:'#7be8ff',desc:'Its upgrade price grows 20% slower (+12% per level instead of +15%). In the Dungeon it makes shops 15% cheaper while it is in your squad.'},crashout:{name:'Crashout',c:'#ff6b6b',desc:'When a rival raider attacks it, it steals the raider. You still confirm to take it. In the Dungeon it hits back at anything that hits it.'}};
 const FXK=Object.keys(FX),FXCHANCE=.08,FXBUMP=.5;

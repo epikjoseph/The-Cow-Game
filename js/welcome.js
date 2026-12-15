@@ -9,7 +9,7 @@ const WELCOME={
     ['Your cows work for you','Cows in your barn make poo all the time, even while you are away (up to 8 hours).'],
     ['Spend poo to grow','Level up cows to make more poo, and upgrade your barn to fit more of them.'],
     ['Pull for new cows','Cows come in six rarities, Common up to Mythic. Duplicates add stars, which boost a cow even more.'],
-    ['Raids and the Dungeon','Raid rival farms to win their cows, and send a squad into the Dungeon to fight your way up the floors.']
+    ['Grow your barn to unlock more','Bigger barns open Charity, the Conveyor, the Dungeon and Raids. Locked tabs show the barn level they need.']
   ],
   cloudTitle:'Save your farm',
   cloudSteps:['Tap the gear icon to open Settings.','Find the Cloud save panel.','Tap Link Google account and sign in.'],

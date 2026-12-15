@@ -3,13 +3,14 @@ let lastScoop=0;
 document.addEventListener('keydown',e=>{if(e.repeat&&(e.key==='Enter'||e.key===' '))e.preventDefault()});
 document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.tab&&!isOpen(t.dataset.tab)){toast(t.dataset.tab+' unlocks at barn level '+UNLOCK[t.dataset.tab]+'.');return}
  if(t.dataset.tab){if(tab==='Farm'&&t.dataset.tab!=='Farm')S.achNew=[];tab=t.dataset.tab;confirmWhat='';sellId='';render();ambSync();return}
  const a=t.dataset.act,x=t.dataset.arg;if(!a)return;tick();
  if(rkAct(a,x)){achCheck();save();render();return}
  if(a==='scoop'){const n=performance.now();if(n-lastScoop<120)return;lastScoop=n;earn(Math.max(1,rate()*.05));save();refresh();return}
  if(a==='up'&&S.poo>=upCost(x)){S.poo-=upCost(x);S.cows[x].lv++;sfx('shine',{solo:1})}
  if(a==='up10'&&S.poo>=upCost10(x)){S.poo-=upCost10(x);S.cows[x].lv+=10;sfx('shine',{solo:1})}
- if(a==='barn'&&S.tier<49&&S.poo>=PRICE[S.tier+1]){S.poo-=PRICE[++S.tier];sfx('hammer',{solo:1})}
+ if(a==='barn'&&S.tier<49&&S.poo>=PRICE[S.tier+1]){const shut=Object.keys(UNLOCK).filter(k=>!isOpen(k));S.poo-=PRICE[++S.tier];S.top=Math.max(S.top||1,S.tier+1);sfx('hammer',{solo:1});const nw=shut.filter(isOpen);if(nw.length){sfx('shine');toast(nw.join(' and ')+' unlocked!')}}
  if(a==='upn'&&S.poo>=upCostN(x,upAmt)){S.poo-=upCostN(x,upAmt);S.cows[x].lv+=upAmt;sfx('shine',{solo:1})}
  if(a==='amt')upAmt=+x;
  if(a==='move'){const i=S.barn.indexOf(x);if(i>=0)S.barn.splice(i,1);else if(S.barn.length<CAP[S.tier]){S.barn.push(x);sortBarn()}}

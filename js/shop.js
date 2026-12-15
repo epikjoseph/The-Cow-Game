@@ -14,8 +14,8 @@ function barnHTML(){
  const t=S.tier,n=t+1,cos=k=>barnType(k)>=12?' cosmic':'',full=S.barn.length>=CAP[t];
  const h=`<div class="bhero${cos(t)}"><span class="bart">${barnSVG(t)}</span><div class="binfo"><div class="blv"><small>Level</small><b>${n}</b></div><span class="bname">${names[t]}</span><span class="bspace${full?' full':''}">${S.barn.length}/${CAP[t]} cows${full?' · full':''}</span></div></div>`;
  if(t>=49)return h+'<div class="bmax">Max level. There is no bigger barn.</div>';
- const look=barnType(n)!==barnType(t);
- return h+`<button class="bup" data-act="barn" data-arg="" aria-label="Upgrade the barn to level ${n+1}, ${names[n]}, for ${fmtS(PRICE[n])} poo"${S.poo<PRICE[n]?' disabled':''}><span class="btop"><span class="bnext${cos(n)}">${barnSVG(n)}</span><span class="bwhat"><small>Upgrade to level ${n+1}</small><b>${names[n]}</b><span>Room ${CAP[t]} → ${CAP[n]} cows</span>${look?'<span class="bnew">★ All-new barn</span>':''}</span></span><span class="bprice">${POO_ICON}${fmtS(PRICE[n])}</span><span class="bbar"><i id="bbar" style="width:${barnPct().toFixed(1)}%"></i></span></button>`;
+ const look=barnType(n)!==barnType(t),opens=Object.keys(UNLOCK).filter(k=>!isOpen(k)&&UNLOCK[k]===n+1);
+ return h+`<button class="bup" data-act="barn" data-arg="" aria-label="Upgrade the barn to level ${n+1}, ${names[n]}, for ${fmtS(PRICE[n])} poo"${S.poo<PRICE[n]?' disabled':''}><span class="btop"><span class="bnext${cos(n)}">${barnSVG(n)}</span><span class="bwhat"><small>Upgrade to level ${n+1}</small><b>${names[n]}</b><span>Room ${CAP[t]} → ${CAP[n]} cows</span>${opens.length?`<span class="bnew">★ Unlocks ${opens.join(' and ')}</span>`:look?'<span class="bnew">★ All-new barn</span>':''}</span></span><span class="bprice">${POO_ICON}${fmtS(PRICE[n])}</span><span class="bbar"><i id="bbar" style="width:${barnPct().toFixed(1)}%"></i></span></button>`;
 }
 function shopHTML(owned){
  const pas=owned.filter(id=>!S.barn.includes(id));
