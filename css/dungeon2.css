@@ -282,7 +282,8 @@ body[data-tab=Dungeon] header.bar{background-image:radial-gradient(120% 55% at 5
 :root:not([data-theme=dark]) body[data-tab=Dungeon] .dgtags .up{background:#fff6d6;border-color:#d8a92a;color:#7a4b00}
 :root:not([data-theme=dark]) body[data-tab=Dungeon] .dgtags .cur{background:#f3e8ff;color:#5a2a9a}
 /* home, relics, shop, nodes, medallions */
-:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgpip{border-color:#b9acd2;background:#e6def3;box-shadow:inset 0 1px 2px rgba(0,0,0,.15)}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgpip:not(.on){border-color:#8f7fb3;background:#d3c6ea;box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
+:root:not([data-theme=dark]) body[data-tab=Dungeon] .dgpip.on{border-color:#8a5200}
 :root:not([data-theme=dark]) body[data-tab=Dungeon] .dgslot{background:rgba(31,21,52,.04)}
 :root:not([data-theme=dark]) body[data-tab=Dungeon] .dgrelc{background:#fffaf0}
 :root:not([data-theme=dark]) body[data-tab=Dungeon] .dgshopbar{background:linear-gradient(#fff0f8,#ffe2f1)}

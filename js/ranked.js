@@ -6,11 +6,11 @@ const RK_NAMES=['Bronze','Silver','Gold','Platinum','Diamond','Survivor'];
 const RK_MULT=[1,2,3,5,8,12];
 /* PR needed to reach each of the 18 tiers (rank x 3 divisions) */
 const RK_PR=[0,100,200,300,450,600,750,950,1150,1350,1600,1850,2100,2400,2700,3000,3350,3700];
-/* opponent bands per rank: rarity low/high, level range, star range */
-const RK_GEN=[
- {r:[0,1],lv:[5,25],st:[0,2]},{r:[1,2],lv:[30,55],st:[2,4]},{r:[3,3],lv:[50,85],st:[4,6]},
- {r:[4,4],lv:[70,112],st:[6,8]},{r:[4,5],lv:[70,120],st:[6,9]},{r:[4,5],lv:[100,150],st:[8,10]}];
-const RK_SHARE=[.2,.45,.7],RK_SHARE_TOP=[.6,.75,.9];
+/* opponent strength at the start of each of the 18 tiers (Bronze 1 to Survivor 3). In between it rises smoothly with PR, so there is
+   no wall between divisions. Strength s gives the opponents' average rarity, level and stars (see rkFoe). */
+const RK_HARD=[12,34,46,52,55,58,60.5,62.2,63.2,64.5,66.5,68.7,71.5,77,80.5,84,86,87.5];
+const rkHard=pr=>{const t=rankedTier(pr),n=RK_PR.length-1,a=RK_HARD[t];return t>=n?a+Math.min(12,(pr-RK_PR[n])/50):a+(RK_HARD[t+1]-a)*(pr-RK_PR[t])/(RK_PR[t+1]-RK_PR[t])};
+const rkFoe=s=>({r:Math.min(4.7,s*.05),lv:5+s*1.5,st:Math.min(10,s*.1)});
 const RK_FLOOR_RANKS=3; /* Bronze, Silver, Gold can never be demoted out of their rank */
 const RK_MODES={
  '1':{n:[1,1],label:'1v1',win:{pr:15,b:20,cows:0,epic:0},lose:{pr:10,take:0,stam:1}},
@@ -33,23 +33,20 @@ function rankedApply(pr,d){
 
 /* a team of n real cows for this PR. Same pr, n and seed always give the same team. */
 function rankedGen(pr,n,seed){
- const rng=mulberry32(seed),t=rankedTier(pr),rank=t/3|0,d=t%3,g=RK_GEN[rank];
- const share=(rank===5?RK_SHARE_TOP:RK_SHARE)[d];
- /* division 1 uses the lower part of each range, division 3 the upper part */
- const w0=d*.3,w1=.4+d*.3,at=(rg,f)=>rg[0]+(rg[1]-rg[0])*f;
+ const rng=mulberry32(seed),g=rkFoe(rkHard(pr)),lo=Math.floor(g.r),hi=Math.min(5,lo+1),share=g.r-lo;
  const diff=.85+rng()*.3; /* the match difficulty roll, about +-15% on level */
  const used=new Set(),sup=id=>{const r=cdata(id).role;return r==='tank'||r==='support'};
  const cands=(r,need,reuse)=>COWS.filter(c=>c.r===r&&!c.ex&&(reuse||!used.has(c.id))&&(!need||sup(c.id)));
  const enemies=[];
  for(let i=0;i<n;i++){
-  const need=n>=3&&i===0,r=rng()<share?g.r[1]:g.r[0],o=g.r[0]+g.r[1]-r;
+  const need=n>=3&&i===0,r=rng()<share?hi:lo,o=lo+hi-r;
   let p=cands(r,need,0);
   if(!p.length)p=cands(o,need,0);
   if(!p.length)p=cands(r,need,1);
   if(!p.length)p=cands(o,need,1);
   if(!p.length)p=cands(r,0,1);
   const c=p[Math.floor(rng()*p.length)];used.add(c.id);
-  const lv=Math.max(1,Math.round(at(g.lv,w0+(w1-w0)*rng())*diff)),st=Math.round(at(g.st,w0+(w1-w0)*rng()));
+  const lv=Math.max(1,Math.round(g.lv*(.9+rng()*.2)*diff)),st=Math.round(g.st-1+rng()*2);
   enemies.push({id:c.id,lv,star:Math.max(0,Math.min(10,st)),fx:[]});
  }
  return {enemies,diff};

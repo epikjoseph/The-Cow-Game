@@ -49,7 +49,7 @@ const bossFloorFrom=f=>f<=30?30:f<=60?60:f<=100?100:100+Math.ceil((f-100)/END_BO
 /* power budget of a floor. The curve is the old 24-floor curve stretched over 100 floors: floor 1 is about a level 1 Uncommon,
    floor 30 matches the old floor 8, floor 60 the old floor 16 and floor 100 the old floor 24 (about a level 1 Mythic).
    Past floor 100 stats grow 3% per floor. */
-const ENEMY_TUNE={start:8, step:2.2, endless:1.03, hp:1.5, atk:1.5, late:[[1,1],[30,2],[60,2.85],[100,2.5]]};   // hp and atk 1.5 = every enemy is 50% stronger
+const ENEMY_TUNE={start:8, step:2.2, endless:1.03, hp:1.5, atk:1.5, late:[[1,1],[30,2],[60,2.6],[100,2.3]]};   // hp and atk 1.5 = every enemy is 50% stronger
 /* Over 100 floors a squad piles up boosts, trainings and relics that the old 24 floors never gave it, so enemy hp and atk also get a kicker: late is a list of [floor, multiplier] with a smooth line in between, and the last one holds past floor 100. Tuned so floor 30 falls around day 2 to 3, floor 60 around day 10 and floor 100 around day 20 at 30 minutes a day. */
 const lateMult=f=>{const L=ENEMY_TUNE.late;f=Math.min(f,100);let i=1;while(i<L.length-1&&f>L[i][0])i++;const [a,x]=L[i-1],[b,y]=L[i];return x*Math.pow(y/x,(f-a)/(b-a))};
 const oldFloor=f=>f<=30?1+(f-1)*7/29:f<=60?8+(f-30)*8/30:16+(f-60)*8/40;
