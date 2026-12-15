@@ -62,8 +62,10 @@ function adopt(text,rev){
 }
 
 /* ---- upload ---- */
+let again=false;   // an upload was asked for while another was running: run it once that one ends
 async function upload(force){
-  if(!N.user||N.busy||paused||N.status==='conflict')return false;
+  if(window.cowDup||!N.user||paused||N.status==='conflict')return false;
+  if(N.busy){again=true;return false}
   const now=Date.now();
   if(!force&&now-lastUpload<MIN_GAP)return false;
   let text;try{text=JSON.stringify(S)}catch(e){return false}
@@ -90,7 +92,10 @@ async function upload(force){
     if(e&&e.conflict){showConflict(e.conflict)}
     else setStatus(navigator.onLine?'error':'offline',navigator.onLine?'Could not reach the cloud, will retry':'Offline, will back up when you reconnect');
     return false;
-  }finally{N.busy=false}
+  }finally{
+    N.busy=false;
+    if(again){again=false;setTimeout(()=>upload(true),0)}
+  }
 }
 
 /* ---- first look at the cloud after signing in ---- */
@@ -152,6 +157,7 @@ async function out(){
 }
 
 onAuthStateChanged(auth,async u=>{
+  if(window.cowDup)return;   // another tab owns the game
   if(!u){N.user=null;if(lsGet(OFF_KEY)==='1'){setStatus('off','Cloud saving is off');document.dispatchEvent(new Event('cowcloud-ready'))}else anon();return}
   N.user=u;await reconcile();redraw();fetchGifts();document.dispatchEvent(new Event('cowcloud-ready'));
 });

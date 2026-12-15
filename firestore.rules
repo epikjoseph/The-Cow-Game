@@ -53,7 +53,15 @@ service cloud.firestore {
         && request.resource.data.team is list
         && request.resource.data.team.size() >= 1 && request.resource.data.team.size() <= 5
         && (!('avatar' in request.resource.data) || (request.resource.data.avatar is int && request.resource.data.avatar >= 0 && request.resource.data.avatar < 25))
-        && (!('prof' in request.resource.data) || (request.resource.data.prof is map && request.resource.data.prof.keys().hasOnly(['poo','bells','col','ach','pnl','top'])))
+        && (!('prof' in request.resource.data) || (request.resource.data.prof is map && request.resource.data.prof.keys().hasOnly(['poo','bells','col','ach','pnl','top'])
+              // every profile value must be a plain number, and top at most 5 cows
+              && request.resource.data.prof.get('poo',0) is number
+              && request.resource.data.prof.get('bells',0) is number
+              && request.resource.data.prof.get('col',0) is number
+              && request.resource.data.prof.get('ach',0) is number
+              && request.resource.data.prof.get('pnl',0) is number
+              && request.resource.data.prof.get('top',[]) is list
+              && request.resource.data.prof.get('top',[]).size() <= 5))
         // names are fixed once locked; rows from before locking (no nameLocked) may change it one last time.
         // Only the admin (nameset/{uid}) can rename a locked name.
         && request.resource.data.nameLocked == true
