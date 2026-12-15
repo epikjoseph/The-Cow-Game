@@ -21,7 +21,9 @@ function welcomeNeeded(s){return !s.intro&&!(s.pulls>0)&&!Object.keys(s.cows||{}
 
 let welcomeLocked=false,welcomeTimer=0,welcomeLeft=0,welcomeAv=Math.floor(Math.random()*25);
 /* name and profile picture: chosen once. The name cannot be changed later (only an admin can rename a bad one). */
-const nameOk=()=>{const el=document.getElementById('welcomeName');return !!el&&rkClean(el.value).length>=2};
+const named=()=>!!(S.ranked&&S.ranked.nameSet);
+/* no name box on screen = the player already has a name (guide reopened from Settings) */
+const nameOk=()=>{const el=document.getElementById('welcomeName');return el?rkClean(el.value).length>=2:named()};
 function nameStepHTML(){
   return `<div style="margin:0 0 12px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)">
     <b>Choose your farmer name and picture</b>
@@ -92,15 +94,16 @@ function welcomeShow(force){
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   d.innerHTML=`<div style="background:var(--bg);color:var(--fg);border:3px solid var(--line);border-radius:18px;max-width:480px;width:100%;padding:18px;max-height:92vh;overflow:auto;box-shadow:0 10px 40px #0008">
     <h2 id="welcomeT" style="margin:0 0 4px;font-family:var(--disp)">${esc(WELCOME.title)}</h2>
-    <p style="margin:0 0 12px;color:var(--mute)">${esc(WELCOME.intro)}</p>${nameStepHTML()}
+    <p style="margin:0 0 12px;color:var(--mute)">${esc(WELCOME.intro)}</p>${named()?'':nameStepHTML()}
     <ol style="list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:8px">
       ${WELCOME.steps.map((s,i)=>`<li style="display:flex;gap:10px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:9px 10px"><span aria-hidden="true" style="flex:none;width:26px;height:26px;border-radius:50%;background:#f2b134;color:#1d1206;font-weight:800;display:flex;align-items:center;justify-content:center">${i+1}</span><span><b>${esc(s[0])}</b><br><span style="color:var(--mute)">${esc(s[1])}</span></span></li>`).join('')}
     </ol>
+    <p style="margin:0 0 12px">Want to know everything? <a href="${GUIDE_URL}" target="_blank" rel="noopener" style="color:var(--infotx);font-weight:800;text-decoration:underline">Read the full game guide</a> (opens in a new tab).</p>
     <div style="margin:0 0 14px;border:2px solid #f2b134;border-radius:12px;padding:10px 12px;background:var(--card)"><b>${esc(WELCOME.cloudTitle)}</b><ol style="margin:6px 0 6px;padding-left:20px">${WELCOME.cloudSteps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol><span style="font-size:13px;color:var(--mute)">${esc(WELCOME.cloudNote)}</span></div>
     <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
       ${free?`<button data-welcome="pulls" class="go" id="welcomeGo">Open my ${free} free pull${free===1?'':'s'}</button>`:''}
       <button data-welcome="settings">Take me to Settings</button>
-      <button data-welcome="close" class="${free?'ghost':'go'}"${free?'':' id="welcomeGo"'}>${free?'Maybe later':'Let’s go'}</button>
+      <button data-welcome="close" class="${free?'ghost':'go'}"${free?'':' id="welcomeGo"'}>${free?(named()?'Close':'Maybe later'):'Let’s go'}</button>
     </div><p id="welcomeWait" style="margin:10px 0 0;font-size:13px;color:var(--mute)"></p></div>`;
   document.body.appendChild(d);
   document.addEventListener('keydown',welcomeKey);
@@ -115,7 +118,7 @@ document.addEventListener('click',e=>{
   if(v){welcomeAv=+v.dataset.av;document.querySelectorAll('#welcomeDlg button[data-av]').forEach(x=>x.setAttribute('aria-pressed',x===v));const g=document.getElementById('welcomeAvBig');if(g)g.innerHTML=avatarSVG(welcomeAv);return}
   const b=e.target.closest('button[data-welcome]');if(!b)return;
   const a=b.dataset.welcome;
-  if(a==='open'){if(S.ranked&&S.ranked.nameSet){toast('Your name is already set.');return}welcomeShow(true);return}
+  if(a==='open'){welcomeShow(true);return}
   if(welcomeLocked||!nameOk())return;
   nameSave();welcomeClose();
   if(a==='settings'){tab='Settings';render();return}
