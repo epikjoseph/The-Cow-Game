@@ -290,3 +290,8 @@ body[data-tab=Dungeon] header.bar{background-image:radial-gradient(120% 55% at 5
 :root:not([data-theme=dark]) body[data-tab=Dungeon] .dgsay{color:#9a2a6a}
 :root:not([data-theme=dark]) body[data-tab=Dungeon] .dgn-em{background:radial-gradient(circle at 50% 30%,#fff,color-mix(in srgb,var(--tab) 22%,#fff) 75%)}
 :root:not([data-theme=dark]) body[data-tab=Dungeon] .dgintro{box-shadow:0 0 0 1.5px rgba(255,255,255,.7) inset,0 0 14px color-mix(in srgb,var(--foe) 30%,transparent)}
+
+/* ---------- 16. the Shortcut path (skip cleared floors) ---------- */
+.dgban.skip{--edge:#3fd0e0;--bgd:radial-gradient(circle at 50% 22%,#d5fbff 0,#3fb8d0 30%,#1c5a8a 65%,#0b2040 100%)}
+.dgban.skip .dgpart,.dgintro .dgpart:not(:has(svg)){display:grid;place-items:center;font-size:56px;line-height:1}
+.dgtrail span[data-t=skip]{--nc:#3fd0e0}

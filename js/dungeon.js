@@ -18,6 +18,7 @@ const DG_TUNE={
   restHeal:.3, bossHeal:.15, shopHeal:.3, abMax:3,
   berryBase:3, berryPer:1/25, dailyMult:1.5, // berries at the end of a run = depth x (3 + depth/25), x1.5 for the daily run
   relicPrice:100, relicPerFloor:3, healPrice:56, healPerFloor:2, boostPrice:24, boostPerFloor:1, trainMult:1.8, boostMax:5,
+  skipFloors:10, skipPower:10,               // the Shortcut path: skips this many already cleared floors; its enemies have this many times the power (HP x ATK)
   nonEuclid:.15, emeraldDisc:.9
 };
 
@@ -48,6 +49,7 @@ const NODE={
   event:{name:'Event',emoji:'❓',text:'Something strange on the path. A risk, a reward, or both.'},
   boss:{name:'Boss',emoji:'👑',text:'The boss of this part of the farm. Win and you pick a relic.'}
 };
+NODE.skip={name:'Shortcut',emoji:'\u23E9',text:`Skip ${DG_TUNE.skipFloors} floors you have already cleared. The enemies are ${DG_TUNE.skipPower}x as powerful. Pays the Clovers of all ${DG_TUNE.skipFloors} floors, and the floors count towards your berries. No relics.`};
 const NODE_W={fight:5,elite:.15,rest:.3,event:.6};   // the shop is no longer a path: it is always open from the map (Dg.openShop)
    // elites are mostly the scheduled ones (DG_TUNE.eliteEvery); heals (rest nodes) are rarer than they were
 /* the three act bosses give a first-time reward: an Epic pull ticket and a cow only the Dungeon hands out */
@@ -121,7 +123,11 @@ const Dg={
 
   /* ----- squad as the engine wants it ----- */
   entries(run){return run.squad.map(c=>({id:c.id,lv:c.lv,star:c.star,fx:c.fx,hpf:c.hpf,abUp:c.abUp,mhp:Math.max(.3,(1+.2*c.hpB)*(1-.15*c.cur)),matk:1+.15*c.atkB}))},
-  enemiesFor(node,floor){return encounter(floor,node.type==='elite'?'elite':node.type==='boss'?'boss':'fight',mulberry32((node.seed^0x9e3779b9)>>>0))},
+  enemiesFor(node,floor){
+    if(node.type==='skip'){const k=Math.sqrt(DG_TUNE.skipPower);      // power = HP x ATK, so each one grows by the square root
+      return encounter(floor,'fight',mulberry32((node.seed^0x9e3779b9)>>>0)).map(e=>Object.assign(e,{hp:Math.round(e.hp*k),atk:+(e.atk*k).toFixed(1)}))}
+    return encounter(floor,node.type==='elite'?'elite':node.type==='boss'?'boss':'fight',mulberry32((node.seed^0x9e3779b9)>>>0));
+  },
   /* the Battle for the node the run is standing on. runUsed is a copy: it is only committed in fightDone */
   battle(run,o={}){return new Battle(Dg.entries(run),Dg.enemiesFor(run.node,run.floor),run.node.seed,Object.assign({relics:run.relics,runUsed:Object.assign({},run.used)},o))},
 
@@ -137,7 +143,7 @@ const Dg={
     if(!ids.length)return {err:'Pick at least one cow.'};
     Dg.unlock(dg);
     if(daily)dg.daily=today;else dg.hay--;
-    const run={v:1,seed:seed>>>0,daily:!!daily,floor:1,stage:'map',
+    const run={v:1,seed:seed>>>0,daily:!!daily,best:dg.best||0,floor:1,stage:'map',
       squad:ids.map(id=>({id,lv:cows[id].lv,star:cows[id].star,fx:(cows[id].fx||[]).slice(),hpf:1,abUp:0,hpB:0,atkB:0,cur:0})),
       relics:[],used:{},clovers:0,nodes:[],node:null,shop:null,shopOpen:false,heals:0,event:null,pick:null,trail:[],bosses:[],seen:[],
       stats:{fights:0,clovers:0,relics:0}};
@@ -147,7 +153,10 @@ const Dg={
   /* ----- the map: every floor offers 1 to 3 paths. Acts are floors 1-30, 31-60 and 61-100 (then endless acts of 10), the last floor of an act is its boss ----- */
   /* an event's min or an option's need/label can be a number or a function of the run */
   val(v,run){return typeof v==='function'?v(run):v},
-  choices(run){
+  /* the rolled paths, plus the Shortcut when every floor it jumps over is within the depth record the run started with */
+  canSkip(run){return run.floor+DG_TUNE.skipFloors-1<=(run.best||0)},
+  choices(run){const n=Dg.paths(run);if(Dg.canSkip(run))n.push({type:'skip',seed:Dg.hash(run.seed,'skip',run.floor)});return n},
+  paths(run){
     const f=run.floor,r=Dg.rng(run.seed,'map',f),sp=actSpan(f),pos=f-sp.start+1,last=sp.end-sp.start+1;
     const mk=(t,i)=>({type:t,seed:Dg.hash(run.seed,'node',f,i)});
     if(isBossFloor(f))return [mk('boss',0)];
@@ -173,7 +182,7 @@ const Dg={
     }
     return types.map((t,i)=>mk(t,i));
   },
-  preview(node,floor){return ['fight','elite','boss'].includes(node.type)?Dg.enemiesFor(node,floor):[]},
+  preview(node,floor){return ['fight','elite','boss','skip'].includes(node.type)?Dg.enemiesFor(node,floor):[]},
 
   /* choosing a path */
   take(run,i,dg){
@@ -191,14 +200,15 @@ const Dg={
     const wasBoss=run.node&&run.node.type==='boss';
     if(wasBoss)Dg.healAll(run,DG_TUNE.bossHeal);
     run.trail.push(run.node?run.node.type:'fight');if(run.trail.length>40)run.trail.shift();
-    run.floor++;run.node=null;run.shop=null;run.shopOpen=false;run.event=null;run.pick=null;run.stage='map';run.nodes=Dg.choices(run);
+    run.floor+=run.node&&run.node.type==='skip'?DG_TUNE.skipFloors:1;run.node=null;run.shop=null;run.shopOpen=false;run.event=null;run.pick=null;run.stage='map';run.nodes=Dg.choices(run);
   },
   healAll(run,p){for(const c of run.squad)c.hpf=Math.min(1,c.hpf+p)},
   hurtAll(run,p){for(const c of run.squad)c.hpf=Math.min(c.hpf,Math.max(.1,c.hpf-p))},
 
   /* ----- fights ----- */
-  clovers(run,kind){
-    let n=DG_TUNE.cloverBase+DG_TUNE.cloverPerFloor*run.floor;
+  clovers(run,kind,floor=run.floor){
+    if(kind==='skip'){let s=0;for(let i=0;i<DG_TUNE.skipFloors;i++)s+=Dg.clovers(run,'fight',floor+i);return s}      // a plain fight's pay for every floor skipped
+    let n=DG_TUNE.cloverBase+DG_TUNE.cloverPerFloor*floor;
     if(kind==='elite')n*=DG_TUNE.eliteMult;if(kind==='boss')n*=DG_TUNE.bossMult;
     let m=0;for(const c of run.squad)if((c.fx||[]).includes('midas'))m+=2+Math.floor(c.star/3);
     if(run.relics.includes('midas-touch'))m*=2;
@@ -214,7 +224,8 @@ const Dg={
     sum.clovers=Dg.clovers(run,kind)+b.clovers;run.clovers+=sum.clovers;run.stats.clovers+=sum.clovers;
     if(kind==='boss'){const id=bossOf(run.floor);if(!run.bosses.includes(id))run.bosses.push(id);sum.boss=id}
     const r=Dg.rng(run.seed,'reward',run.floor);
-    if(kind==='elite'||kind==='boss'||r()<DG_TUNE.relicChance){const o=Dg.offer(run,dg,kind,r);sum.relicOffer=o===true;if(o==='clovers')sum.fallback=dgSc(run,20)}
+    if(kind==='skip')sum.skipped=DG_TUNE.skipFloors;                 // the Shortcut never drops a relic
+    else if(kind==='elite'||kind==='boss'||r()<DG_TUNE.relicChance){const o=Dg.offer(run,dg,kind,r);sum.relicOffer=o===true;if(o==='clovers')sum.fallback=dgSc(run,20)}
     if(run.pick)run.stage='pick';else Dg.advance(run);
     return sum;
   },
@@ -324,7 +335,7 @@ const Dg={
     const num=(v,d,lo,hi)=>Math.max(lo,Math.min(hi,Number.isFinite(+v)?+v:d));
     run.squad=run.squad.filter(c=>c&&BY[c.id]);if(!run.squad.length)return null;
     for(const c of run.squad){c.lv=num(c.lv,1,1,1e6);c.star=num(c.star,0,0,10);c.fx=Array.isArray(c.fx)?c.fx:[];c.hpf=num(c.hpf,1,.01,1);c.abUp=num(c.abUp,0,0,DG_TUNE.abMax);c.hpB=num(c.hpB,0,0,99);c.atkB=num(c.atkB,0,0,99);c.cur=num(c.cur,0,0,99)}
-    run.seed=num(run.seed,1,0,4294967295)>>>0;run.floor=Math.floor(num(run.floor,1,1,9999));run.clovers=Math.floor(num(run.clovers,0,0,1e9));
+    run.seed=num(run.seed,1,0,4294967295)>>>0;run.floor=Math.floor(num(run.floor,1,1,9999));run.best=Math.floor(num(run.best,0,0,9999));run.clovers=Math.floor(num(run.clovers,0,0,1e9));
     run.relics=(Array.isArray(run.relics)?run.relics:[]).filter(id=>RELICS[id]);run.used=run.used&&typeof run.used==='object'?run.used:{};
     for(const k of ['trail','bosses','seen','nodes'])if(!Array.isArray(run[k]))run[k]=[];
     run.stats=Object.assign({fights:0,clovers:0,relics:0},run.stats&&typeof run.stats==='object'?run.stats:{});
