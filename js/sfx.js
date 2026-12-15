@@ -1,7 +1,7 @@
 /* Sound effects live in sounds/. They follow the "Sound effects" toggle; ambience has its own toggle. */
 const SFX={
- hammer:['sounds/hammering.wav',.8],shine:['sounds/shine.wav',.55],juicy:['sounds/juicy.wav',.9],lessJuicy:['sounds/less_juicy.mp3',.8],
- moo1:['sounds/moo1.mp3',.6],moo2:['sounds/moo2.mp3',.225],pie:['sounds/pie.mp3',.9],plop:['sounds/plop1.wav',.7],
+ hammer:['sounds/hammering.mp3',.8],shine:['sounds/shine.mp3',.55],juicy:['sounds/juicy.mp3',.9],lessJuicy:['sounds/less_juicy.mp3',.8],
+ moo1:['sounds/moo1.mp3',.6],moo2:['sounds/moo2.mp3',.225],pie:['sounds/pie.mp3',.9],plop:['sounds/plop1.mp3',.7],
  pull:['sounds/pull.mp3',.5],pullEpic:['sounds/pull.mp3',.5],whoosh:['sounds/whoosh.mp3',.9],
  cash:['sounds/cash_register.mp3',.8],coins:['sounds/coins.mp3',.8],victory:['sounds/victory_royale.mp3',.56],
  /* Dungeon: the only sounds the dungeon plays (dungeonui.js has a whitelist). Three hit variants are picked at random. */
