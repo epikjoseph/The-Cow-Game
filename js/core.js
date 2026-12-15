@@ -54,5 +54,6 @@ function pull(kind){
  if(kind==='normal'){if(S.money<50)return;S.money-=50;give(roll(ODDS),rollFx())}
  if(kind==='normal10'){if(S.money<500)return;S.money-=500;for(let i=0;i<10;i++)give(roll(ODDS),rollFx())}
  if(kind==='epic'){if(!S.epic)return;S.epic--;give(roll(EPIC),rollFx())}
+ if(kind==='epic10'){if(S.epic<10)return;S.epic-=10;for(let i=0;i<10;i++)give(roll(EPIC),rollFx())}
  S.pulls+=lastPulls.length;
 }

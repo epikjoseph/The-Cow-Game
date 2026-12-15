@@ -5,7 +5,7 @@ function chime(r,epic){const sc=[523,587,659,784,880,1047,1175,1319],n=Math.min(
 let reelClose=null,reelSkip=null;
 function playReel(kind,pulls){
  if(!pulls.length||pullBusy)return;
- const epic=kind==='epic',rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const epic=kind==='epic'||kind==='epic10',rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const best=pulls.reduce((a,b)=>b.c.r>a.c.r?b:a),win=best.c;
  pullBusy=true;musVolume();const psnd=rm?null:sfx(epic?'pullEpic':'pull');
  const vw=innerWidth,W=Math.round(Math.min(168,Math.max(112,vw*.34))),N=epic?84:58,WI=N-6;
