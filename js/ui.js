@@ -26,7 +26,7 @@ function render(){
   const prow=(n,txt,btns)=>`<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><b style="min-width:70px">${n} pulls</b><span class="grow">${txt}</span>${pcl[n]?'<span class="ptag">Claimed</span>':S.pulls>=n?btns:`<small class="mute">${S.pulls}/${n}</small>`}</div>`;
   const msTip={10:'Berries or cowbells',25:'Rare+ cow',50:'Free Epic pull',100:'Legendary+ cow'};
   const msBar=`<div class="mtrack" style="--p:${Math.min(100,S.pulls)}"><div class="mfill"><i></i></div>${PTRACK.map(n=>`<span class="ms ${pcl[n]?'done':S.pulls>=n?'ready':''}" style="--at:${n}" title="${n} pulls: ${msTip[n]}">${ico('chest')}<b>${n}</b><small>${pcl[n]?'Claimed':S.pulls>=n?'Ready!':msTip[n]}</small></span>`).join('')}</div>`;
-  const track=`<div class="panel ptrack"><div class="row"><h3 class="grow" style="margin:0">Pull rewards${S.ploop?` <span class="ptag purple">Loop ${S.ploop+1}</span>`:''}</h3><b>${Math.min(S.pulls,100)} / 100 pulls</b></div>${msBar}<p class="mute">Every cow you pull counts. After the 100 pull reward the track starts over with bigger rewards.</p>
+  const track=`<div class="panel ptrack"><div class="row"><h3 class="grow" style="margin:0">Pull rewards${S.ploop?` <span class="ptag purple">Loop ${S.ploop+1}</span>`:''}</h3><b>${Math.min(S.pulls,100)} / 100 pulls</b></div>${msBar}<p class="mute">Every cow you pull counts. After the 100 pull reward the track starts over.</p>
   ${prow(10,`+${250*pm} berries <i>or</i> +${10*pm} Golden Cowbells`,btn('pclaim','+'+250*pm+' berries','10:m','go')+btn('pclaim','+'+10*pm+' cowbells','10:b','go'))}
   ${prow(25,'Guaranteed Rare+ cow',btn('pclaim','Claim','25','go'))}
   ${prow(50,`+${pm} free Epic pull${pm>1?'s':''}`,btn('pclaim','Claim','50','go'))}

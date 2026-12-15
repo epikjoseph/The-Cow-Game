@@ -176,6 +176,9 @@ function rankedOpp(n){
  return rkOppVal;
 }
 function rankedSquad(ids){return ids.map(id=>{const c=S.cows[id];return {id,lv:c.lv,star:c.star,fx:(c.fx||[]).slice()}})}
+/* ranked fights per day (resets at midnight, Toronto time). Friendly fights and revenge raids do not count. */
+const RK_DAILY=10;
+const rankedLeft=()=>{const r=S.ranked||{};return Math.max(0,RK_DAILY-(r.dday===day(Date.now())?r.dn||0:0))};
 function rankedCheck(mode,ids){
  const M=RK_MODES[mode];if(!M)return 'Pick a mode.';
  if(new Set(ids).size!==ids.length)return 'Duplicate cow.';
@@ -185,8 +188,9 @@ function rankedCheck(mode,ids){
 }
 /* ghost (optional) = {name,enemies} from rankedGhostTeam: fight a real player's team instead of a generated one */
 function rankedPlay(mode,ids,ghost){
- if(rankedCheck(mode,ids))return null;
- const rk=rkState(),before=rankedInfo(rk.pr),opp=ghost||rankedOpp(ids.length),squad=rankedSquad(ids);
+ if(rankedCheck(mode,ids)||rankedLeft()<1)return null;
+ const rk=rkState(),today=day(Date.now());if(rk.dday!==today){rk.dday=today;rk.dn=0}rk.dn++;
+ const before=rankedInfo(rk.pr),opp=ghost||rankedOpp(ids.length),squad=rankedSquad(ids);
  const seed=(Math.random()*4294967296)>>>0,f=rankedFight(squad,opp.enemies,seed);
  const dn=[];f.downed.forEach((d,i)=>{if(d)dn.push(i)});
  const rng=mulberry32(seed^0x9e3779b9),s=rankedSettle(mode,f.win,rk.pr,dn,rng);

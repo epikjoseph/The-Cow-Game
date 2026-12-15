@@ -1,6 +1,6 @@
-/* pull-count reward track: loops every 100 pulls with bigger rewards */
+/* pull-count reward track: loops every 100 pulls, the rewards stay the same */
 const rollMin=m=>{const t=ODDS.reduce((a,v,i)=>i>=m?a+v:a,0);return roll(ODDS.map((v,i)=>i>=m?v/t*100:0))};
-const PTRACK=[10,25,50,100],pmult=()=>S.ploop+1;
+const PTRACK=[10,25,50,100],pmult=()=>1;
 function pclaim(arg){
  const [n0,opt]=String(arg).split(':'),n=+n0,m=pmult();
  if(!PTRACK.includes(n)||S.pulls<n||S.pclaim[n])return null;
@@ -9,7 +9,7 @@ function pclaim(arg){
  if(n===10){if(opt==='b'){S.bells+=10*m;toast('+'+10*m+' Golden Cowbells')}else{S.money+=250*m;toast('+'+250*m+' berries')}}
  if(n===25){give(rollMin(2),rollFx());kind='reward'}
  if(n===50){S.epic+=m;toast('+'+m+' free Epic pull'+(m>1?'s':''))}
- if(n===100){give(rollMin(4),rollFx());kind='epic';S.pulls-=100;S.pclaim={};S.ploop++;toast('Pull track complete! It loops with bigger rewards.')}
+ if(n===100){give(rollMin(4),rollFx());kind='epic';S.pulls-=100;S.pclaim={};S.ploop++;toast('Pull track complete! It starts over from 0.')}
  return kind;
 }
 const fightsLeft=()=>10-(S.fday===day(Date.now())?S.fights:0);

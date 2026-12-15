@@ -12,7 +12,7 @@ const rate1=id=>{const c=S.cows[id],r=BY[id].r;return BASE[r]*c.lv*2**Math.floor
 const rate=()=>S.barn.reduce((a,id)=>a+rate1(id),0);
 const fmtS=n=>{if(n<1e6)return Math.floor(n).toLocaleString('en-US');for(const [v,u] of [[1e18,'Qi'],[1e15,'Qa'],[1e12,'T'],[1e9,'B'],[1e6,'M']])if(n>=v)return (Math.floor(n/v*100+1e-7)/100)+u;return String(n)};
 const hasFx=(id,k)=>{const c=S.cows[id];return !!c&&Array.isArray(c.fx)&&c.fx.includes(k)};
-const growth=id=>hasFx(id,'noneuc')?1+.15*.5:1.15;
+const growth=id=>hasFx(id,'noneuc')?1+.15*.8:1.15;
 const midasRate=()=>S.barn.reduce((a,id)=>hasFx(id,'midas')?a+(1+S.cows[id].star)/60:a,0);
 const upCost=id=>Math.ceil(COST[BY[id].r]*growth(id)**(S.cows[id].lv-1));
 const upCost10=id=>{let t=0;for(let i=0;i<10;i++)t+=Math.ceil(COST[BY[id].r]*growth(id)**(S.cows[id].lv-1+i));return t};

@@ -104,7 +104,7 @@ function rkRevenge(i){
 
 /* matchmaking is over: pick the opponent (a real player's team when one is near your PR, else a generated one) and fight */
 function rkStartRanked(){
- if(rkB)return;const sel=rkPicked();if(rankedCheck(rkMode,sel)){toast('Your squad changed. Check it and try again.');return}
+ if(rkB)return;const sel=rkPicked();if(rankedLeft()<1){toast('No ranked fights left today.');return}if(rankedCheck(rkMode,sel)){toast('Your squad changed. Check it and try again.');return}
  const rk=rkState(),n=sel.length;let o=rankedOpp(n),ghost=null;
  if(rkNet()&&rkMode!=='b'&&rkGh.st==='ok'){const ok=rkGh.list.filter(g=>g.team.length>=n);if(ok.length){const g=ok[rk.seed%ok.length],en=rankedGhostTeam(g,n);ghost={name:g.name,enemies:en};o={enemies:en}}}
  const sq=rankedSquad(sel),en=o.enemies.map(e=>({...e,fx:(e.fx||[]).slice()}));
@@ -203,7 +203,7 @@ function rkAct(a,x){
  if(a==='rkprofx'){rkProfClose();return false}
  if(a==='rkrefresh'){rkLoadBoard(true);return true}
  if(a==='rkfight'){
-  if(rkB||rkMM)return true;const err=rankedCheck(rkMode,rkPicked());if(err){toast(err);return true}
+  if(rkB||rkMM)return true;const err=rankedLeft()<1?'No ranked fights left today.':rankedCheck(rkMode,rkPicked());if(err){toast(err);return true}
   if(rkNet()&&rkMode!=='b')rkLoadGhosts(rkState().pr);
   const ms=2000+Math.random()*3000;rkMM={msg:'Finding an opponent…',t0:Date.now()};sfx('whoosh');
   setTimeout(()=>{rkMM=null;rkStartRanked();render()},ms);
@@ -290,7 +290,7 @@ function rkPickerHTML(team){
  return h;
 }
 function rkFightHTML(rk,inf){
- const M=RK_MODES[rkMode],team=rkTeam(),sel=team.filter(Boolean),n=sel.length,err=rankedCheck(rkMode,sel);
+ const M=RK_MODES[rkMode],team=rkTeam(),sel=team.filter(Boolean),n=sel.length,left=rankedLeft(),err=left<1?'No ranked fights left today. You get '+RK_DAILY+' more tomorrow.':rankedCheck(rkMode,sel);
  let h=rkModesHTML();
  const W=M.win,L=M.lose,mult=inf.mult;
  h+=`<div class="panel rkrules"><div><b>Win</b> +${W.pr} PR, ${rkPrs(W.b*mult)} berries${W.cows?', '+W.cows+' enemy cow'+(W.cows>1?'s':''):''}${W.epic>=1?', 1 Epic pull':W.epic?', '+Math.round(W.epic*100)+'% chance of an Epic pull':''}</div>
@@ -300,8 +300,8 @@ function rkFightHTML(rk,inf){
  if(rkSlot>=0&&rkSlot<team.length)h+=rkPickerHTML(team);
  if(rkMM)h+=`<div class="rkmm" role="status"><span class="rkspin" aria-hidden="true"></span><b>${rkMM.msg}</b><small class="mute">Matching you with a farm near your rank</small></div>`;
  else{
-  const why=err?(n<M.n[0]?'Fill '+(M.n[0]-n)+' more slot'+(M.n[0]-n>1?'s':'')+' to fight. Tap an empty slot.':err):'';
-  h+=`<button class="rkbig go" data-act="rkfight"${err?' disabled':''}>${ico('sword')}<span>Fight</span></button>${why?`<p class="mute rkwhy">${ico('lock')} ${why}</p>`:''}`;
+  const why=err?(left>0&&n<M.n[0]?'Fill '+(M.n[0]-n)+' more slot'+(M.n[0]-n>1?'s':'')+' to fight. Tap an empty slot.':err):'';
+  h+=`<button class="rkbig go" data-act="rkfight"${err?' disabled':''}>${ico('sword')}<span>Fight</span></button><p class="mute rkwhy">Ranked fights left today: <b>${left}</b>/${RK_DAILY}</p>${why?`<p class="mute rkwhy">${ico('lock')} ${why}</p>`:''}`;
  }
  return h;
 }
