@@ -7,13 +7,21 @@ function cowRow(id){
  const c=S.cows[id],k=BY[id],inB=S.barn.includes(id),cost=upCostN(id,upAmt);
  return `<div class="urow${inB?'':' rest'}" data-tip="${id}" style="--c:${RC[k.r]}"><button class="ubuy" data-act="upn" data-arg="${id}" aria-label="Upgrade ${k.name} by ${upAmt} for ${fmtS(cost)} poo"${S.poo<cost?' disabled':''}><span class="uart">${art(k)}</span><span class="utext"><span class="uname">${k.name}</span><span class="ucost">${POO_ICON}${fmtS(cost)}</span></span><span class="ulv"><small>Lv</small>${c.lv}</span></button><span class="umore" role="button" ${tap(id)} title="Info and options">⋯</span></div>`;
 }
+/* the barn on top: level first, then one big button for the next one */
+const barnPct=()=>S.tier>=49?100:Math.min(100,S.poo/PRICE[S.tier+1]*100);
+function barnBar(){const i=$('#bbar');if(i)i.style.width=barnPct().toFixed(1)+'%'}
+function barnHTML(){
+ const t=S.tier,n=t+1,cos=k=>barnType(k)>=12?' cosmic':'',full=S.barn.length>=CAP[t];
+ const h=`<div class="bhero${cos(t)}"><span class="bart">${barnSVG(t)}</span><div class="binfo"><div class="blv"><small>Level</small><b>${n}</b></div><span class="bname">${names[t]}</span><span class="bspace${full?' full':''}">${S.barn.length}/${CAP[t]} cows${full?' · full':''}</span></div></div>`;
+ if(t>=49)return h+'<div class="bmax">Max level. There is no bigger barn.</div>';
+ const look=barnType(n)!==barnType(t);
+ return h+`<button class="bup" data-act="barn" data-arg="" aria-label="Upgrade the barn to level ${n+1}, ${names[n]}, for ${fmtS(PRICE[n])} poo"${S.poo<PRICE[n]?' disabled':''}><span class="btop"><span class="bnext${cos(n)}">${barnSVG(n)}</span><span class="bwhat"><small>Upgrade to level ${n+1}</small><b>${names[n]}</b><span>Room ${CAP[t]} → ${CAP[n]} cows</span>${look?'<span class="bnew">★ All-new barn</span>':''}</span></span><span class="bprice">${POO_ICON}${fmtS(PRICE[n])}</span><span class="bbar"><i id="bbar" style="width:${barnPct().toFixed(1)}%"></i></span></button>`;
+}
 function shopHTML(owned){
- const last=S.tier===49,pas=owned.filter(id=>!S.barn.includes(id));
- let h=`<div class="shead"><div class="shtop"><b>${names[S.tier]}</b><small>${S.barn.length}/${CAP[S.tier]} cows</small></div>
- <div class="amts"><span>Upgrade</span>${[1,10,100].map(n=>`<button data-act="amt" data-arg="${n}" aria-pressed="${upAmt===n}">×${n}</button>`).join('')}</div></div>`;
- h+=last?'<p class="mute">Biggest barn reached.</p>':`<div class="urow barnrow"><button class="ubuy" data-act="barn" data-arg=""${S.poo<PRICE[S.tier+1]?' disabled':''}><span class="uart"><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M3 18L12 6l12-4 12 4 9 12z" fill="#6e2a22"/><path d="M7 18h34v24H7z" fill="#c4433a"/><path d="M16 42V26h16v16M16 26l16 16M32 26L16 42" stroke="#fff" stroke-width="2" fill="none"/></svg></span><span class="utext"><span class="uname">${names[S.tier+1]}</span><span class="ucost">${POO_ICON}${fmtS(PRICE[S.tier+1])}</span></span><span class="ulv"><small>Room</small>${CAP[S.tier+1]}</span></button></div>`;
- h+=`<div class="stools">${btn('best','Fill with rarest')}</div>`;
+ const pas=owned.filter(id=>!S.barn.includes(id));
+ let h=barnHTML()+`<div class="stools">${btn('best','Fill with rarest')}</div>`;
  if(S.free)h+=`<div class="stools">${btn('pull','Open '+S.free+' free pulls','start','go')}</div>`;
+ h+=`<div class="shead"><div class="amts"><span>Cow upgrades</span>${[1,10,100].map(n=>`<button data-act="amt" data-arg="${n}" aria-pressed="${upAmt===n}">×${n}</button>`).join('')}</div></div>`;
  h+=`<h4>In the barn</h4>${S.barn.length?S.barn.map(cowRow).join(''):emptyHTML('No cows here yet. Pull some, then move them in.','<button data-tab="Pulls" class="go">Go to Pulls</button>')}`;
  if(pas.length)h+=`<h4>Pasture (${pas.length})</h4>${pas.map(cowRow).join('')}`;
  return h;

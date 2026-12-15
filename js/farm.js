@@ -31,7 +31,9 @@ function farmBuild(){
  <div class="land">
   <div class="hill h1"></div><div class="hill h2"></div><div class="hill h3"></div><div class="ground"></div>
   <div class="mill"><svg viewBox="0 0 100 160"><path d="M38 60h24l12 98H26z" fill="#e9dcc3" stroke="#8a7355" stroke-width="2"/><rect x="43" y="130" width="14" height="28" fill="#7a4b2a"/><g class="blades">${[0,90,180,270].map(a=>`<path d="M50 56L45 6h16l-8 50z" fill="#fff" stroke="#8a7355" stroke-width="2" transform="rotate(${a} 50 56)"/>`).join('')}<circle cx="50" cy="56" r="6" fill="#a8362a"/></g></svg></div>
-  <div class="house"><i class="smoke"></i><i class="smoke s2"></i><i class="smoke s3"></i><svg viewBox="0 0 160 120"><rect x="118" y="10" width="13" height="34" fill="#7d3b30"/><path d="M12 52L38 20 80 6l42 14 26 32z" fill="#6e2a22"/><rect x="20" y="50" width="120" height="68" fill="#c4433a"/><path d="M20 50h120M58 118V72h44v46M58 72l44 46M102 72L58 118" stroke="#fff" stroke-width="3" fill="none"/><g class="win"><rect x="29" y="66" width="19" height="19"/><rect x="112" y="66" width="19" height="19"/><circle cx="80" cy="35" r="11"/></g></svg></div>
+ </div>
+ <div class="house" id="barnArt"></div>
+ <div class="land front">
   ${tree('',3,34,1,0)+tree('',22,41,.65,1.7)+tree('',90,36,1.15,.8)+tree('far',68,45,.5,2.4)}
   <div class="fence"></div>
   <div class="pond"><i></i><i></i><svg class="duck" viewBox="0 0 40 28"><ellipse cx="18" cy="19" rx="15" ry="8" fill="#ffe066"/><circle cx="29" cy="9" r="7" fill="#ffe066"/><path d="M35 9l5 2-5 3z" fill="#ff9124"/><circle cx="31" cy="7" r="1.4" fill="#222"/></svg></div>
@@ -102,6 +104,14 @@ function makePoo(id){
 
 /* called after every render: show the farm on the Barn tab and match the herd to the cows you own */
 let farmWas=false;
+/* draw the barn for the current level; it pops when you upgrade */
+function houseSync(){
+ const h=$('#barnArt');if(!h||h.dataset.t===String(S.tier))return;
+ const up=h.dataset.t!==undefined&&S.tier>+h.dataset.t,t=barnType(S.tier);
+ h.dataset.t=S.tier;h.innerHTML=barnSVG(S.tier);
+ h.style.setProperty('--bs',barnScale(S.tier));h.style.setProperty('--dim',t>=14?.04:t>=12?.15:.5);   /* the cosmic barns glow at night */
+ h.classList.remove('grew');if(up){void h.offsetWidth;h.classList.add('grew')}
+}
 function farmSync(){
  if(!$('#farm'))farmBuild();
  const on=tab==='Barn';
@@ -109,6 +119,7 @@ function farmSync(){
  document.body.classList.toggle('farming',on);document.body.classList.toggle('paneshut',!paneOpen);
  $('#paneBtn').textContent=paneOpen?'Hide cows':'Show cows';
  if(!on){farmWas=false;return}
+ houseSync();
  document.documentElement.style.setProperty('--hdr',$('header.bar').getBoundingClientRect().bottom+'px');
  const ids=[...S.barn,...best().filter(id=>!S.barn.includes(id))].slice(0,MAX_WALKERS);
  for(const [id,w] of walkers)if(!ids.includes(id)){clearTimeout(w.timer);w.el.remove();walkers.delete(id)}

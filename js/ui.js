@@ -102,6 +102,9 @@ function render(){
  tipDraw();achTipDraw();
  if(typeof musTabSync==='function')musTabSync();
 }
-function top_(){$('#vPoo').textContent=fmt(Math.floor(S.poo));$('#vRate').textContent='+'+fmt(rate())+'/s';bump('#vMoney',S.money);$('#vBrate').textContent=midasRate()>0?'+'+fmt(midasRate()*60)+'/min':'';bump('#vBell',S.bells)}
+/* the poo counter always shows 2 decimals from a million up (1.50, not 1.5), so it never changes width from tick to tick */
+const HUD_U=[[1e18,'quintillion','Qi'],[1e15,'quadrillion','Qa'],[1e12,'trillion','T'],[1e9,'billion','B'],[1e6,'million','M']];
+function hudNum(n,short){const u=HUD_U.find(k=>n>=k[0]);if(!u)return fmt(n);const v=(Math.floor(n/u[0]*100+1e-7)/100).toFixed(2);return short?v+u[2]:v+' '+u[1]}
+function top_(){$('#vPoo').textContent=hudNum(Math.floor(S.poo),innerWidth<=1000);$('#vRate').textContent='+'+hudNum(rate(),1)+'/s';if(typeof barnBar==='function')barnBar();bump('#vMoney',S.money);$('#vBrate').textContent=midasRate()>0?'+'+fmt(midasRate()*60)+'/min':'';bump('#vBell',S.bells)}
 /* enable buttons as resources grow, without rebuilding the page */
 function refresh(){top_();pullUi();tipDraw();achTipDraw();document.querySelectorAll('[data-act]').forEach(b=>{const a=b.dataset.act,x=b.dataset.arg;if(a==='up')b.disabled=S.poo<upCost(x);if(a==='up10')b.disabled=S.poo<upCost10(x);if(a==='upn')b.disabled=S.poo<upCostN(x,upAmt);if(a==='barn')b.disabled=S.poo<PRICE[S.tier+1];if(a==='cloud')b.disabled=S.poo<CLOUDP;if(a==='pull'&&x==='normal')b.disabled=S.money<50;if(a==='pull'&&x==='normal10')b.disabled=S.money<500;if(a==='buy'){const o=belt.find(k=>k.key==x);b.disabled=!o||S.money<o.price}if(a==='moo')b.disabled=bellsNow()<1})}

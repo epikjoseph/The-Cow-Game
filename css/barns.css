@@ -1,0 +1,100 @@
+/* barns.css: the barn drawings (js/barns.js), the barn on the farm, and the Barn side pane. Loaded last. */
+
+/* ---------- 1. motion inside the drawings ---------- */
+.barnsvg{display:block;width:100%;overflow:visible}
+.barnsvg .bl{opacity:calc(var(--dark,0)*var(--k,1))}
+.b-solar{--cy:84px}.b-galactic{--cy:86px}.b-universe{--cy:78px}.b-multiverse{--cy:74px}
+.barnsvg .bsp{transform-box:view-box;transform-origin:100px var(--cy,100px);animation:bspin 30s linear infinite}
+.barnsvg .bsp.r{animation-direction:reverse}
+.barnsvg .bfl{animation:bfloat 6s ease-in-out infinite}
+.barnsvg .bpu{transform-box:fill-box;transform-origin:center;animation:bpulse 3.4s ease-in-out infinite}
+.barnsvg .btw{transform-box:fill-box;transform-origin:center;animation:btwk 2.6s ease-in-out infinite}
+.barnsvg .bfg{transform-box:fill-box;transform-origin:left center;animation:bflag 1.6s ease-in-out infinite alternate}
+.barnsvg .bsm{transform-box:fill-box;transform-origin:center;opacity:0;animation:bsmoke 4.5s ease-out infinite}
+.barnsvg .bsm.s2{animation-delay:-2.2s}
+.barnsvg .borb{animation:borbit 10s linear infinite}
+.barnsvg .borb.r{animation-direction:reverse}
+.barnsvg .bhue{animation:bhue 12s linear infinite}
+@keyframes bspin{to{transform:rotate(360deg)}}
+@keyframes bfloat{50%{transform:translateY(-6px)}}
+@keyframes bpulse{50%{transform:scale(1.07)}}
+@keyframes btwk{50%{transform:scale(.35);opacity:.35}}
+@keyframes bflag{to{transform:scaleX(.8) skewY(6deg)}}
+@keyframes bsmoke{0%{opacity:.8;transform:scale(.6)}100%{opacity:0;transform:translate(16px,-44px) scale(2.2)}}
+@keyframes borbit{to{stroke-dashoffset:-100}}
+@keyframes bhue{to{filter:hue-rotate(360deg)}}
+
+/* ---------- 2. the barn on the farm ---------- */
+#farm .house{left:58%;bottom:35%;width:clamp(140px,min(25vw,31vh),330px);pointer-events:none;transform:translateX(-50%) scale(var(--bs,1));transform-origin:50% 95%;
+ filter:brightness(calc(1 - var(--dark)*var(--dim,.5))) saturate(calc(1 - var(--dark)*.2))}
+#farm .land.front{pointer-events:none}
+#farm .mill{right:11%}
+#farm .house.grew{animation:bgrew .8s cubic-bezier(.2,1.5,.4,1)}
+@keyframes bgrew{0%{transform:translateX(-50%) scale(calc(var(--bs,1)*.6),calc(var(--bs,1)*.4))}55%{transform:translateX(-50%) scale(calc(var(--bs,1)*.95),calc(var(--bs,1)*1.12))}}
+
+/* ---------- 3. the side pane: midnight blue, gold for the barn, rarity colours for the cows ---------- */
+body.farming #view{--pbg:#131f33;--pcard:#213350;--pline:#375078;--ptx:#f3f7ff;--pmute:#a9bbd6;--pgold:#ffcf4a;
+ padding:10px 10px 12px;background:linear-gradient(#1a2a45,var(--pbg) 45%);border:3px solid #0b1424;box-shadow:inset 0 0 0 1.5px var(--pline),0 10px 30px rgba(5,10,25,.4);color:var(--ptx);scrollbar-color:var(--pline) transparent}
+body.farming #view .mute{color:var(--pmute)}
+body.farming #view h4{margin:14px 2px 6px;color:var(--pmute)}
+
+/* where you are: the level is the headline */
+.bhero{position:relative;display:flex;align-items:center;gap:10px;overflow:hidden;min-height:124px;padding:8px 12px 8px 6px;border-radius:14px;border:2px solid #8fd0ff;background:radial-gradient(120% 60% at 30% 108%,#7fd05a 0 60%,transparent 61%),linear-gradient(#3d8fe0,#a9defc);isolation:isolate}
+.bhero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,transparent 35%,rgba(11,24,48,.8) 68%)}
+.bhero.cosmic{border-color:#b08aff;background:radial-gradient(circle at 28% 50%,#6a3ad0,#1b1250 62%,#0a0826)}
+.bhero .bart{flex:none;width:112px}
+.bhero.cosmic .bart{width:94px;margin:12px 10px 0 12px}
+.binfo{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-end;text-align:right;text-shadow:0 2px 4px rgba(0,10,30,.6)}
+.blv{display:flex;flex-direction:column;align-items:flex-end;line-height:.9}
+.blv small{font:800 12px var(--body);letter-spacing:.16em;text-transform:uppercase;color:#fff}
+.blv b{font:400 62px/.95 var(--disp2,var(--disp));color:var(--pgold);text-shadow:0 3px 0 #6b3d00,0 0 18px rgba(255,200,60,.45);font-variant-numeric:tabular-nums}
+.bname{max-width:100%;margin-top:4px;font:600 15px/1.15 var(--disp);color:#fff}
+.bspace{margin-top:4px;padding:2px 9px;border-radius:99px;background:rgba(6,14,32,.6);font:700 12px var(--body);color:#dbe8ff;font-variant-numeric:tabular-nums}
+.bspace.full{color:#ffd98a}
+
+/* the next barn: one big gold button */
+body.farming #view .bup{position:relative;display:block;width:100%;margin:8px 0 0;padding:10px 12px 12px;border:2px solid #fff0b8;border-radius:14px;text-align:left;white-space:normal;color:#2c1a00;background:linear-gradient(#ffe27a,#ffbf2e 55%,#f29a12);box-shadow:0 5px 0 #9a5600,0 0 22px rgba(255,190,50,.35)}
+body.farming #view .bup:not(:disabled):hover{filter:brightness(1.07)}
+body.farming #view .bup:not(:disabled):active{transform:translateY(3px);box-shadow:0 2px 0 #9a5600}
+body.farming #view .bup:disabled{opacity:1;cursor:default;color:var(--ptx);border-color:#8a7440;background:linear-gradient(#34435f,#283753);box-shadow:0 5px 0 #0b1424}
+.bup .btop{display:flex;align-items:center;gap:10px}
+.bup .bnext{flex:none;display:grid;place-items:center;width:66px;height:66px;border-radius:12px;overflow:hidden;background:linear-gradient(#5fb0f0,#c2ebff 70%,#7fd05a 71%);border:2px solid rgba(255,255,255,.7)}
+.bup .bnext .barnsvg{width:54px}
+.bup .bnext.cosmic{background:radial-gradient(circle,#6a3ad0,#120c3a)}.bup .bnext.cosmic .barnsvg{width:42px}
+.bup .bnext .barnsvg *{animation:none!important}
+.bup .bwhat{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.bup .bwhat small{font:800 11px var(--body);letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.bup .bwhat b{font:600 19px/1.1 var(--disp)}
+.bup .bwhat span{font:700 13px var(--body)}
+.bup .bwhat .bnew{color:#7a1fb0}.bup:disabled .bwhat .bnew{color:#e0b8ff}
+.bup .bprice{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:9px;font:600 20px/1 var(--disp);font-variant-numeric:tabular-nums}
+.bup .bprice .pi{width:20px;height:20px}
+.bup:disabled .bprice{color:var(--pgold)}
+.bup .bbar{display:block;height:9px;margin-top:8px;border-radius:99px;overflow:hidden;background:rgba(20,10,0,.28)}
+.bup:disabled .bbar{background:#0f1a2d}
+.bup .bbar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#54d66b,#b4ff8a)}
+.bmax{margin:8px 0 0;padding:10px;border-radius:14px;text-align:center;font:600 16px var(--disp);color:#2c1a00;background:linear-gradient(90deg,#ff9ac0,#ffe680,#9affc0,#8fd8ff,#d0a8ff)}
+
+/* cows */
+body.farming #view .shead{top:-10px;margin:12px -4px 0;padding:8px 4px 6px;background:#17253e}
+body.farming #view .amts{margin:0;color:var(--pmute)}
+body.farming #view .amts button{color:var(--pmute);min-height:26px;border-radius:99px}
+body.farming #view .amts button[aria-pressed="true"]{background:var(--ptx);color:#14213a}
+body.farming #view .ubuy{color:var(--ptx);border:1.5px solid var(--pline);border-left:5px solid var(--c);border-radius:12px;box-shadow:none;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 34%,var(--pcard)),var(--pcard) 58%)}
+body.farming #view .ubuy:disabled{color:#cfdcf0;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 18%,#1a2943),#1a2943 58%)}
+#view .ucost{color:#86f09a}#view .ubuy:disabled .ucost{color:#ff9f95}
+#view .ulv{opacity:1;font-size:20px}#view .ulv small{color:var(--pmute)}
+#view .umore{color:var(--ptx);background:rgba(255,255,255,.08)}#view .umore:hover{background:rgba(255,255,255,.2)}
+body.farming #view .stools{margin:10px 0 0}
+body.farming #view .stools button:not(.go){color:var(--ptx);background:var(--pcard);border:1.5px solid var(--pline);box-shadow:none}
+body.farming #view .stools button:not(.go):hover{background:#2c4267}
+
+/* ---------- 4. top counters: the number changes width, never the height ---------- */
+.hud .hn{flex-wrap:nowrap;white-space:nowrap}
+.hud .hn b,.hud .hn small{font-variant-numeric:tabular-nums}
+.hud .hn b{flex:none}
+.hud .hn small{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1000px){.hud .hn{flex-direction:column;align-items:flex-start;gap:1px}.hud .hn small{max-width:100%}.hud .hn small:empty{display:none}}
+
+body.fxoff .barnsvg *,body.fxoff #farm .house{animation:none!important}
+@media (prefers-reduced-motion:reduce){.barnsvg *{animation:none!important}}
