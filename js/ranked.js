@@ -8,8 +8,8 @@ const RK_MULT=[1,2,3,5,8,12];
 const RK_PR=[0,100,200,300,450,600,750,950,1150,1350,1600,1850,2100,2400,2700,3000,3350,3700];
 /* opponent bands per rank: rarity low/high, level range, star range */
 const RK_GEN=[
- {r:[0,1],lv:[1,10],st:[0,1]},{r:[1,2],lv:[8,25],st:[0,3]},{r:[2,3],lv:[20,50],st:[2,5]},
- {r:[3,4],lv:[40,80],st:[4,7]},{r:[4,5],lv:[70,120],st:[6,9]},{r:[4,5],lv:[100,150],st:[8,10]}];
+ {r:[0,1],lv:[5,25],st:[0,2]},{r:[1,2],lv:[30,55],st:[2,4]},{r:[3,3],lv:[50,85],st:[4,6]},
+ {r:[4,4],lv:[70,112],st:[6,8]},{r:[4,5],lv:[70,120],st:[6,9]},{r:[4,5],lv:[100,150],st:[8,10]}];
 const RK_SHARE=[.2,.45,.7],RK_SHARE_TOP=[.6,.75,.9];
 const RK_FLOOR_RANKS=3; /* Bronze, Silver, Gold can never be demoted out of their rank */
 const RK_MODES={
