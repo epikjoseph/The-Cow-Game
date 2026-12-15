@@ -111,7 +111,7 @@ function rkStartRanked(){
  const r=rankedPlay(rkMode,sel,ghost);if(!r)return;
  const after=rankedInfo(rk.pr),nc=(rk.cgNew||[]).splice(0);
  save();rkPublish();
- rkBegin(sq,en,r.seed,RK_MODES[r.mode].label+(r.foe?' · vs '+rkEsc(r.foe):''),()=>({win:r.win,line:r.win?`Your squad won in <b>${r.t}</b> seconds.`:r.timeout?'Time ran out, so it counts as a loss.':`Your squad was beaten in <b>${r.t}</b> seconds.${r.taken.length?' They took '+r.taken.map(id=>BY[id].name).join(' and ')+'.':''}`}));
+ rkBegin(sq,en,r.seed,RK_MODES[r.mode].label+(r.foe?' · vs '+rkEsc(r.foe):''),()=>({win:r.win,line:r.win?`Your squad won in <b>${r.t}</b> seconds. +${rkPrs(r.berries)} berries${r.cp?' and '+cpTxt(r.cp):''}.`:r.timeout?'Time ran out, so it counts as a loss.':`Your squad was beaten in <b>${r.t}</b> seconds.${r.taken.length?' They took '+r.taken.map(id=>BY[id].name).join(' and ')+'.':''}`}));
  rkBEnd=()=>{
   if(!r.win)sfx('dgCowFaint');
   if(r.rankChange>0){setTimeout(()=>sfx('shine'),700);toast('Rank up! You are now '+after.label+'.'+(nc.length?' Rank reward: '+nc.join(', ')+'.':''))}
@@ -196,7 +196,7 @@ function rkAct(a,x){
  if(a==='rkclear'){rkState().last=null;rkB=null;rkBInfo=null;return true}
  if(a==='rkspeed'){rkBSpeed=+x;return true}
  if(a==='rkskip'){rkSkip();return true}
- if(a==='rkclaim'){const c=rankedClaim();sfx('cash');toast('Season rewards: '+rkPrs(c.b)+' berries'+(c.e?', '+c.e+' Epic pull'+(c.e>1?'s':''):'')+(c.bl?', '+c.bl+' Golden Cowbell'+(c.bl>1?'s':''):''));return true}
+ if(a==='rkclaim'){const c=rankedClaim();sfx('cash');toast('Season rewards: '+rkPrs(c.b)+' berries'+(c.cp?', '+cpTxt(c.cp):'')+(c.e?', '+c.e+' Epic pull'+(c.e>1?'s':''):'')+(c.bl?', '+c.bl+' Golden Cowbell'+(c.bl>1?'s':''):''));return true}
  if(a==='rkavx'){rkAvOpen=!rkAvOpen;return true}
  if(a==='rkav'){rkState().avatar=+x;rkAvOpen=false;rkPublish();rkBd.st='idle';return true}
  if(a==='rkprof'){rkProfOpen(x);return false}
@@ -221,7 +221,7 @@ function rkResultHTML(r){
  const rows=[];
  rows.push(`<li>${r.dpr>0?'+':''}${r.dpr} PR (${rkPrs(r.from)} → ${rkPrs(r.pr)})${r.rankChange>0?' · <b>Promoted to '+rankedInfo(r.pr).label+'!</b>':r.rankChange<0?' · <b>Dropped to '+rankedInfo(r.pr).label+'</b>':''}</li>`);
  if(r.win){
-  rows.push(`<li>+${rkPrs(r.berries)} berries</li>`);
+  rows.push(`<li>+${rkPrs(r.berries)} berries</li>`);if(r.cp)rows.push(`<li>+${cpTxt(r.cp)}</li>`);
   r.gained.forEach(g=>rows.push(`<li>Won ${nm(g.id)}: ${g.note}</li>`));
   if(r.epic)rows.push('<li>+1 free Epic pull</li>');
  }else{
@@ -240,8 +240,8 @@ function rkHeroHTML(rk,inf){
  <div class="row rkstats"><span>${rk.w}W / ${rk.l}L</span><span>Win streak ${rk.streak}</span><span>Best ${rkPrs(rk.best)} PR</span></div>
  <small class="mute">${inf.floor?'Rank floor: you can drop divisions but not out of '+inf.name+'.':'You can be demoted from '+inf.name+'.'} Season ends in ${rkLeft()}.</small></div>`;
  if(rk.rewards.length){
-  const b=rk.rewards.reduce((s,x)=>s+x.b,0),e=rk.rewards.reduce((s,x)=>s+x.epic,0),bl=rk.rewards.reduce((s,x)=>s+x.bells,0);
-  h+=`<div class="panel rkrew"><div class="row"><div class="grow"><b>Season rewards waiting</b><br><small class="mute">${rkPrs(b)} berries${e?', '+e+' Epic pull'+(e>1?'s':''):''}${bl?', '+bl+' Golden Cowbell'+(bl>1?'s':''):''}</small></div>${btn('rkclaim','Claim','','go')}</div></div>`;
+  const {b,cp,e,bl}=rkRewSum(rk.rewards);
+  h+=`<div class="panel rkrew"><div class="row"><div class="grow"><b>Season rewards waiting</b><br><small class="mute">${rkPrs(b)} berries${cp?', '+cpTxt(cp):''}${e?', '+e+' Epic pull'+(e>1?'s':''):''}${bl?', '+bl+' Golden Cowbell'+(bl>1?'s':''):''}</small></div>${btn('rkclaim','Claim','','go')}</div></div>`;
  }
  return h;
 }
@@ -293,7 +293,7 @@ function rkFightHTML(rk,inf){
  const M=RK_MODES[rkMode],team=rkTeam(),sel=team.filter(Boolean),n=sel.length,left=rankedLeft(),err=left<1?'No ranked fights left today. You get '+RK_DAILY+' more tomorrow.':rankedCheck(rkMode,sel);
  let h=rkModesHTML();
  const W=M.win,L=M.lose,mult=inf.mult;
- h+=`<div class="panel rkrules"><div><b>Win</b> +${W.pr} PR, ${rkPrs(W.b*mult)} berries${W.cows?', '+W.cows+' enemy cow'+(W.cows>1?'s':''):''}${W.epic>=1?', 1 Epic pull':W.epic?', '+Math.round(W.epic*100)+'% chance of an Epic pull':''}</div>
+ h+=`<div class="panel rkrules"><div><b>Win</b> +${W.pr} PR, ${payTxt(W.b*mult)}${W.cows?', '+W.cows+' enemy cow'+(W.cows>1?'s':''):''}${W.epic>=1?', 1 Epic pull':W.epic?', '+Math.round(W.epic*100)+'% chance of an Epic pull':''}</div>
  <div><b>Lose</b> −${L.pr} PR${L.take?', '+L.take+' downed cow'+(L.take>1?'s':'')+' taken':''}${L.stam?(L.take?', other downed cows':', downed cows')+' lose 1 stamina':''}</div></div>`;
  h+=`<div class="row rkteamh"><h3 class="grow rkh3">Your squad <small class="mute">${n}/${M.n[1]}${M.n[0]!==M.n[1]?' (min '+M.n[0]+')':''}</small></h3><button data-act="rkauto">Auto-fill best</button>${n?btn('rkempty','Clear','','ghost'):''}</div>`;
  h+=`<div class="rkslots${M.n[1]>5?' many':''}" style="--cols:${M.n[1]>5?5:M.n[1]}">${team.map(rkSlotHTML).join('')}</div>`;
@@ -347,7 +347,7 @@ function rkBoardHTML(rk){
  const net=rkNet();
  let h=`<div class="panel"><div class="row"><b class="grow">Season ${rk.season}</b><small class="mute">ends in ${rkLeft()}</small></div>
  <small class="mute">At season end your PR is multiplied by ${RK_KEEP}, and you get a reward for the best rank you reached.</small>
- <details><summary>Season rewards</summary><ul class="rkrewl">${RK_NAMES.map((n,i)=>`<li><b>${n}</b>: ${rkPrs(RK_REWARD.b[i])} berries${RK_REWARD.epic[i]?', '+RK_REWARD.epic[i]+' Epic':''}${RK_REWARD.bells[i]?', '+RK_REWARD.bells[i]+' Cowbell'+(RK_REWARD.bells[i]>1?'s':''):''}</li>`).join('')}</ul></details></div>`;
+ <details><summary>Season rewards</summary><ul class="rkrewl">${RK_NAMES.map((n,i)=>`<li><b>${n}</b>: ${payTxt(RK_REWARD.b[i])}${RK_REWARD.epic[i]?', '+RK_REWARD.epic[i]+' Epic':''}${RK_REWARD.bells[i]?', '+RK_REWARD.bells[i]+' Cowbell'+(RK_REWARD.bells[i]>1?'s':''):''}</li>`).join('')}</ul></details></div>`;
  if(!net)return h+`<div class="panel"><small class="mute">${ico('lock')} The leaderboard and real-player opponents need cloud saving. Turn it on in Settings, then come back.</small></div>`;
  h+=`<div class="row"><h3 class="grow rkh3">Top players</h3>${btn('rkrefresh','Refresh','','ghost')}</div>`;
  if(rkBd.st==='loading'&&!rkBd.list.length)h+='<div class="panel"><small class="mute">Loading…</small></div>';

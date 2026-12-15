@@ -123,11 +123,12 @@ function rkSeasonCheck(r){
  r.pr=Math.floor(r.pr*RK_KEEP);r.season=cur;r.sbest=r.pr;r.sg=0;r.last=null;
  return true;
 }
+/* what the waiting season rewards add up to, with part of the berries swapped for Conveyor pulls */
+function rkRewSum(list){let b=0,cp=0,e=0,bl=0;list.forEach(x=>{const [p,m]=cpSplit(x.b);cp+=p;b+=m;e+=x.epic;bl+=x.bells});return {b,cp,e,bl}}
 function rankedClaim(){
- const r=rkState();let b=0,e=0,bl=0;
- r.rewards.forEach(x=>{b+=x.b;e+=x.epic;bl+=x.bells});
- S.money+=b;S.epic+=e;S.bells+=bl;r.rewards=[];
- return {b,e,bl};
+ const r=rkState(),o=rkRewSum(r.rewards);
+ S.money+=o.b;S.cp+=o.cp;S.epic+=o.e;S.bells+=o.bl;r.rewards=[];
+ return o;
 }
 /* ---- ghost teams: a real player's saved team, used as an opponent. Data from the cloud is untrusted, so it is cleaned here. ---- */
 const rkClean=t=>String(t||'').replace(/[^\p{L}\p{N} _.\-]/gu,'').replace(/\s+/g,' ').trim().slice(0,16);
@@ -191,11 +192,11 @@ function rankedPlay(mode,ids,ghost){
  const before=rankedInfo(rk.pr),opp=ghost||rankedOpp(ids.length),squad=rankedSquad(ids);
  const seed=(Math.random()*4294967296)>>>0,f=rankedFight(squad,opp.enemies,seed);
  const dn=[];f.downed.forEach((d,i)=>{if(d)dn.push(i)});
- const rng=mulberry32(seed^0x9e3779b9),s=rankedSettle(mode,f.win,rk.pr,dn,rng);
- const res={mode,win:f.win,timeout:f.timeout,t:f.t,seed,from:rk.pr,pr:0,dpr:s.dpr,berries:s.berries,epic:s.epic,
+ const rng=mulberry32(seed^0x9e3779b9),s=rankedSettle(mode,f.win,rk.pr,dn,rng),[cpn,bn]=cpSplit(s.berries);
+ const res={mode,win:f.win,timeout:f.timeout,t:f.t,seed,from:rk.pr,pr:0,dpr:s.dpr,berries:bn,cp:cpn,epic:s.epic,
   gained:[],taken:[],hurt:[],downed:dn.map(i=>ids[i]),enemy:opp.enemies.map(e=>e.id),odds:null,foe:ghost?ghost.name:''};
  rk.pr=rankedApply(rk.pr,s.dpr);res.pr=rk.pr;rk.best=Math.max(rk.best,rk.pr);rk.sbest=Math.max(rk.sbest,rk.pr);rk.sg++;rkGrantCows(rk);
- if(f.win){rk.w++;rk.streak++;rk.bs=Math.max(rk.bs,rk.streak);S.money+=s.berries;S.epic+=s.epic;
+ if(f.win){rk.w++;rk.streak++;rk.bs=Math.max(rk.bs,rk.streak);S.money+=bn;S.cp+=cpn;S.epic+=s.epic;
   const pool=[...new Set(opp.enemies.map(e=>e.id))];
   for(let i=0;i<s.cows&&pool.length;i++){const id=pool.splice(Math.floor(rng()*pool.length),1)[0];lastPulls=[];give(BY[id]);res.gained.push({id,note:lastPulls[0]?lastPulls[0].note:''});lastPulls=[]}
  }else{rk.l++;rk.streak=0;

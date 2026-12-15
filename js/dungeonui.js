@@ -73,7 +73,7 @@ function dgPips(){const h=S.dg.hay;return Array.from({length:DG_TUNE.hayMax},(_,
 function dgHayText(){const dg=S.dg,now=dgNow();Dg.hay(dg,now);return dg.hay>=DG_TUNE.hayMax?'full':'next in '+dgClock(Dg.hayIn(dg,now))}
 function dgRecapHTML(){
   const r=S.dg.recap;if(!r)return '';
-  const bits=[`<b>${r.berries}</b> berries`];if(r.epics)bits.push(`<b>${r.epics.length}</b> Epic pull${r.epics.length>1?'s':''}`);else if(r.tickets)bits.push(`<b>${r.tickets}</b> Epic pull ticket${r.tickets>1?'s':''}`);if(r.bells)bits.push(`<b>${r.bells}</b> Golden Cowbell${r.bells>1?'s':''}`);
+  const bits=r.berries||!r.cp?[`<b>${r.berries}</b> berries`]:[];if(r.cp)bits.push(`<b>${r.cp}</b> Conveyor pull${r.cp>1?'s':''}`);if(r.epics)bits.push(`<b>${r.epics.length}</b> Epic pull${r.epics.length>1?'s':''}`);else if(r.tickets)bits.push(`<b>${r.tickets}</b> Epic pull ticket${r.tickets>1?'s':''}`);if(r.bells)bits.push(`<b>${r.bells}</b> Golden Cowbell${r.bells>1?'s':''}`);
   return `<div class="panel dgrecap ${r.newBest?'rec':''}"><div class="row"><h2 class="grow" style="margin:0">${r.newBest?'New depth record! ':''}Run over: depth ${r.depth}${r.daily?' <span class="dgchip boss">Daily</span>':''}</h2>${dbtn('dgrecapx','Close')}</div>
   <p>You cleared <b>${r.depth}</b> floor${r.depth===1?'':'s'}${r.depth>=1?' and earned '+bits.join(', ')+'.':'.'}${r.newBest&&r.prevBest?` Your old record was ${r.prevBest}.`:''}</p>
   ${(r.cows||[]).length?`<p>🐮 <b>New cow${r.cows.length>1?'s':''} from the bosses:</b> ${r.cows.map((id,i)=>BY[id].name+(r.notes&&r.notes[i]?' <small>('+r.notes[i].replace(/\.$/,'').toLowerCase()+')</small>':'')).join(', ')}.</p>`:''}
@@ -330,6 +330,7 @@ function dgSettle(){
 function dgEndRun(){
   const run=S.dg.run;if(!run)return;
   const rec=Dg.end(S.dg,run,dgToday());
+  {const [p,b]=cpSplit(rec.berries);rec.cp=p;rec.berries=b;S.cp+=p}      // big payouts swap some berries for Conveyor pulls
   S.money+=rec.berries;S.bells+=rec.bells;
   lastPulls=[];for(const id of rec.cows)give(BY[id]);
   rec.notes=lastPulls.map(p=>p.note+'.');
@@ -340,7 +341,7 @@ function dgEndRun(){
   rec.epics=lastPulls.slice(nb).map(p=>({id:p.c.id,note:p.note,nw:!!p.nw}));
   S.pulls+=rec.epics.length;
   const pulls=lastPulls.slice();lastPulls=[];
-  if(pulls.length||rec.newBest)dgSnd('victory',{solo:1,vol:.7});else if(rec.berries)dgSnd('coins');
+  if(pulls.length||rec.newBest)dgSnd('victory',{solo:1,vol:.7});else if(rec.berries||rec.cp)dgSnd('coins');
   if(pulls.length)setTimeout(()=>{try{playReel('epic',pulls)}catch(e){}},500);
   dgRetire=false;save();
 }

@@ -20,7 +20,7 @@ function barnHTML(){
 function shopHTML(owned){
  const pas=owned.filter(id=>!S.barn.includes(id));
  let h=barnHTML()+`<div class="stools">${btn('best','Fill with rarest')}</div>`;
- if(S.free)h+=`<div class="stools">${btn('pull','Open '+S.free+' free pulls','start','go')}</div>`;
+ if(S.free)h+=`<div class="stools">${btn('pull','Open '+S.free+' free pull'+(S.free===1?'':'s'),'start','go')}</div>`;
  h+=`<div class="shead"><div class="amts"><span>Cow upgrades</span>${[1,10,100].map(n=>`<button data-act="amt" data-arg="${n}" aria-pressed="${upAmt===n}">×${n}</button>`).join('')}</div></div>`;
  h+=`<h4>In the barn</h4>${S.barn.length?S.barn.map(cowRow).join(''):emptyHTML('No cows here yet. Pull some, then move them in.','<button data-tab="Pulls" class="go">Go to Pulls</button>')}`;
  if(pas.length)h+=`<h4>Pasture (${pas.length})</h4>${pas.map(cowRow).join('')}`;

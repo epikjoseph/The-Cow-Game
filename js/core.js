@@ -1,5 +1,5 @@
 const day=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto'}).format(t);
-const fresh=()=>({v:1,poo:0,run:0,money:0,moneyAcc:0,tier:0,top:1,cloud:0,cows:{},barn:[],free:5,epic:0,pulls:0,pnl:0,pclaim:{},ploop:0,daily:'',fday:'',fights:0,bells:0,resets:0,streak:0,lastLogin:'',days:0,ach:{},achNew:[],balloon:0,rivals:null,taken:[],guard:'',cf:null,lockUntil:0,lockReady:0,ranked:{pr:0,best:0,w:0,l:0,streak:0,seed:0,last:null},dg:{best:0,runs:0,hay:5,hayAt:0,relics:[],daily:'',run:null,squad:[],floor:1,kind:'fight',bossKills:{},bellPaid:0,dailyLast:null,recap:null},last:Date.now()});
+const fresh=()=>({v:1,poo:0,run:0,money:0,moneyAcc:0,tier:0,top:1,cloud:0,cows:{},barn:[],free:5,epic:0,cp:0,pulls:0,pnl:0,pclaim:{},ploop:0,daily:'',fday:'',fights:0,bells:0,resets:0,streak:0,lastLogin:'',days:0,ach:{},achNew:[],balloon:0,rivals:null,taken:[],guard:'',cf:null,lockUntil:0,lockReady:0,ranked:{pr:0,best:0,w:0,l:0,streak:0,seed:0,last:null},dg:{best:0,runs:0,hay:5,hayAt:0,relics:[],daily:'',run:null,squad:[],floor:1,kind:'fight',bossKills:{},bellPaid:0,dailyLast:null,recap:null},last:Date.now()});
 let pullBusy=false,sellId='',keepSel=[],S=fresh(),picked='',tab='Barn',storageOK=true,lastPulls=[],fightMsg='',confirmWhat='';
 const $=s=>document.querySelector(s);
 function fmt(n){
@@ -7,6 +7,13 @@ function fmt(n){
  if(n<1e6)return Math.floor(n).toLocaleString('en-US');
  for(const [v,u] of [[1e18,'quintillion'],[1e15,'quadrillion'],[1e12,'trillion'],[1e9,'billion'],[1e6,'million']])if(n>=v)return Math.floor(n/v*100+1e-7)/100+' '+u;
 }
+/* Conveyor pulls (S.cp): each one takes any single cow off a conveyor for free, and they are used before berries.
+   Dungeon and Ranked berry rewards of 350 or more are partly paid in them: one always, then up to half of the reward, each in place of CPV berries. */
+const CPV=350,CP_MAX=10;
+const cpSplit=n=>{const p=n>=CPV?Math.min(CP_MAX,Math.max(1,Math.floor(n/(CPV*2)))):0;return [p,n-p*CPV]};
+const cpTxt=n=>n+' Conveyor pull'+(n===1?'':'s');
+/* "1,100 berries and 2 Conveyor pulls" for a reward of n berries */
+const payTxt=n=>{const [p,b]=cpSplit(n);return (b||!p?b.toLocaleString('en-US')+' berries':'')+(p?(b?' and ':'')+cpTxt(p):'')};
 const stam=c=>c.st;
 /* tab locks. S.top = the best barn level ever reached. A tab someone already used before the locks existed stays open. */
 const usedTab=t=>t==='Raids'?!!S.ranked&&((S.ranked.w||0)+(S.ranked.l||0)>0):t==='Dungeon'?!!S.dg&&(S.dg.runs>0||!!S.dg.run):t==='Conveyor'?!!(S.cloud||S.belt2):t==='Charity'?!!(S.pnl||S.cf||S.cfBest||S.sevens||S.crBest):false;
