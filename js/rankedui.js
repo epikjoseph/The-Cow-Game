@@ -94,7 +94,7 @@ function rkRevenge(i){
  if(f.win){
   S.money+=10;S.taken.splice(i,1);const o=S.cows[t.id];
   if(!o){S.cows[t.id]=t.data;if(S.barn.length<CAP[S.tier]){S.barn.push(t.id);sortBarn()}}
-  else{o.star=Math.min(10,o.star+t.data.star+1);o.lv=Math.max(o.lv,t.data.lv);o.fx=[...new Set([...(o.fx||[]),...(t.data.fx||[])])]}
+  else{addDup(o,BY[t.id].r,dupsIn(t.data,BY[t.id].r)+1);o.lv=Math.max(o.lv,t.data.lv);o.fx=[...new Set([...(o.fx||[]),...(t.data.fx||[])])]}
   msg='You won back '+nm+'! +10 berries.';
  }else{S.cows[me].st=Math.max(0,S.cows[me].st-1);msg=rn+' was beaten and lost 1 stamina. '+nm+' is still out there.'}
  save();

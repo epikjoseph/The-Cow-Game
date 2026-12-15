@@ -18,7 +18,7 @@ function infoHTML(id){
   +(c&&fx.includes('midas')?irow('Berries per minute',fmt(midasMin(r,stars))):'')+(c?irow('Stamina',`${'●'.repeat(stm)}${'○'.repeat(3-stm)} ${stm}/3`+(stm<3?`<br><small>+1 in ${Math.max(1,Math.ceil((REGEN-c.acc)/6e4))} min</small>`:'')):'');
  const boost=irow('Level','×'+fmt(lv*2**Math.floor(lv/25)))+irow('Stars','×'+(1+stars))+irow('Golden Cowbells','×'+(1+.02*S.bells).toFixed(2))+irow('Stamina','×'+(1-.25*(3-stm)));
  const grow=c?`<div class="irow"><b>Level ${lv}</b><span><small>Production doubles at Lv ${goal}</small></span></div><div class="ibar"><i style="width:${(lv%25)*4}%"></i></div>`
-  +irow('Stars',`${stars} / 10`+(stars<10?'<br><small>Get a duplicate to add one</small>':''))+irow('Upgrade cost',fmtS(upCost(id))+' poo')+irow('Upgrade x10 cost',fmtS(upCost10(id))+' poo')+irow('Sell value',sellVal(id)+' berries')
+  +irow('Stars',`${stars} / 10`+(stars<10?(starNeed(r,stars)>1?`<br><small>${(c&&c.dup)||0} of ${starNeed(r,stars)} duplicates to the next star</small>`:'<br><small>Get a duplicate to add one</small>'):''))+irow('Upgrade cost',fmtS(upCost(id))+' poo')+irow('Upgrade x10 cost',fmtS(upCost10(id))+' poo')+irow('Sell value',sellVal(id)+' berries')
   :irow('Upgrade cost at Lv 1',fmtS(COST[r])+' poo')+irow('Max stars','10');
  /* read-only combat identity (milestone 0): role, element, ability, passive, factions and stats at this cow's level */
  const cd=cdata(id),role=ROLE[cd.role],el=EL[cd.el],ab=ABILITY[cd.ab]||ABILITY.headbutt,ps=cd.passive&&PASSIVE[cd.passive],cs=combatStats(id,lv,stars);

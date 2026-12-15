@@ -36,13 +36,18 @@ function load(text){const d=JSON.parse(text);if(!d||d.v!==1||typeof d.poo!=='num
 function save(){if(window.cowDup)return;try{localStorage.setItem(KEY,JSON.stringify(S));storageOK=true}catch(e){storageOK=false}}
 function toast(t,k){const e=$('#toast');e.hidden=true;void e.offsetWidth;e.textContent=t;e.dataset.k=k||'';e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3500)}
 function roll(odds){let x=Math.random()*100,r=0;for(;r<5;r++){x-=odds[r];if(x<0)break}while(!odds[r])r--;const pool=COWS.filter(c=>c.r===r&&!c.ex);return pool[Math.floor(Math.random()*pool.length)]}
+/* stars: c.dup = duplicates saved up toward the next star */
+const starNeed=(r,star)=>r===5?MSTAR[star]||1:1;
+const addDup=(o,r,n)=>{o.dup=(o.dup||0)+n;while(o.star<10&&o.dup>=starNeed(r,o.star)){o.dup-=starNeed(r,o.star);o.star++}if(o.star>=10)o.dup=0};
+/* how many duplicates went into a cow so far */
+const dupsIn=(c,r)=>{let n=c.dup||0;for(let i=0;i<(c.star||0);i++)n+=starNeed(r,i);return n};
 function give(c,fx=[]){
  let o=S.cows[c.id],note,added=[];
  if(!o){S.cows[c.id]={lv:1,star:0,st:3,acc:0,fx:[...fx]};added=[...fx];if(S.barn.length<CAP[S.tier]){S.barn.push(c.id);sortBarn();note='New, moved into the barn'}else note='New, waiting in the pasture'}
  else{
   if(!Array.isArray(o.fx))o.fx=[];
   added=fx.filter(k=>!o.fx.includes(k));o.fx.push(...added);
-  if(o.star<10){o.star++;note='Duplicate, now '+o.star+' stars'}
+  if(o.star<10){const was=o.star;addDup(o,c.r,1);note=o.star>was?'Duplicate, now '+o.star+(o.star===1?' star':' stars'):'Duplicate, '+o.dup+' of '+starNeed(c.r,o.star)+' to the next star'}
   else{S.money+=REFUND[c.r];note='Max stars, refunded '+REFUND[c.r]+' berries'}
  }
  if(added.length)note+=', '+(o?'gained ':'with ')+fxNames(added);

@@ -22,7 +22,7 @@ function raid(arg){
  const d=day(Date.now());if(S.fday!==d){S.fday=d;S.fights=0}S.fights++;
  if(Math.random()<odds(BY[picked].r,BY[target].r)){
   S.money+=10;sfx('victory');
-  if(back){const t=S.taken.splice(slot,1)[0],o=S.cows[t.id];if(!o){S.cows[t.id]=t.data;if(S.barn.length<CAP[S.tier]){S.barn.push(t.id);sortBarn()}}else{o.star=Math.min(10,o.star+t.data.star+1);o.lv=Math.max(o.lv,t.data.lv);o.fx=[...new Set([...(o.fx||[]),...(t.data.fx||[])])]}fightMsg='You won back '+BY[target].name+'! +10 berries.'}
+  if(back){const t=S.taken.splice(slot,1)[0],o=S.cows[t.id];if(!o){S.cows[t.id]=t.data;if(S.barn.length<CAP[S.tier]){S.barn.push(t.id);sortBarn()}}else{addDup(o,BY[t.id].r,dupsIn(t.data,BY[t.id].r)+1);o.lv=Math.max(o.lv,t.data.lv);o.fx=[...new Set([...(o.fx||[]),...(t.data.fx||[])])]}fightMsg='You won back '+BY[target].name+'! +10 berries.'}
   else{rivals()[f][slot]=null;lastPulls=[];give(BY[target]);fightMsg='You stole '+BY[target].name+'! '+lastPulls[0].note+'. +10 berries.';lastPulls=[]}
  }else{me.st--;fightMsg=BY[picked].name+' was chased off and lost 1 stamina.'}
 }

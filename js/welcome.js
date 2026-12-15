@@ -8,7 +8,7 @@ const WELCOME={
   steps:[
     ['Your cows work for you','Cows in your barn make poo all the time, even while you are away (up to 3 hours).'],
     ['Spend poo to grow','Level up cows to make more poo, and upgrade your barn to fit more of them.'],
-    ['Pull for new cows','Cows come in six rarities, Common up to Mythic. Duplicates add stars, which boost a cow even more.'],
+    ['Pull for new cows','Cows come in six rarities, Common up to Mythic. Duplicates add stars, which boost a cow even more. The last stars on a Mythic take more than one duplicate.'],
     ['Grow your barn to unlock more','Bigger barns open Charity, the Conveyor, the Dungeon and Raids. Locked tabs show the barn level they need.']
   ],
   cloudTitle:'Save your farm',

@@ -21,6 +21,8 @@ const PRICE=[0,500,810,1300,2100,3400,5500,8900,14e3,23e3,37e3,61e3,98e3,16e4,26
 /* barn level that opens each tab: the more a tab speeds up the farm, the later it opens. Once open it stays open, also after the Great Moo-ving. */
 const UNLOCK={Charity:4,Conveyor:7,Dungeon:13,Raids:16};
 const KEY='cowgame-v1',REGEN=72e5,OFFMAX=3*36e5;
+/* duplicates a Mythic needs for each star, 1st to 10th. Every other rarity needs 1. */
+const MSTAR=[1,1,1,1,1,2,2,2,2,3];
 /* Midas strength by rarity, Common to Mythic: berries per minute = this x (1 + stars) */
 const MIDAS=[.1,.2,.3,.4,.6,1];
 const FX={midas:{name:'Midas',c:'#ffd23f',desc:'Generates berries on its own while it is in the barn. Stars and rarity raise the amount, and a Mythic makes the most: 1 per minute, plus 1 per star. In the Dungeon it earns extra Clovers after every fight.'},noneuc:{name:'Non-Euclidian',c:'#7be8ff',desc:'Its upgrade price grows 20% slower (+12% per level instead of +15%). In the Dungeon it makes shops 15% cheaper while it is in your squad.'},crashout:{name:'Crashout',c:'#ff6b6b',desc:'When a rival raider attacks it, it steals the raider. You still confirm to take it. In the Dungeon it hits back at anything that hits it.'}};
