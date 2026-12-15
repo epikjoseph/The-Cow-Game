@@ -1,5 +1,7 @@
 const R=['Common','Uncommon','Rare','Epic','Legendary','Mythic'];
 const BASE=[1,3,10,35,150,750],COST=[10,30,100,350,1500,7500],WIN=[.3,.4,.5,.6,.7,.8],REFUND=[5,10,20,40,100,250];
+/* berries for one Normal pull (a x10 costs 10 times this) */
+const PULLP=75;
 const ODDS=[60,25,10,4,.9,.1],BODDS=[60.5,25,10,4,.45,.05],EPIC=[0,0,0,80,18,2];
 const LIST=['Red,Blue,Green,Pink,Black,White,Yellow,Orange,Purple,Brown,Grey,Grass,Stone,Leaf,Wood,Paper,Sand,Wool,Rubber,Plastic,Egg,Mud,Hay,Puddle','Pancake,Coffee,Cloud,Snow,Iron,Copper,Glass,Bronze,Metal,Fire,Water,Earth,Air,Bone,Hot,Rust,Icecream','Milk,Crystal,Star,Moon,Comet,Pixel,Silver,Ice,Dark,Cyber,Neon,Titan,Monster,Knight,Laser,Silly,Disco,Storm','Gold,Sun,Shadow,Ghost,Platinum,Lava,Poison,Lightning,Vampire,Cursed,Demon,Nightmare,Astral,Wrestlemania,Royale Rumble,Champion,Wizard,Fat,Jester,Phoenix,Tag-Team,Clover,Hollow Mudlord,Thistle Queen','Diamond,Galaxy,Ruby,Emerald,Sapphire,Angel,Void,Glitched,Radiant,Sovereign,Mirror,Prize Heifer','Fallen,Chaos,Celestial,Immortal,Elemental,Time,Paradox,Survivor'];
 /* Dungeon-only reward cows: never given by pulls, the conveyor, the pull track or raids (roll(), rollR() skip ex) */

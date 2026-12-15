@@ -51,8 +51,8 @@ function pull(kind){
  lastPulls=[];
  if(kind==='start'){if(!S.free)return;while(S.free){S.free--;give(roll(ODDS),rollFx())}}
  if(kind==='daily'){const d=day(Date.now());if(S.daily>=d)return;S.daily=d;give(roll(ODDS),rollFx())}
- if(kind==='normal'){if(S.money<50)return;S.money-=50;give(roll(ODDS),rollFx())}
- if(kind==='normal10'){if(S.money<500)return;S.money-=500;for(let i=0;i<10;i++)give(roll(ODDS),rollFx())}
+ if(kind==='normal'){if(S.money<PULLP)return;S.money-=PULLP;give(roll(ODDS),rollFx())}
+ if(kind==='normal10'){if(S.money<PULLP*10)return;S.money-=PULLP*10;for(let i=0;i<10;i++)give(roll(ODDS),rollFx())}
  if(kind==='epic'){if(!S.epic)return;S.epic--;give(roll(EPIC),rollFx())}
  if(kind==='epic10'){if(S.epic<10)return;S.epic-=10;for(let i=0;i<10;i++)give(roll(EPIC),rollFx())}
  S.pulls+=lastPulls.length;
