@@ -15,7 +15,7 @@ function infoHTML(id){
  const prod=irow(c?(inB?'Poo per second':'Poo per second in barn'):'Poo per second at Lv 1',fmt(now))
   +(c?irow('Next level',`${fmt(next)} <span class="up">+${fmt(next-now)}</span>`):'')
   +irow('Per hour',fmt(now*3600))+irow('Base for '+R[r],fmt(BASE[r]))
-  +(c&&fx.includes('midas')?irow('Berries per minute',fmt(1+stars)):'')+(c?irow('Stamina',`${'●'.repeat(stm)}${'○'.repeat(3-stm)} ${stm}/3`+(stm<3?`<br><small>+1 in ${Math.max(1,Math.ceil((REGEN-c.acc)/6e4))} min</small>`:'')):'');
+  +(c&&fx.includes('midas')?irow('Berries per minute',fmt(midasMin(r,stars))):'')+(c?irow('Stamina',`${'●'.repeat(stm)}${'○'.repeat(3-stm)} ${stm}/3`+(stm<3?`<br><small>+1 in ${Math.max(1,Math.ceil((REGEN-c.acc)/6e4))} min</small>`:'')):'');
  const boost=irow('Level','×'+fmt(lv*2**Math.floor(lv/25)))+irow('Stars','×'+(1+stars))+irow('Golden Cowbells','×'+(1+.02*S.bells).toFixed(2))+irow('Stamina','×'+(1-.25*(3-stm)));
  const grow=c?`<div class="irow"><b>Level ${lv}</b><span><small>Production doubles at Lv ${goal}</small></span></div><div class="ibar"><i style="width:${(lv%25)*4}%"></i></div>`
   +irow('Stars',`${stars} / 10`+(stars<10?'<br><small>Get a duplicate to add one</small>':''))+irow('Upgrade cost',fmtS(upCost(id))+' poo')+irow('Upgrade x10 cost',fmtS(upCost10(id))+' poo')+irow('Sell value',sellVal(id)+' berries')
