@@ -1,3 +1,5 @@
+/* the full game guide: Settings button and welcome screen link */
+const GUIDE_URL='https://drive.google.com/file/d/1f6DpeqUBQfx1icu6A12YBPcsr_ax0wzp/view?usp=sharing';
 const NAVIC={Barn:'<path d="M3 11 12 4l9 7v9H3zM9 20v-5h6v5"/>',Conveyor:'<rect x="3" y="14" width="18" height="5" rx="2.5"/><path d="M8 10h8m-3-3 3 3-3 3"/>',Pulls:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',Raids:'<path d="M5 19 17 7m0 0V3h4v4h-4M7 17l-3 3m2-6 4 4"/>',Dungeon:'<path d="M5 21V10a7 7 0 0 1 14 0v11zM9 21v-7a3 3 0 0 1 6 0v7"/>',Farm:'<path d="M12 21V8M12 13c-3.5 0-5-2.3-5-5 3.5 0 5 2.3 5 5zM12 17c3.5 0 5-2.3 5-5-3.5 0-5 2.3-5 5z"/>',Charity:'<path d="M12 20S4 15 4 9.5A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.5C20 15 12 20 12 20z"/>'};
 const NAVC={Barn:'#ffb347',Conveyor:'#4ac0ff',Pulls:'#ff5fa2',Raids:'#ff6a5a',Dungeon:'#9a3fe0;--on:#fff',Farm:'#72d84a',Charity:'#ffd24a'};
 function bump(s,v){const e=$(s);if(!e||e.textContent===String(v))return;const had=e.textContent!=='';e.textContent=v;if(had){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}}
@@ -79,7 +81,7 @@ function render(){
   h+=`<div class="panel sset">${hd('sound','Sound')}${sw('amb','Ambience',ambOn)}${sw('snd','Sound effects',sndOn)}<label class="swrow"><span>Effects volume</span><input id="sfxvol" type="range" class="rng" min="0" max="100" value="${Math.round(sfxVol*100)}" aria-label="Sound effects volume"></label><label class="swrow"><span>Ambience volume</span><input id="ambvol" type="range" class="rng" min="0" max="100" value="${Math.round(ambVol*100)}"></label><p class="mute">Music lives in the ♪ Radio, bottom right.</p></div>
   <div class="panel sset">${hd('display','Display')}<p class="mute">Theme. Auto follows your device.</p><div class="row">${['auto','light','dark'].map(k=>`<button data-act="theme" data-arg="${k}" class="swatch ${k}" aria-pressed="${document.documentElement.dataset.pref===k}"><i></i>${{auto:'Auto',light:'Light',dark:'Dark'}[k]}</button>`).join('')}</div>${sw('fx','Reduce effects',document.body.classList.contains('fxoff'))}<p class="mute" style="margin:2px 0 0">Turns off ambient loops (smoke, shimmer, glow pulses, light rays). Good for older phones.</p></div>
   ${typeof cloudHTML==='function'?cloudHTML():''}
-  <div class="panel sset">${hd('info','How to play')}<p class="mute">Show the welcome guide again.</p><div class="row"><button data-welcome="open">Show welcome guide</button></div></div>`;
+  <div class="panel sset">${hd('info','How to play')}<p class="mute">Read the full game guide. It opens in a new tab.</p><div class="row"><button type="button" class="go" onclick="window.open(GUIDE_URL,'_blank','noopener')">Guide</button><button data-welcome="open">Show welcome guide</button></div></div>`;
  }
  if(tab==='Farm'){
   const n=bellsNow();
