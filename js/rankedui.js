@@ -1,4 +1,4 @@
-/* Ranked Raids UI: Casual / Ranked toggle, then three tabs (My team, Fight, Leaderboard). Needs ranked.js. */
+/* Ranked Raids UI: Casual / Ranked toggle, then two tabs (My team, Fight). The leaderboard is on the profile page, under Friends. Needs ranked.js. */
 let rkOn=true,rkTab='team',rkMode='1',rkSel=[],rkSrc='gen',rkOddsKey='',rkOddsVal=0;
 /* fight replay: the match is already decided and saved; this replays it with the same seed so you can watch it */
 let rkAvOpen=false,rkB=null,rkBLog=[],rkBAcc=0,rkBSpeed=1,rkBEnd=null,rkBInfo=null,rkSlot=-1,rkRev=null,rkMM=null;
@@ -43,7 +43,7 @@ const rkEsc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt
 const rkNet=()=>window.rkNet&&window.rkNet.on()?window.rkNet:null;
 const rkPublish=()=>{const n=rkNet();if(n){n.publish();rkPubd=true}};
 function rkToggle(){return `<div class="seg rktog" role="group" aria-label="Raid type">${[['casual','Casual'],['ranked','Ranked']].map(([k,l])=>`<button data-act="rkview" data-arg="${k}" aria-pressed="${(k==='ranked')===rkOn}">${l}</button>`).join('')}</div>`}
-function rkTabs(){return `<div class="seg rktabs" role="group" aria-label="Ranked section">${[['team','My team'],['fight','Fight'],['board','Leaderboard']].map(([k,l])=>`<button data-act="rktab" data-arg="${k}" aria-pressed="${k===rkTab}">${l}</button>`).join('')}</div>`}
+function rkTabs(){return `<div class="seg rktabs" role="group" aria-label="Ranked section">${[['team','My team'],['fight','Fight']].map(([k,l])=>`<button data-act="rktab" data-arg="${k}" aria-pressed="${k===rkTab}">${l}</button>`).join('')}</div>`}
 const rkLeft=()=>{const ms=Math.max(0,rankedSeasonEnd()-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d?d+'d '+h+'h':h+'h '+Math.floor(ms%36e5/6e4)+'m'};
 
 /* ---- async loaders: they fill a cache, then redraw ---- */
@@ -57,7 +57,7 @@ function rkLoadBoard(force){
  const n=rkNet();if(!n)return;
  if(!force&&rkBd.st!=='idle'&&Date.now()-rkBd.at<6e4)return;
  rkBd={st:'loading',list:rkBd.list,at:Date.now()};
- n.board().then(l=>{rkBd={st:'ok',list:l,at:Date.now()};render()}).catch(()=>{rkBd={st:'err',list:[],at:Date.now()};render()});
+ n.board().then(l=>{rkBd={st:'ok',list:l,at:Date.now()};rkBoardDraw()}).catch(()=>{rkBd={st:'err',list:[],at:Date.now()};rkBoardDraw()});
 }
 /* the opponent for the current squad size: a real player's ghost if asked for and available, else a generated team */
 function rkResolveOpp(n){
@@ -144,7 +144,7 @@ function rkFriendly(uid){
   if(!sel.length){toast('You need a barn cow with stamina.');render();return}
   const k=Math.min(sel.length,g.team.length);sel=sel.slice(0,k);
   const sq=rankedSquad(sel),en=rankedGhostTeam(g,k);
-  rkTab='board';tab='Raids';
+  rkTab='fight';tab='Raids';
   rkBegin(sq,en,(Math.random()*4294967296)>>>0,'Friendly · vs '+rkEsc(g.name),()=>({win:rkB.win,line:'Friendly fight: no PR, rewards or stamina lost.'}));
   rkBEnd=()=>{if(!rkB.win)sfx('dgCowFaint')};
   render();
@@ -183,7 +183,7 @@ function rkProfOpen(uid){
 }
 function rkAct(a,x){
  if(a==='rkview'){return true}
- if(a==='rktab'){rkTab=x;rkSlot=-1;if(x==='board')rkLoadBoard();if(!rkPubd)rkPublish();return true}
+ if(a==='rktab'){rkTab=x;rkSlot=-1;if(!rkPubd)rkPublish();return true}
  if(a==='rkmode'){rkMode=x;rkSlot=-1;return true}
  if(a==='rksrc'){rkSrc=x;return true}
  if(a==='rkslot'){rkSlot=rkSlot===+x?-1:+x;return true}
@@ -329,11 +329,12 @@ setInterval(()=>{
  if(b.over){rkDone();render()}
 },50);
 
-/* ---- tab 3: Leaderboard ---- */
-/* the profile tab (avatar button in the nav): your name and picture, then friends */
+/* the profile tab (avatar button in the nav): your name and picture, friends, then the leaderboard */
 function rkSocialHTML(){
  const rk=rkState(),net=rkNet();let h='';
- if(!net)return `<div class="panel"><small class="mute">${ico('lock')} Profiles and friends need cloud saving. Turn it on in Settings, then come back.</small></div>`;
+ if(!net)return `<div class="panel"><small class="mute">${ico('lock')} Profiles, friends and the leaderboard need cloud saving. Turn it on in Settings, then come back.</small></div>`+rkSeasonHTML(rk);
+ if(!rkPubd&&isOpen('Raids'))rkPublish();
+ rkLoadBoard();
  const me0=net.uid(),fr=rk.friends;
  h+=`<div class="panel rkfr"><h3 class="rkh3" style="margin-top:0">Friends</h3><small class="mute">Friendly fights use your squad for the selected mode against their defence team. You can fight anyone on the leaderboard. No PR, rewards or stamina are lost.</small>
  <div class="row rkcode"><span class="grow">Your friend code: <code>${rkEsc(me0)}</code></span>${btn('rkcopy','Copy',rkEsc(me0),'ghost')}</div>
@@ -341,14 +342,17 @@ function rkSocialHTML(){
  ${rkMM?`<div class="rkmm sm" role="status"><span class="rkspin" aria-hidden="true"></span><b>${rkMM.msg}</b></div>`:''}
  ${fr.length?`<ul class="rkfl">${fr.map(f=>`<li><button class="rkwho grow" data-act="rkprof" data-arg="${f.uid}"><b>${rkEsc(f.name)}</b><small class="mute">View profile</small></button>${btn('rkffight','Fight',f.uid,'go',!!rkMM)}${btn('rkfrem','Remove',f.uid,'ghost')}</li>`).join('')}</ul>`:'<small class="mute">No friends yet. Share your code, or paste a friend’s code above. You can fight anyone on the leaderboard too.</small>'}</div>`;
  h=h.replace('<div class="panel rkfr">',`<div class="panel rkme"><div class="row"><button class="rkav big" data-act="rkavx" aria-label="Change your picture">${avatarSVG(rk.avatar<0?0:rk.avatar)}<i>✎</i></button><div class="grow"><b class="rkmen">${rkEsc(rk.name||'Farmer')}</b><br><small class="mute">${ico('lock')} Names are permanent. An admin can change rude ones.</small></div>${btn('rkprof','View profile',me0,'')}</div>${rkAvOpen?`<div class="avpick">${AVATARS.map((_,i)=>`<button data-act="rkav" data-arg="${i}" aria-pressed="${i===rk.avatar}" aria-label="Picture ${i+1}">${avatarSVG(i)}</button>`).join('')}</div>`:''}</div><div class="panel rkfr">`);
- return h;
+ return h+rkSeasonHTML(rk)+'<div id="rkbox">'+rkBoardHTML()+'</div>';
 }
-function rkBoardHTML(rk){
- const net=rkNet();
- let h=`<div class="panel"><div class="row"><b class="grow">Season ${rk.season}</b><small class="mute">ends in ${rkLeft()}</small></div>
+/* redraw only the player list when it loads, so a friend code being typed above it is not wiped */
+function rkBoardDraw(){const b=document.getElementById('rkbox');if(b)b.innerHTML=rkBoardHTML()}
+function rkSeasonHTML(rk){
+ return `<div class="panel"><h3 class="rkh3" style="margin-top:0">Leaderboard</h3><div class="row"><b class="grow">Season ${rk.season}</b><small class="mute">ends in ${rkLeft()}</small></div>
  <small class="mute">At season end your PR is multiplied by ${RK_KEEP}, and you get a reward for the best rank you reached.</small>
  <details><summary>Season rewards</summary><ul class="rkrewl">${RK_NAMES.map((n,i)=>`<li><b>${n}</b>: ${payTxt(RK_REWARD.b[i])}${RK_REWARD.epic[i]?', '+RK_REWARD.epic[i]+' Epic':''}${RK_REWARD.bells[i]?', '+RK_REWARD.bells[i]+' Cowbell'+(RK_REWARD.bells[i]>1?'s':''):''}</li>`).join('')}</ul></details></div>`;
- if(!net)return h+`<div class="panel"><small class="mute">${ico('lock')} The leaderboard and real-player opponents need cloud saving. Turn it on in Settings, then come back.</small></div>`;
+}
+function rkBoardHTML(){
+ let h='';
  h+=`<div class="row"><h3 class="grow rkh3">Top players</h3>${btn('rkrefresh','Refresh','','ghost')}</div>`;
  if(rkBd.st==='loading'&&!rkBd.list.length)h+='<div class="panel"><small class="mute">Loading…</small></div>';
  else if(rkBd.st==='err')h+='<div class="panel"><small class="mute">Could not load the leaderboard. Try Refresh in a moment.</small></div>';
@@ -367,6 +371,6 @@ function rankedHTML(){
  rkSel=rkPicked();
  if(rkB)return rkHeroHTML(rk,inf)+rkArenaHTML();
  let h=rkHeroHTML(rk,inf)+rkTabs();
- h+=rkTab==='fight'?rkFightHTML(rk,inf):rkTab==='board'?rkBoardHTML(rk):rkTeamHTML();
+ h+=rkTab==='fight'?rkFightHTML(rk,inf):rkTeamHTML();
  return h;
 }
