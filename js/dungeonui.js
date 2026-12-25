@@ -40,7 +40,7 @@ const dgNow=()=>Date.now();
 const dgToday=()=>day(Date.now());
 const dgActName=f=>f>100?'Endless '+ACT_NAME[2]:ACT_NAME[actOf(f)];
 const dgHpMax=c=>Math.round(combatStats(c.id,c.lv,c.star).hp*Math.max(.3,(1+.2*c.hpB)*(1-.15*c.cur)));
-const dgClock=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const dgClock=ms=>{const s=Math.ceil(ms/1000);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),p=n=>String(n).padStart(2,'0');return h?h+':'+p(m)+':'+p(s%60):m+':'+p(s%60)};
 
 /* ---------- squad picker (used by runs and by practice) ---------- */
 function dgCowCard(id){

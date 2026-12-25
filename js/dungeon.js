@@ -11,7 +11,7 @@
    Dg.end pays everything out in one go and returns a recap; the caller applies berries, tickets, bells and cows to the save. */
 
 const DG_TUNE={
-  hayMax:5, hayEvery:20*60*1000,            // Hay: 5 max, +1 every 20 minutes
+  hayMax:5, hayEvery:2*60*60*1000,          // Hay: 5 max, +1 every 2 hours
   graze:.05, downHp:.15,                     // after a won fight living cows heal 5%; a cow that fainted gets back up at 15%
   cloverBase:5, cloverPerFloor:.6, eliteMult:1.8, bossMult:2.2, relicChance:.03,   // relicChance = plain fights that drop a relic (elites and bosses always do)
   eliteEvery:10,                             // a guaranteed Elite path shows up every 10th floor of an act (on top of the odd random one)
@@ -102,7 +102,7 @@ const Dg={
   rng(...a){return mulberry32(Dg.hash(...a))},
   dailySeed(today){return Dg.hash('daily',today)},
 
-  /* ----- Hay (milestone 5): 5 max, +1 every 20 minutes, also while the game is closed ----- */
+  /* ----- Hay (milestone 5): 5 max, +1 every 2 hours, also while the game is closed ----- */
   hay(dg,now){
     const M=DG_TUNE.hayMax,E=DG_TUNE.hayEvery;
     dg.hay=Math.max(0,Math.min(M,Math.floor(+dg.hay)||0));
