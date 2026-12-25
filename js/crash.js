@@ -85,7 +85,7 @@ function crUpdate(){
 function crStart(){
  if(crPhase!=='bet')return;
  const bet=crBetVal();if(bet<CR_MIN||bet>Math.floor(S.poo))return;
- crBig=bet*2>=S.poo;S.poo-=bet;save();top_();
+ crBig=cfHalf(bet);S.poo-=bet;save();top_();
  crBetAmt=bet;crCashed=0;crLogged=0;crPoint=crPick();
  console.log('[Rocket Crash] crashPoint = '+crPoint.toFixed(2)+'x');
  crT=0;crM=1;crParts=[];crShake=0;crPhase='fly';

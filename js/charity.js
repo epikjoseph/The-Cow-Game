@@ -8,6 +8,9 @@ const cfF=n=>fmtS(n).replace(/Qi$/,'Qt');
 const CF_U=[['poo',1],['K',1e3],['M',1e6],['B',1e9],['T',1e12],['Qa',1e15],['Qt',1e18]];
 /* turn an amount into a 1-999 number plus unit, rounded to the nearest whole number (never above what you own) */
 function cfSplit(v){v=Math.max(CF_MIN,Math.floor(v));let i=0;while(i<CF_U.length-1&&v/CF_U[i][1]>=999.5)i++;let n=Math.round(v/CF_U[i][1]);if(n>=1000&&i<CF_U.length-1){i++;n=Math.round(v/CF_U[i][1])}n=Math.min(n,999);if(n*CF_U[i][1]>S.poo&&n>1)n--;return{n,i}}
+/* does this bet count as half your poo (achievements)? Bets are whole numbers of a unit, so the 50% button can land under half (1M of 2.8M).
+   Anything the 50% button gives counts, with a little room for poo made while you pick. Call it before the bet is taken away. */
+const cfHalf=bet=>{if(bet*2>=S.poo)return true;const d=cfSplit(S.poo*.45);return bet>=d.n*CF_U[d.i][1]};
 const cfBet=()=>{const n=Math.floor(+($('#cfn')?.value)||0),u=CF_U[+($('#cfu')?.value)||0][1];return n*u};
 const cfP=(bet,worth)=>Math.min(.6,.5+.1*(bet/Math.max(worth,1)));
 /* Recent donations: one shared list for all charity games, newest first, oldest dropped past 10.
@@ -78,7 +81,7 @@ function cfStart(){
  const bet=cfBet();
  if(S.cf||bet<CF_MIN||bet>Math.floor(S.poo))return;
  const p=cfP(bet,S.poo);
- const big=bet*2>=S.poo;S.poo-=bet;S.cf={bet,p,pot:bet,streak:0,big};save();top_();sfx('coins');
+ const big=cfHalf(bet);S.poo-=bet;S.cf={bet,p,pot:bet,streak:0,big};save();top_();sfx('coins');
  cfPhase='call';cfPile=4;cfDraw();
 }
 function cfFlip(call){
