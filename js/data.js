@@ -24,8 +24,9 @@ const KEY='cowgame-v1',REGEN=72e5,OFFMAX=3*36e5;
 /* duplicates a Mythic needs for each star, 1st to 10th. Every other rarity needs 1. */
 const MSTAR=[1,1,1,1,1,2,2,2,2,3];
 /* Midas strength by rarity, Common to Mythic: berries per minute = this x (1 + stars) */
-const MIDAS=[.1,.2,.3,.4,.6,1];
-const FX={midas:{name:'Midas',c:'#ffd23f',desc:'Generates berries on its own while it is in the barn. Stars and rarity raise the amount, and a Mythic makes the most: 1 per minute, plus 1 per star. In the Dungeon it earns extra Clovers after every fight.'},noneuc:{name:'Non-Euclidian',c:'#7be8ff',desc:'Its upgrade price grows 20% slower (+12% per level instead of +15%). In the Dungeon it makes shops 15% cheaper while it is in your squad.'},crashout:{name:'Crashout',c:'#ff6b6b',desc:'When a rival raider attacks it, it steals the raider. You still confirm to take it. In the Dungeon it hits back at anything that hits it.'}};
+const MIDAS=[.05,.1,.15,.2,.3,.5];
+const midasTxt=n=>n<1000?String(Math.floor(n*100+1e-7)/100):fmt(n);   // two decimals, so 0.05 does not show as 0
+const FX={midas:{name:'Midas',c:'#ffd23f',desc:'Generates berries on its own while it is in the barn. Stars and rarity raise the amount, and a Mythic makes the most: 0.5 per minute, plus 0.5 per star. In the Dungeon it earns extra Clovers after every fight.'},noneuc:{name:'Non-Euclidian',c:'#7be8ff',desc:'Its upgrade price grows 20% slower (+12% per level instead of +15%). In the Dungeon it makes shops 15% cheaper while it is in your squad.'},crashout:{name:'Crashout',c:'#ff6b6b',desc:'When a rival raider attacks it, it steals the raider. You still confirm to take it. In the Dungeon it hits back at anything that hits it.'}};
 const FXK=Object.keys(FX),FXCHANCE=.08,FXBUMP=.5;
 const rollFx=()=>Math.random()<FXCHANCE?[FXK[Math.floor(Math.random()*FXK.length)]]:[];
 const fxTags=a=>(a||[]).map(k=>`<span class="ptag" style="background:${FX[k].c};color:#23301f">${FX[k].name}</span>`).join('');
