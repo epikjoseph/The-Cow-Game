@@ -1,10 +1,10 @@
 /* Ranked Raids UI: Casual / Ranked toggle, then two tabs (My team, Fight). The leaderboard is on the profile page, under Friends. Needs ranked.js. */
-let rkOn=true,rkTab='team',rkMode='1',rkSel=[],rkSrc='gen',rkOddsKey='',rkOddsVal=0;
+let rkOn=true,rkTab='team',rkMode='1',rkSel=[],rkOddsKey='',rkOddsVal=0;
 /* fight replay: the match is already decided and saved; this replays it with the same seed so you can watch it */
 let rkAvOpen=false,rkB=null,rkBLog=[],rkBAcc=0,rkBSpeed=1,rkBEnd=null,rkBInfo=null,rkSlot=-1,rkRev=null,rkMM=null;
 const rkOpen={inv:true,rev:true,def:true};
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.rks;if(k&&e.target.isConnected)rkOpen[k]=e.target.open},true);
-let rkGh={key:'',st:'idle',list:[]},rkBd={st:'idle',list:[],at:0},rkPubd=false;
+let rkBd={st:'idle',list:[],at:0},rkPubd=false;
 const RK_COL=['#cd7f32','#c3ccd6','#ffc933','#5fe0d0','#6ab7ff','#ff4a6a'];
 const rkRoman=['I','II','III'];
 const rkEligible=()=>S.barn.filter(id=>S.cows[id]&&S.cows[id].st>=1);
@@ -47,30 +47,12 @@ function rkTabs(){return `<div class="seg rktabs" role="group" aria-label="Ranke
 const rkLeft=()=>{const ms=Math.max(0,rankedSeasonEnd()-Date.now()),d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d?d+'d '+h+'h':h+'h '+Math.floor(ms%36e5/6e4)+'m'};
 
 /* ---- async loaders: they fill a cache, then redraw ---- */
-function rkLoadGhosts(pr){
- const n=rkNet(),key=pr+':'+S.ranked.season;
- if(!n||(rkGh.key===key&&rkGh.st!=='idle'))return;
- rkGh={key,st:'loading',list:[]};
- n.ghosts(pr).then(l=>{if(rkGh.key===key){rkGh={key,st:'ok',list:l};render()}}).catch(()=>{if(rkGh.key===key){rkGh={key,st:'err',list:[]};render()}});
-}
 function rkLoadBoard(force){
  const n=rkNet();if(!n)return;
  if(!force&&rkBd.st!=='idle'&&Date.now()-rkBd.at<6e4)return;
  rkBd={st:'loading',list:rkBd.list,at:Date.now()};
  n.board().then(l=>{rkBd={st:'ok',list:l,at:Date.now()};rkBoardDraw()}).catch(()=>{rkBd={st:'err',list:[],at:Date.now()};rkBoardDraw()});
 }
-/* the opponent for the current squad size: a real player's ghost if asked for and available, else a generated team */
-function rkResolveOpp(n){
- if(rkSrc==='ghost'&&rkMode!=='b'&&rkNet()){
-  const rk=rkState();rkLoadGhosts(rk.pr);
-  if(rkGh.st==='loading')return {loading:1};
-  const ok=rkGh.list.filter(g=>g.team.length>=n);
-  if(ok.length){const g=ok[rk.seed%ok.length],en=rankedGhostTeam(g,n);return {enemies:en,ghost:{name:g.name,enemies:en},who:g.name,gpr:g.pr}}
-  return {...rankedOpp(n),note:'No real teams near your PR yet, so this one is generated.'};
- }
- return rankedOpp(n);
-}
-
 /* ---- saved squads: one per mode, kept in S.ranked.teams. A slot is a cow id or '' (empty). ---- */
 const rkEditMode=()=>rkTab==='team'?'def':rkMode;
 function rkTeam(mode){
@@ -102,13 +84,12 @@ function rkRevenge(i){
  rkBEnd=()=>{if(!f.win)sfx('dgCowFaint')};
 }
 
-/* matchmaking is over: pick the opponent (a real player's team when one is near your PR, else a generated one) and fight */
+/* matchmaking is over: fight a generated team. Real players are only fought from the leaderboard and the friends list (rkFriendly). */
 function rkStartRanked(){
  if(rkB)return;const sel=rkPicked();if(rankedLeft()<1){toast('No ranked fights left today.');return}if(rankedCheck(rkMode,sel)){toast('Your squad changed. Check it and try again.');return}
- const rk=rkState(),n=sel.length;let o=rankedOpp(n),ghost=null;
- if(rkNet()&&rkMode!=='b'&&rkGh.st==='ok'){const ok=rkGh.list.filter(g=>g.team.length>=n);if(ok.length){const g=ok[rk.seed%ok.length],en=rankedGhostTeam(g,n);ghost={name:g.name,enemies:en};o={enemies:en}}}
+ const rk=rkState(),o=rankedOpp(sel.length);
  const sq=rankedSquad(sel),en=o.enemies.map(e=>({...e,fx:(e.fx||[]).slice()}));
- const r=rankedPlay(rkMode,sel,ghost);if(!r)return;
+ const r=rankedPlay(rkMode,sel);if(!r)return;
  const after=rankedInfo(rk.pr),nc=(rk.cgNew||[]).splice(0);
  save();rkPublish();
  rkBegin(sq,en,r.seed,RK_MODES[r.mode].label+(r.foe?' · vs '+rkEsc(r.foe):''),()=>({win:r.win,line:r.win?`Your squad won in <b>${r.t}</b> seconds. +${rkPrs(r.berries)} berries${r.cp?' and '+cpTxt(r.cp):''}.`:r.timeout?'Time ran out, so it counts as a loss.':`Your squad was beaten in <b>${r.t}</b> seconds.${r.taken.length?' They took '+r.taken.map(id=>BY[id].name).join(' and ')+'.':''}`}));
@@ -185,7 +166,6 @@ function rkAct(a,x){
  if(a==='rkview'){return true}
  if(a==='rktab'){rkTab=x;rkSlot=-1;if(!rkPubd)rkPublish();return true}
  if(a==='rkmode'){rkMode=x;rkSlot=-1;return true}
- if(a==='rksrc'){rkSrc=x;return true}
  if(a==='rkslot'){rkSlot=rkSlot===+x?-1:+x;return true}
  if(a==='rkslotx'){rkSlot=-1;return true}
  if(a==='rkput'){if(rkTab==='team')setTimeout(rkPublish,0);const t=rkTeam();if(rkSlot<0||rkSlot>=t.length)return true;const j=t.indexOf(x);if(j>=0)t[j]=t[rkSlot];t[rkSlot]=x;rkSlot=-1;return true}
@@ -204,7 +184,6 @@ function rkAct(a,x){
  if(a==='rkrefresh'){rkLoadBoard(true);return true}
  if(a==='rkfight'){
   if(rkB||rkMM)return true;const err=rankedLeft()<1?'No ranked fights left today.':rankedCheck(rkMode,rkPicked());if(err){toast(err);return true}
-  if(rkNet()&&rkMode!=='b')rkLoadGhosts(rkState().pr);
   const ms=2000+Math.random()*3000;rkMM={msg:'Finding an opponent…',t0:Date.now()};sfx('whoosh');
   setTimeout(()=>{rkMM=null;rkStartRanked();render()},ms);
   return true}
@@ -266,7 +245,7 @@ function rkTeamHTML(){
  }
  h+=rkSec('rev','Revenge raids',S.taken.length,rv);
  const dt=rkTeam('def'),dn=dt.filter(Boolean).length;
- let dh=`<small class="mute">Real players can meet this team in their Fight tab${rkNet()?'':' (needs cloud saving to be shared)'}. ${dn?'':'Leave it empty and your 5 strongest barn cows defend.'}</small>
+ let dh=`<small class="mute">Other players fight this team when they pick you from the leaderboard or their friends list${rkNet()?'':' (needs cloud saving to be shared)'}. You lose nothing if they win. ${dn?'':'Leave it empty and your 5 strongest barn cows defend.'}</small>
  <div class="row rkteamh"><span class="grow"><small class="mute">${dn}/5</small></span><button data-act="rkauto">Auto-fill best</button>${dn?btn('rkempty','Clear','','ghost'):''}</div>
  <div class="rkslots" style="--cols:5">${dt.map(rkSlotHTML).join('')}</div>`;
  if(rkSlot>=0&&rkSlot<dt.length)dh+=rkPickerHTML(dt);
