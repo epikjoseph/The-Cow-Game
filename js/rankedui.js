@@ -67,10 +67,13 @@ const rkOk=id=>!!(S.cows[id]&&S.barn.includes(id)&&S.cows[id].st>=1);
 const rkPicked=()=>rkTeam(rkMode).filter(Boolean);
 /* revenge: win back a stolen cow with one of your cows (your 1v1 cow if it can fight, else your strongest) */
 function rkRaider(){const one=rkTeam('1')[0];if(one&&rkOk(one))return one;return rkEligible().sort((p,q)=>rkPower(q)-rkPower(p))[0]||''}
+/* a stolen cow fights at this share of its normal HP and attack, so a weaker cow can win it back. It comes home at full strength. */
+const RK_REV=.6;
+const rkStolen=t=>({id:t.id,lv:t.data.lv||1,star:t.data.star||0,fx:(t.data.fx||[]).slice(),mhp:RK_REV,matk:RK_REV});
 function rkRevenge(i){
  const t=S.taken[i],me=rkRaider();if(!t||!me||fightsLeft()<1||rkB)return;
  const d=day(Date.now());if(S.fday!==d){S.fday=d;S.fights=0}S.fights++;
- const sq=rankedSquad([me]),en=[{id:t.id,lv:t.data.lv||1,star:t.data.star||0,fx:(t.data.fx||[]).slice()}];
+ const sq=rankedSquad([me]),en=[rkStolen(t)];
  const seed=(Math.random()*4294967296)>>>0,f=fight(sq,en,seed),nm=BY[t.id].name,rn=BY[me].name;
  let msg;
  if(f.win){
@@ -237,9 +240,9 @@ function rkTeamHTML(){
  let rv='';
  if(!S.taken.length)rv=emptyHTML('No stolen cows. If a rival farm takes one of your cows, you can raid it back here.','','sm');
  else{
-  rv=`<small class="mute">Win a 1v1 fight against your stolen cow to bring it home (+10 berries). Lose and your raider loses 1 stamina. Raids left today: <b>${fl}</b>/10.</small>
+  rv=`<small class="mute">Win a 1v1 fight against your stolen cow to bring it home (+10 berries). Stolen cows are tired, so they fight at ${Math.round(RK_REV*100)}% strength. Lose and your raider loses 1 stamina. Raids left today: <b>${fl}</b>/10.</small>
   <div class="rkraider">${me?`Your raider: <b>${BY[me].name}</b> <small class="mute">(your 1v1 cow on the Fight tab, or your strongest cow)</small>`:`${ico('lock')} No barn cow with stamina can raid right now.`}</div><div class="rkrevl">`;
-  rv+=S.taken.map((t,i)=>{const k=BY[t.id],en={id:t.id,lv:t.data.lv||1,star:t.data.star||0,fx:t.data.fx||[]};
+  rv+=S.taken.map((t,i)=>{const k=BY[t.id],en=rkStolen(t);
    const p=me?rankedOdds(rankedSquad([me]),[en],6):0;
    return `<div class="rkrev" data-rar="${k.r}"><div class="rka" ${tap(t.id)}>${art(k)}</div><div class="grow"><b>${k.name}</b><br><small class="mute">Lv ${en.lv} · ${en.star}★ · held by ${FARMS[t.farm]||'a rival farm'}</small>${me?`<br><small>${p}% win chance · ${rankedLabel(p)}</small>`:''}</div>${btn('rkrev','Raid back',i,'go',!me||fl<1||!!rkB)}</div>`}).join('')+'</div>';
  }
